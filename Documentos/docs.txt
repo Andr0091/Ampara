@@ -1,0 +1,21 @@
+Arquivo .txt referente a documentação do projeto.
+
+Ajuda para commits:
+
+feat: Usado para adicionar uma nova funcionalidade ao sistema.
+fix: Indica a correção de um erro ou bug.
+docs: Refere-se a alterações apenas na documentação, como arquivos README ou tutoriais.
+refactor: Utilizado quando há uma reestruturação do código que não adiciona novas funcionalidades nem corrige bugs.
+style: Mudanças referentes à formatação do código (espaçamentos, ponto e vírgula, etc.) que não alteram a lógica.
+test: Criação, alteração ou exclusão de testes unitários.
+chore: Alterações em tarefas rotineiras de manutenção ou ferramentas de build, sem alterar o código de produção.
+build: Modificações que afetam arquivos de build ou dependências externas.
+
+André: os commits devem ser feitos a cada mínima/qualquer alteração no código. Descrevam exatamente a alteração, se puderem usem os prefixos acima.
+
+21/07/2026
+
+App tem compatibilidade do android 7.0 a superior:
+build.gradle.kts (Module :app)
+minSdk = 24        mantém — cobre mais aparelhos
+targetSdk = 36     atualiza — exigência da Play Store ago/2026
