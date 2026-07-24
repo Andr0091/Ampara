@@ -5,6 +5,11 @@ import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 @Preview
+fun LoginPreview() {
+    LoginScreen()
+}
+
+@Composable
 fun LoginScreen() {
 
 }

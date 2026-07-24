@@ -2,16 +2,16 @@ package com.example.ampara.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val mainBlue = Color(31, 111, 168)
-val textBlue = Color(20, 80, 122)
-val background = Color(250, 250, 250)
-val surface = Color(255, 255, 255)
-val defaultText = Color(28, 28, 30)
-val secondaryText = Color(85, 83, 78)
-val completedTask = Color(46, 125, 91)
-val lateTask = Color(156, 95, 10)
-val lostTask = Color(196, 41, 28)
-val border = Color(122, 136, 150)
+val mainBlueLight = Color(31, 111, 168)
+val textBlueLight = Color(20, 80, 122)
+val backgroundLight = Color(250, 250, 250)
+val surfaceLight = Color(255, 255, 255)
+val defaultTextLight = Color(28, 28, 30)
+val secondaryTextLight = Color(85, 83, 78)
+val completedTaskLight = Color(46, 125, 91)
+val lateTaskLight = Color(156, 95, 10)
+val lostTaskLight = Color(196, 41, 28)
+val borderLight = Color(122, 136, 150)
 
 val mainBlueDark = Color(77, 154, 212)
 val textBlueDark = Color(124, 182, 224)
