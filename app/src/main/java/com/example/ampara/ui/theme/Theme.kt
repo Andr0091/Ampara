@@ -1,5 +1,12 @@
 package com.example.ampara.ui.theme
 
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.example.ampara.R
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,6 +16,29 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+
+val AtkinsonHyperlegible = FontFamily(
+    Font(R.font.atkinson_hyperlegible_next_regular, FontWeight.Normal),
+    Font(R.font.atkinson_hyperlegible_next_bold, FontWeight.Bold)
+)
+
+val AmparaTypography = Typography(
+    titleLarge = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Medium,
+        fontSize = 24.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Normal,
+        fontSize = 17.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp
+    )
+)
 
 private val DarkColorScheme = darkColorScheme(
     backgroundDark,
@@ -39,7 +69,7 @@ fun AmparaTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = AmparaTypography,
         content = content
     )
 }
