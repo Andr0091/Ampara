@@ -39,6 +39,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.material3)
     val nav_version = "2.9.8"
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigation.fragment)
