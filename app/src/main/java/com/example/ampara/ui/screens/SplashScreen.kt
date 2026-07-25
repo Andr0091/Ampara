@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,7 +28,7 @@ fun SplashScreen(navController: NavController) {
         modifier = Modifier
             .fillMaxSize()
             .background(color = backgroundLight),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.SpaceAround,
             horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
@@ -37,7 +38,8 @@ fun SplashScreen(navController: NavController) {
         )
 
         Text(
-            text = "Carregando...",
+            textAlign = TextAlign.End,
+            text = "Ampara",
             fontSize = 22.sp,
             color = textBlueLight
         )
