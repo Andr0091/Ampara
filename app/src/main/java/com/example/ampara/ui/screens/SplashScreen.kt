@@ -19,7 +19,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.ampara.R
 import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.textBlueLight
+import com.example.ampara.ui.theme.primaryLight
 
 @Composable
 fun SplashScreen(navController: NavController) {
@@ -41,7 +41,7 @@ fun SplashScreen(navController: NavController) {
             textAlign = TextAlign.End,
             text = "Ampara",
             fontSize = 22.sp,
-            color = textBlueLight
+            color = primaryLight
         )
     }
 
