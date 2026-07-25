@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.ampara"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -40,6 +40,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.ui)
     val nav_version = "2.9.8"
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigation.fragment)
