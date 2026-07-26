@@ -1,4 +1,4 @@
-package com.example.ampara.ui.screens
+package com.example.ampara.ui.screens.auth
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -59,13 +59,13 @@ fun LoginScreen() {
                 .fillMaxWidth()
                 .weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Bottom
         ) {
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.size(80.dp)
+                modifier = Modifier.size(120.dp)
             )
         }
 
