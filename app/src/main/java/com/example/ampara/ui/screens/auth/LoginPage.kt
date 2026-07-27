@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ampara.R
+import com.example.ampara.ui.theme.AmparaTypography
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.linkLight
@@ -79,14 +80,8 @@ fun LoginScreen() {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Ampara",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Medium,
-                color = textPrimaryLight
-            )
-            Text(
+                style = AmparaTypography.titleLarge,
                 text = "Bem-vindo de volta",
-                fontSize = 15.sp,
                 color = textSecondaryLight
             )
 
@@ -151,6 +146,13 @@ fun LoginScreen() {
                     .height(56.dp)
             ) {
                 Text(text = "Entrar", fontSize = 17.sp)
+                Spacer(modifier = Modifier.width(4.dp))
+
+                Image(
+                    modifier = Modifier.size(24.dp),
+                    painter = painterResource(R.drawable.login),
+                    contentDescription = null,
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
