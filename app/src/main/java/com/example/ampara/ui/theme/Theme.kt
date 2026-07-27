@@ -8,15 +8,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.ampara.R
 import android.os.Build
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import org.w3c.dom.Text
 
 val AtkinsonHyperlegible = FontFamily(
@@ -44,7 +51,7 @@ val AmparaTypography = Typography(
     bodyLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
         fontWeight = FontWeight.Normal,
-        fontSize = 17.sp
+        fontSize = 16.sp
     ),
     labelLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
@@ -55,6 +62,36 @@ val AmparaTypography = Typography(
     labelMedium = TextStyle(),
     labelSmall = TextStyle(),
 )
+
+@Preview
+@Composable
+private fun ViewTypography() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(backgroundLight),
+    ) {
+        Text(
+            style = AmparaTypography.displayLarge,
+            text = "displayLarge"
+        )
+
+        Text(
+            style = AmparaTypography.titleLarge,
+            text = "titleLarge"
+        )
+
+        Text(
+            style = AmparaTypography.bodyLarge,
+            text = "bodyLarge"
+        )
+
+        Text(
+            style = AmparaTypography.labelLarge,
+            text = "labelLarge"
+        )
+    }
+}
 
 private val DarkColorScheme = darkColorScheme(
     backgroundDark,
