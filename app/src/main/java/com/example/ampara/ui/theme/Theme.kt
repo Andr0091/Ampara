@@ -48,6 +48,13 @@ val AmparaTypography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp
     ),
+
+    titleMedium = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Medium,
+        fontSize = 22.sp
+    ),
+
     bodyLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
         fontWeight = FontWeight.Normal,
