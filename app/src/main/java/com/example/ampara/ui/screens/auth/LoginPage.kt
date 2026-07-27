@@ -62,12 +62,12 @@ fun LoginScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.logo),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(120.dp)
-            )
+           // Image(
+           //     painter = painterResource(id = R.drawable.logo),
+            //    contentDescription = null,
+            //    contentScale = ContentScale.Fit,
+            //    modifier = Modifier.size(120.dp)
+           // )
         }
 
         Column(
