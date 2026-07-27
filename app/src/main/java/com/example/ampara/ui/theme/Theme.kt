@@ -17,6 +17,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import org.w3c.dom.Text
 
 val AtkinsonHyperlegible = FontFamily(
     Font(R.font.atkinson_hyperlegible_next_regular, FontWeight.Normal),
@@ -24,9 +25,20 @@ val AtkinsonHyperlegible = FontFamily(
 )
 
 val AmparaTypography = Typography(
+
+
+    displayLarge = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp
+    ),
+
+    displayMedium = TextStyle(),
+    displaySmall = TextStyle(),
+
     titleLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         fontSize = 24.sp
     ),
     bodyLarge = TextStyle(
@@ -38,7 +50,10 @@ val AmparaTypography = Typography(
         fontFamily = AtkinsonHyperlegible,
         fontWeight = FontWeight.Medium,
         fontSize = 15.sp
-    )
+    ),
+
+    labelMedium = TextStyle(),
+    labelSmall = TextStyle(),
 )
 
 private val DarkColorScheme = darkColorScheme(
