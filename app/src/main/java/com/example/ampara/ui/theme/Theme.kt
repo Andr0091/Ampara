@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -24,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import org.w3c.dom.Text
 
 val AtkinsonHyperlegible = FontFamily(
     Font(R.font.atkinson_hyperlegible_next_regular, FontWeight.Normal),
@@ -32,8 +30,6 @@ val AtkinsonHyperlegible = FontFamily(
 )
 
 val AmparaTypography = Typography(
-
-
     displayLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
         fontWeight = FontWeight.Bold,
@@ -57,7 +53,7 @@ val AmparaTypography = Typography(
 
     bodyLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         fontSize = 20.sp
     ),
 
@@ -123,16 +119,27 @@ private fun ViewTypography() {
     }
 }
 
-private val DarkColorScheme = darkColorScheme(
-    backgroundDark,
-    surfaceDark,
-)
-
 private val LightColorScheme = lightColorScheme(
-    backgroundLight,
-    surfaceLight
+    primary = primaryLight,
+    onPrimary = onPrimaryLight,
+    background = backgroundLight,
+    onBackground = textPrimaryLight,
+    surface = surfaceLight,
+    onSurface = textPrimaryLight,
+    error = dangerLight,
+    onError = onPrimaryLight
 )
 
+private val DarkColorScheme = darkColorScheme(
+    primary = primaryDark,
+    onPrimary = onPrimaryDark,
+    background = backgroundDark,
+    onBackground = textPrimaryDark,
+    surface = surfaceDark,
+    onSurface = textPrimaryDark,
+    error = dangerDark,
+    onError = onDangerDark
+)
 
 @Composable
 fun camposCores() = OutlinedTextFieldDefaults.colors(
@@ -148,7 +155,7 @@ fun camposCores() = OutlinedTextFieldDefaults.colors(
 fun AmparaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
