@@ -62,6 +62,7 @@ fun LoginScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
+            //logo
            // Image(
            //     painter = painterResource(id = R.drawable.logo),
             //    contentDescription = null,
@@ -90,7 +91,7 @@ fun LoginScreen() {
             OutlinedTextField(
                 value = "",
                 onValueChange = {},
-                label = { Text("E-mail") },
+                label = { Text(text = "E-mail") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -109,7 +110,7 @@ fun LoginScreen() {
             OutlinedTextField(
                 value = "",
                 onValueChange = {},
-                label = { Text("Senha") },
+                label = { Text(text = "Senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = OutlinedTextFieldDefaults.colors(
