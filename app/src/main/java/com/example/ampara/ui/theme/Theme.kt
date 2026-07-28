@@ -57,9 +57,22 @@ val AmparaTypography = Typography(
 
     bodyLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Medium,
+        fontSize = 20.sp
+    ),
+
+    bodyMedium = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp
+    ),
+
+    bodySmall = TextStyle(
+        fontFamily = AtkinsonHyperlegible,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp
     ),
+
     labelLarge = TextStyle(
         fontFamily = AtkinsonHyperlegible,
         fontWeight = FontWeight.Medium,
@@ -91,6 +104,16 @@ private fun ViewTypography() {
         Text(
             style = AmparaTypography.bodyLarge,
             text = "bodyLarge"
+        )
+
+        Text(
+            style = AmparaTypography.bodyMedium,
+            text = "bodyMedium"
+        )
+
+        Text(
+            style = AmparaTypography.bodyMedium,
+            text = "bodySmall"
         )
 
         Text(
