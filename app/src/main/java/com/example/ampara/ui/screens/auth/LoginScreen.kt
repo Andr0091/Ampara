@@ -20,36 +20,42 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ampara.R
-import com.example.ampara.ui.theme.AmparaTypography
+import com.example.ampara.ui.theme.AmparaTheme
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.linkLight
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.surfaceLight
+import com.example.ampara.ui.theme.textFieldColors
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen() {
+fun LoginScreen(
+    onRegisterAccount: () -> Unit,
+    onForgotPassword: () -> Unit,
+    onLoginSuccess: () -> Unit,
+    onLoginGoogle: () -> Unit
+) {
     Column(
         modifier = Modifier
             .background(backgroundLight)
@@ -62,13 +68,13 @@ fun LoginScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
-            //logo
-           // Image(
-           //     painter = painterResource(id = R.drawable.logo),
-            //    contentDescription = null,
-            //    contentScale = ContentScale.Fit,
-            //    modifier = Modifier.size(120.dp)
-           // )
+            /*logo
+            Image(
+               painter = painterResource(id = R.drawable.logo),
+               contentDescription = null,
+               contentScale = ContentScale.Fit,
+               modifier = Modifier.size(120.dp)
+            ) */
         }
 
         Column(
@@ -81,7 +87,7 @@ fun LoginScreen() {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                style = AmparaTypography.titleLarge,
+                style = MaterialTheme.typography.displayLarge,
                 text = "Bem-vindo de volta",
                 color = textSecondaryLight
             )
@@ -91,17 +97,10 @@ fun LoginScreen() {
             OutlinedTextField(
                 value = "",
                 onValueChange = {},
-                label = { Text(text = "E-mail") },
+                label = { Text("E-mail") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = primaryLight,
-                    unfocusedBorderColor = borderLight,
-                    focusedLabelColor = primaryLight,
-                    unfocusedLabelColor = textPrimaryLight,
-                    focusedContainerColor = surfaceLight,
-                    unfocusedContainerColor = surfaceLight
-                ),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -110,7 +109,7 @@ fun LoginScreen() {
             OutlinedTextField(
                 value = "",
                 onValueChange = {},
-                label = { Text(text = "Senha") },
+                label = { Text("Senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -126,18 +125,22 @@ fun LoginScreen() {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = "Esqueci minha senha",
-                color = linkLight,
-                fontSize = 15.sp,
-                textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth()
-            )
+            TextButton(
+                onClick = { onForgotPassword() }
+            ) {
+                Text(
+                    text = "Esqueci minha senha",
+                    color = linkLight,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = {},
+                onClick = { onLoginSuccess() },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryLight,
                     contentColor = onPrimaryLight
@@ -146,7 +149,11 @@ fun LoginScreen() {
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Text(text = "Entrar", fontSize = 17.sp)
+                Text(
+                    text = "Entrar",
+                    style = MaterialTheme.typography.labelLarge
+                )
+
                 Spacer(modifier = Modifier.width(4.dp))
 
                 Image(
@@ -159,7 +166,7 @@ fun LoginScreen() {
             Spacer(modifier = Modifier.height(12.dp))
 
             OutlinedButton(
-                onClick = {},
+                onClick = { onRegisterAccount() },
                 border = BorderStroke(1.5.dp, primaryLight),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = linkLight
@@ -168,7 +175,10 @@ fun LoginScreen() {
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Text(text = "Criar conta", fontSize = 17.sp)
+                Text(
+                    text = "Criar conta",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
 
@@ -180,12 +190,15 @@ fun LoginScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 HorizontalDivider(modifier = Modifier.weight(1f), color = borderLight)
                 Text(
                     text = "ou entre com",
                     color = textSecondaryLight,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 10.dp)
                 )
                 HorizontalDivider(modifier = Modifier.weight(1f), color = borderLight)
@@ -194,7 +207,7 @@ fun LoginScreen() {
             Spacer(modifier = Modifier.height(14.dp))
 
             OutlinedButton(
-                onClick = {/*Criar login com o google*/},
+                onClick = { onLoginGoogle() },
                 border = BorderStroke(1.5.dp, borderLight),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = textPrimaryLight
@@ -205,13 +218,16 @@ fun LoginScreen() {
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.google_logo),
-                    contentDescription = null,
+                    contentDescription = "Continuar com o Google",
                     modifier = Modifier.size(56.dp),
                     contentScale = ContentScale.Fit
                 )
                 Spacer(modifier = Modifier.size(2.dp))
                 Spacer(modifier = Modifier.width(10.dp))
-                Text(text = "Continuar com Google", fontSize = 16.sp)
+                Text(
+                    text = "Continuar com Google",
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
         }
     }
@@ -220,5 +236,12 @@ fun LoginScreen() {
 @Composable
 @Preview
 fun LoginPreview() {
-    LoginScreen()
+    AmparaTheme {
+        LoginScreen(
+            onRegisterAccount = {},
+            onForgotPassword = {},
+            onLoginSuccess = {},
+            onLoginGoogle = {}
+        )
+    }
 }

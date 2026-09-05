@@ -42,10 +42,10 @@ import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
-import com.example.ampara.ui.theme.camposCores
+import com.example.ampara.ui.theme.textFieldColors
 
 @Composable
-fun CadastroScreen(
+fun RegisterScreen(
     onBack: () -> Unit,
     onNavigateToLogin: () -> Unit
 ) {
@@ -84,12 +84,12 @@ fun CadastroScreen(
         ) {
             Text(
                 text = "Criar conta",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.displaySmall,
                 color = textPrimaryLight
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Leva menos de um minuto",
+                text = "Fale mais sobre você...",
                 style = MaterialTheme.typography.bodyMedium,
                 color = textSecondaryLight
             )
@@ -101,7 +101,7 @@ fun CadastroScreen(
                 onValueChange = { nome = it },
                 label = { Text("Nome") },
                 singleLine = true,
-                colors = camposCores(),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -112,7 +112,7 @@ fun CadastroScreen(
                 onValueChange = { sobrenome = it },
                 label = { Text("Sobrenome") },
                 singleLine = true,
-                colors = camposCores(),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -124,7 +124,7 @@ fun CadastroScreen(
                 label = { Text("E-mail") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                colors = camposCores(),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -136,7 +136,7 @@ fun CadastroScreen(
                 label = { Text("Senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                colors = camposCores(),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -148,7 +148,7 @@ fun CadastroScreen(
                 label = { Text("Confirmar senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                colors = camposCores(),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -169,12 +169,12 @@ fun CadastroScreen(
                 )
                 Text(
                     text = "Li e aceito os Termos de Uso e a Política de Privacidade",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = textPrimaryLight
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
             Button(
                 onClick = { /* Supabase (auth.users) + registrar consentimento LGPD*/ },
@@ -187,7 +187,10 @@ fun CadastroScreen(
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Text(text = "Criar conta", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = "Criar conta",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -201,12 +204,12 @@ fun CadastroScreen(
         ) {
             Text(
                 text = "Já tem uma conta? ",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = textSecondaryLight
             )
             Text(
                 text = "Entrar",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = linkLight,
                 modifier = Modifier.clickable(onClick = onNavigateToLogin)
             )
@@ -216,7 +219,7 @@ fun CadastroScreen(
 
 @Composable
 @Preview
-private fun CadastroScreenPreview() {
-    CadastroScreen(onBack = {}, onNavigateToLogin = {})
+private fun RegisterScreenPreview() {
+    RegisterScreen(onBack = {}, onNavigateToLogin = {})
 }
 
