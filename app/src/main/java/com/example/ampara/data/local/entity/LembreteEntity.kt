@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "lembretes")
-data class LembretesEntity(
+data class LembreteEntity(
     @PrimaryKey
     val id: String,
     val usuarioId: String,
