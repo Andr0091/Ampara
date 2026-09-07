@@ -2,7 +2,7 @@ package com.example.ampara.model
 
 import com.example.ampara.model.enums.StatusLembrete
 
-data class CheckinLembrente(
+data class CheckinLembrete(
     val id: String,
     val lembreteId: String,
     val usuarioId: String,
