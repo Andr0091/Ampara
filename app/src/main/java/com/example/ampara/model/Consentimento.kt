@@ -1,6 +1,6 @@
 package com.example.ampara.model
 
-data class Consentimentos(
+data class Consentimento(
     val id: String,
     val tipo: String,
     val versaoTermo: String = "1.0",
