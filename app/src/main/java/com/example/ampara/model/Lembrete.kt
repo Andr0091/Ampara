@@ -1,9 +1,11 @@
 package com.example.ampara.model
 
+import com.example.ampara.model.enums.TipoLembrete
+
 data class Lembretes(
     val id: String,
     val usuarioId: String,
-    val tipo: String,
+    val tipo: TipoLembrete,
     val nome: String,
     val dosagem: String?,
     val observacoes: String?,
