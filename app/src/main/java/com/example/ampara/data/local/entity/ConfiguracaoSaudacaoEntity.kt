@@ -1,10 +1,10 @@
-package com.example.ampara.data.local
+package com.example.ampara.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "configuracoes_saudacao")
-data class ConfiguracaoSaudacao(
+data class ConfiguracaoSaudacaoEntity(
     @PrimaryKey
     val id: String,
     val usuarioId: String,
