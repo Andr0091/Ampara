@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "consentimentos")
-data class ConsentimentosEntity(
+data class ConsentimentoEntity(
     @PrimaryKey
     val id: String,
     val tipo: String,
