@@ -1,8 +1,9 @@
 package com.example.ampara.model
 
+import com.example.ampara.model.enums.CriadoVia
 import com.example.ampara.model.enums.TipoLembrete
 
-data class Lembretes(
+data class Lembrete(
     val id: String,
     val usuarioId: String,
     val tipo: TipoLembrete,
@@ -13,7 +14,7 @@ data class Lembretes(
     val horario: String?,
     val diasSemana: Int?,
     val dataHora: String?,
-    val criadoVia: String,
+    val criadoVia: CriadoVia = CriadoVia.MANUAL,
     val ativo: Boolean = true,
     val criadoEm: String,
     val atualizadoEm: String
