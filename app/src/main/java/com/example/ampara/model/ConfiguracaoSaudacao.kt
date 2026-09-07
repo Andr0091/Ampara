@@ -1,6 +1,6 @@
 package com.example.ampara.model
 
-data class ConfiguracoesSaudacao(
+data class ConfiguracaoSaudacao(
     val id: String,
     val usuarioId: String,
     val saudacaoAtiva: Boolean,
