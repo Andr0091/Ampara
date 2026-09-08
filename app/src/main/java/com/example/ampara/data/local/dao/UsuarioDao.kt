@@ -1,8 +1,10 @@
 package com.example.ampara.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.example.ampara.data.local.entity.UsuarioEntity
 
 @Dao
@@ -13,4 +15,10 @@ interface UsuarioDao {
 
     @Query("SELECT * FROM usuarios WHERE id = :id")
     suspend fun buscarPorId(id: String): UsuarioEntity?
+
+    @Update
+    suspend fun atualizar(usuario: UsuarioEntity)
+
+    @Delete
+    suspend fun excluir(usuario: UsuarioEntity)
 }
