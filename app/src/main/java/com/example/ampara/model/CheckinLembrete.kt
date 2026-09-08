@@ -8,7 +8,7 @@ data class CheckinLembrete(
     val usuarioId: String,
     val dataHoraPrevista: String,
     val dataHoraConfirmacao: String?,
-    val confirmadoVia: String?,
+    val confirmadoVia: String,
     val criadoEm: String,
     val status: StatusLembrete = StatusLembrete.PENDENTE
 )
