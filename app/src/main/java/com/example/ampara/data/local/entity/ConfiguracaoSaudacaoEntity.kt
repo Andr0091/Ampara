@@ -12,7 +12,7 @@ data class ConfiguracaoSaudacaoEntity(
     val formato: String,
     val timbreVoz: String?,
     val volumeVoz: Int,
-    val velocidadeFala: Float,
+    val velocidadeFala: Double,
     val lerMedicamentos: Boolean,
     val lerCompromissos: Boolean,
     val lerAlertasEmergencia: Boolean,
