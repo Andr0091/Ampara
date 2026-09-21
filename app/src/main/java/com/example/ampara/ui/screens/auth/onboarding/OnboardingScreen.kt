@@ -20,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,11 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ampara.R
+import com.example.ampara.model.enums.PerfilAcessibilidade
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
@@ -45,21 +47,14 @@ import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
 
-
-// OnBoarding inicial, só para ajudar na criação e desenvolvimento da versão final do mesmo
-private enum class AccessibilityProfile(val label: String) {
-    IDOSO_VISUAL("Idoso / Deficiência visual"),
-    AUDITIVA("Deficiência auditiva")
-}
-
-private const val TOTAL_STEPS = 3 // número de passos
+private const val TOTAL_STEPS = 3
 
 @Composable
 fun OnboardingScreen(
     onFinish: () -> Unit
 ) {
     var currentStep by remember { mutableIntStateOf(0) }
-    var selectedProfile by remember { mutableStateOf<AccessibilityProfile?>(null) }
+    var selectedProfile by remember { mutableStateOf<PerfilAcessibilidade?>(null) }
 
     Column(
         modifier = Modifier
@@ -69,7 +64,7 @@ fun OnboardingScreen(
     ) {
         Text(
             text = "Etapa ${currentStep + 1} de $TOTAL_STEPS",
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = textSecondaryLight
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -137,15 +132,15 @@ private fun WelcomeStep() {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Olá, eu sou a Ara",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Medium,
+            text = "Olá, meu nome é Ara",
+            style = MaterialTheme.typography.displaySmall,
             color = textPrimaryLight
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "Vou te ajudar a organizar seus remédios e compromissos. Em poucos passos, deixamos tudo do seu jeito.",
-            fontSize = 17.sp,
+            textAlign = TextAlign.Center,
+            text = "Vou te ajudar a gerenciar seus medicamentos e tarefas do dia",
+            style = MaterialTheme.typography.bodyLarge,
             color = textSecondaryLight
         )
         // quando a TTS estiver pronta, chamar a fala automática do texto
@@ -154,25 +149,24 @@ private fun WelcomeStep() {
 
 @Composable
 private fun AccessibilityProfileStep(
-    selected: AccessibilityProfile?,
-    onSelect: (AccessibilityProfile) -> Unit
+    selected: PerfilAcessibilidade?,
+    onSelect: (PerfilAcessibilidade) -> Unit
 ) {
     Column {
         Text(
             text = "Qual desses perfis combina com você?",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleMedium,
             color = textPrimaryLight
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = "Isso ajusta o tamanho da fonte e como a Ara fala com você.",
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = textSecondaryLight
         )
         Spacer(modifier = Modifier.height(22.dp))
 
-        AccessibilityProfile.entries.forEach { profile ->
+        PerfilAcessibilidade.entries.forEach { profile ->
             ProfileOptionCard(
                 label = profile.label,
                 isSelected = profile == selected,
@@ -226,7 +220,11 @@ private fun ProfileOptionCard(
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Text(text = label, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = textPrimaryLight)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = textPrimaryLight
+        )
     }
 }
 
@@ -238,19 +236,20 @@ private fun AssistedModeStep() {
     ) {
         Text(
             text = "Quer convidar alguém de confiança?",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleMedium,
             color = textPrimaryLight
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = "É opcional — você pode fazer isso depois, nas configurações.",
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = textSecondaryLight
         )
         // lógica do RF08 — gerar/inserir token de pareamento entra aqui
     }
 }
+
+
 
 @Composable
 @Preview
