@@ -34,8 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
+import com.example.ampara.ui.components.TopBackButtonBar
 import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.camposCores
+import com.example.ampara.ui.theme.textFieldColors
 import com.example.ampara.ui.theme.linkLight
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryLight
@@ -43,32 +44,19 @@ import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
 
 @Composable
-fun RecuperarSenhaScreen(
-    onBack: () -> Unit,
-    onNavigateToLogin: () -> Unit
+fun RecoverPasswordScreen(
+    onNavigateToLogin: () -> Unit,
+    onBack: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
-    var linkEnviado by remember { mutableStateOf(false) }
+    var linkSent by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundLight)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(id = R.drawable.arrow_back),
-                    contentDescription = "Voltar",
-                    tint = textPrimaryLight
-                )
-            }
-        }
+        TopBackButtonBar {}
 
         Column(
             modifier = Modifier
@@ -77,17 +65,17 @@ fun RecuperarSenhaScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (!linkEnviado) {
-                FormularioRecuperacao(
+            if (!linkSent) {
+                FormRecover(
                     email = email,
                     onEmailChange = { email = it },
-                    onEnviar = { linkEnviado = true }
+                    onSend = { linkSent = true }
                 )
             } else {
-                ConfirmacaoEnvio(
+                ConfirmShipping(
                     email = email,
-                    onReenviar = { /* reenviar e-mail via Supabase Auth */ },
-                    onVoltarLogin = onNavigateToLogin
+                    onResend = { /* reenviar e-mail via Supabase Auth */ },
+                    onBackToLogin = onNavigateToLogin
                 )
             }
         }
@@ -95,21 +83,26 @@ fun RecuperarSenhaScreen(
 }
 
 @Composable
-private fun FormularioRecuperacao(
+private fun FormRecover(
     email: String,
     onEmailChange: (String) -> Unit,
-    onEnviar: () -> Unit
+    onSend: () -> Unit
 ) {
-    Column(horizontalAlignment = Alignment.Start, modifier = Modifier.fillMaxWidth()) {
+    Column(
+        horizontalAlignment = Alignment.Start,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Text(
             text = "Recuperar senha",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.displaySmall,
             color = textPrimaryLight
         )
+
         Spacer(modifier = Modifier.height(8.dp))
+
         Text(
             text = "Digite o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = textSecondaryLight
         )
 
@@ -121,14 +114,14 @@ private fun FormularioRecuperacao(
             label = { Text("E-mail") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            colors = camposCores(),
+            colors = textFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = onEnviar,
+            onClick = onSend,
             enabled = email.isNotBlank(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = primaryLight,
@@ -138,18 +131,23 @@ private fun FormularioRecuperacao(
                 .fillMaxWidth()
                 .height(56.dp)
         ) {
-            Text(text = "Enviar link", style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = "Enviar link",
+                style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
 @Composable
-private fun ConfirmacaoEnvio(
+private fun ConfirmShipping(
     email: String,
-    onReenviar: () -> Unit,
-    onVoltarLogin: () -> Unit
+    onResend: () -> Unit,
+    onBackToLogin: () -> Unit
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -177,7 +175,7 @@ private fun ConfirmacaoEnvio(
 
         Text(
             text = "Enviamos um link para $email. Verifique sua caixa de entrada.",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = textSecondaryLight,
             textAlign = TextAlign.Center
         )
@@ -185,7 +183,7 @@ private fun ConfirmacaoEnvio(
         Spacer(modifier = Modifier.height(28.dp))
 
         Button(
-            onClick = onVoltarLogin,
+            onClick = onBackToLogin,
             colors = ButtonDefaults.buttonColors(
                 containerColor = primaryLight,
                 contentColor = onPrimaryLight
@@ -201,9 +199,9 @@ private fun ConfirmacaoEnvio(
 
         Text(
             text = "Não recebeu? Reenviar",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = linkLight,
-            modifier = Modifier.clickable(onClick = onReenviar)
+            modifier = Modifier.clickable(onClick = onResend)
         )
     }
 }
@@ -211,5 +209,8 @@ private fun ConfirmacaoEnvio(
 @Composable
 @Preview
 private fun RecuperarSenhaPreview() {
-    RecuperarSenhaScreen(onBack = {}, onNavigateToLogin = {})
+    RecoverPasswordScreen(
+        onBack = {},
+        onNavigateToLogin = {}
+    )
 }
