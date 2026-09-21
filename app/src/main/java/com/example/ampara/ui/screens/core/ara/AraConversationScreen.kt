@@ -1,0 +1,247 @@
+package com.example.ampara.ui.screens.ara
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.ampara.R
+import com.example.ampara.ui.theme.backgroundLight
+import com.example.ampara.ui.theme.borderLight
+import com.example.ampara.ui.theme.textFieldColors
+import com.example.ampara.ui.theme.onPrimaryLight
+import com.example.ampara.ui.theme.primaryLight
+import com.example.ampara.ui.theme.surfaceLight
+import com.example.ampara.ui.theme.textPrimaryLight
+import com.example.ampara.ui.theme.textSecondaryLight
+
+data class MensagemChat(
+    val texto: String,
+    val deUsuario: Boolean
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConversaAraScreen(
+    onBack: () -> Unit
+) {
+    var mensagens by remember {
+        mutableStateOf(
+            listOf(
+                MensagemChat(
+                    texto = "Olá! Sou a Ara. Pode me perguntar sobre seus remédios, compromissos, ou como usar o app.",
+                    deUsuario = false
+                )
+            )
+        )
+    }
+    var textoDigitado by remember { mutableStateOf("") }
+    var araEstaPensando by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(mensagens.size, araEstaPensando) {
+        val ultimoIndice = mensagens.size - 1 + if (araEstaPensando) 1 else 0
+        if (ultimoIndice >= 0) listState.animateScrollToItem(ultimoIndice)
+    }
+
+    fun enviarMensagem() {
+        if (textoDigitado.isBlank()) return
+        mensagens = mensagens + MensagemChat(textoDigitado, deUsuario = true)
+        textoDigitado = ""
+        araEstaPensando = true
+        // TODO: enviar mensagem pra API Python (RF04), receber a resposta e então:
+        // mensagens = mensagens + MensagemChat(respostaDaApi, deUsuario = false)
+        // araEstaPensando = false
+        // além de persistir o par (mensagem + resposta) na tabela "conversas_ara"
+    }
+
+    Scaffold(
+        containerColor = backgroundLight,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AvatarAra(corFundo = onPrimaryLight, corTexto = primaryLight, tamanho = 28.dp)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(text = "Ara", color = onPrimaryLight)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Voltar",
+                            tint = onPrimaryLight
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = primaryLight)
+            )
+        },
+        bottomBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(surfaceLight)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = textoDigitado,
+                    onValueChange = { textoDigitado = it },
+                    placeholder = { Text("Escreva ou toque no microfone") },
+                    colors = textFieldColors(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                IconButton(
+                    onClick = {
+                        if (textoDigitado.isNotBlank()) enviarMensagem()
+                        else { /* TODO: iniciar escuta de voz (RF02/RF05) */ }
+                    },
+                    modifier = Modifier
+                        .size(52.dp)
+                        .background(primaryLight, CircleShape)
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            id = if (textoDigitado.isNotBlank()) R.drawable.send else R.drawable.mic
+                        ),
+                        contentDescription = if (textoDigitado.isNotBlank()) "Enviar" else "Falar com a Ara",
+                        tint = onPrimaryLight
+                    )
+                }
+            }
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(mensagens) { msg -> BolhaChat(msg) }
+            if (araEstaPensando) {
+                item { BolhaPensando() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BolhaChat(mensagem: MensagemChat) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (mensagem.deUsuario) Arrangement.End else Arrangement.Start
+    ) {
+        if (!mensagem.deUsuario) {
+            AvatarAra()
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Box(
+            modifier = Modifier
+                .widthIn(max = 260.dp)
+                .background(
+                    color = if (mensagem.deUsuario) primaryLight else surfaceLight,
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .then(
+                    if (!mensagem.deUsuario)
+                        Modifier.border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                    else Modifier
+                )
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = mensagem.texto,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (mensagem.deUsuario) onPrimaryLight else textPrimaryLight
+            )
+        }
+    }
+}
+
+@Composable
+private fun BolhaPensando() {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        AvatarAra()
+        Spacer(modifier = Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .background(surfaceLight, RoundedCornerShape(16.dp))
+                .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = "Ara está pensando...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = textSecondaryLight
+            )
+        }
+    }
+}
+
+@Composable
+private fun AvatarAra(
+    corFundo: Color = primaryLight,
+    corTexto: Color = onPrimaryLight,
+    tamanho: Dp = 32.dp
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(tamanho)
+            .background(corFundo, CircleShape)
+    ) {
+        Text(text = "A", color = corTexto, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+@Preview
+private fun ConversaAraPreview() {
+    ConversaAraScreen(onBack = {})
+}
