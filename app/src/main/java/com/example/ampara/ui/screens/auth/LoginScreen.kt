@@ -196,7 +196,7 @@ fun LoginScreen(
             ) {
                 HorizontalDivider(modifier = Modifier.weight(1f), color = borderLight)
                 Text(
-                    text = "ou entre com",
+                    text = "Ou entre com",
                     color = textSecondaryLight,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 10.dp)
