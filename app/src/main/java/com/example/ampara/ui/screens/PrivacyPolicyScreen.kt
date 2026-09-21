@@ -23,6 +23,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -35,7 +36,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.ui.theme.AmparaTypography
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
@@ -62,7 +62,7 @@ fun PrivacyPolicyScreen(
                     title = {
                         Text(
                             text = "Ampara",
-                            style = AmparaTypography.titleLarge,
+                            style = MaterialTheme.typography.titleLarge,
                             color = onPrimaryLight
                         )
                     },
@@ -107,13 +107,13 @@ fun PrivacyPolicyScreen(
             Column {
                 Text(
                     text = "Termos de Uso",
-                    style = AmparaTypography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     color = textPrimaryLight
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Última atualização: 28 de julho de 2026",
-                    style = AmparaTypography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = textSecondaryLight
                 )
             }
@@ -148,7 +148,7 @@ fun PrivacyPolicyScreen(
                 Column {
                     Text(
                         text = "4. Responsabilidades do Usuário",
-                        style = AmparaTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         color = primaryLight
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -170,13 +170,13 @@ fun PrivacyPolicyScreen(
                 Column {
                     Text(
                         text = "6. Contato e Suporte",
-                        style = AmparaTypography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         color = primaryLight
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Se você tiver alguma dúvida sobre estes Termos ou precisar de assistência, entre em contato:",
-                        style = AmparaTypography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = textSecondaryLight
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -214,7 +214,7 @@ fun PrivacyPolicyScreen(
                     ),
                     modifier = Modifier.height(56.dp)
                 ) {
-                    Text(text = "Aceitar Termos", style = AmparaTypography.labelLarge)
+                    Text(text = "Aceitar Termos", style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         painter = painterResource(id = R.drawable.check_circle),
@@ -231,9 +231,9 @@ fun PrivacyPolicyScreen(
 @Composable
 private fun TermsSection (title: String, text: String) {
     Column {
-        Text(text = title, style = AmparaTypography.titleMedium, color = primaryLight)
+        Text(text = title, style = MaterialTheme.typography.titleMedium, color = primaryLight)
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = text, style = AmparaTypography.bodyMedium, color = textSecondaryLight)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
     }
 }
 
@@ -254,7 +254,7 @@ private fun HighlightedNotice(text: String) {
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = text, style = AmparaTypography.bodyMedium, color = textSecondaryLight)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
     }
 }
 
@@ -262,7 +262,7 @@ private fun HighlightedNotice(text: String) {
 private fun ListItem(text: String) {
     Row(modifier = Modifier.fillMaxWidth()) {
         Text(text = "•", color = textSecondaryLight, modifier = Modifier.padding(end = 8.dp))
-        Text(text = text, style = AmparaTypography.bodyMedium, color = textSecondaryLight)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
     }
 }
 
@@ -281,7 +281,7 @@ private fun ContactLink(drawableId: Int, text: String, onClick: () -> Unit) {
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = text, style = AmparaTypography.labelLarge, color = primaryLight)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = primaryLight)
     }
 }
 
