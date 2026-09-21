@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +26,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.ampara.ui.theme.AmparaTypography
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.textPrimaryLight
@@ -57,7 +57,7 @@ fun SplashScreen(navController: NavController) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            style = AmparaTypography.displayLarge,
+            style = MaterialTheme.typography.displayLarge,
             text = "Ampara",
             color = textPrimaryLight,
         )
@@ -77,7 +77,7 @@ fun SplashScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(5.dp))
 
         Text(
-            style = AmparaTypography.labelLarge,
+            style = MaterialTheme.typography.labelLarge,
             text = "Carregando...",
             color = textSecondaryLight
         )
