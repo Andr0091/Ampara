@@ -32,9 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
+import com.example.ampara.ui.components.TopBackButtonBar
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.linkLight
@@ -61,26 +63,13 @@ fun RegisterScreen(
             .fillMaxSize()
             .background(backgroundLight)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(id = R.drawable.arrow_back),
-                    contentDescription = "Voltar",
-                    tint = textPrimaryLight
-                )
-            }
-        }
-
+        TopBackButtonBar {  }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = "Criar conta",
@@ -220,6 +209,9 @@ fun RegisterScreen(
 @Composable
 @Preview
 private fun RegisterScreenPreview() {
-    RegisterScreen(onBack = {}, onNavigateToLogin = {})
+    RegisterScreen(
+        onBack = {},
+        onNavigateToLogin = {}
+    )
 }
 
