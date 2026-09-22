@@ -1,4 +1,4 @@
-package com.example.ampara.data.local.repository
+package com.example.ampara.data.repository
 
 import com.example.ampara.model.TokenPareamento
 import io.github.jan.supabase.SupabaseClient
