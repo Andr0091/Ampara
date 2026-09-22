@@ -1,4 +1,4 @@
-package com.example.ampara.data.local.entity
+package com.example.ampara.data.entity
 
 import androidx.room.Entity
 
