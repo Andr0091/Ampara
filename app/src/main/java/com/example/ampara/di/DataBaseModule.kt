@@ -2,15 +2,15 @@ package com.example.ampara.di
 
 import android.content.Context
 import androidx.room.Room
-import com.example.ampara.data.local.AmparaDatabase
-import com.example.ampara.data.local.dao.CheckinLembreteDao
-import com.example.ampara.data.local.dao.ConfiguracaoSaudacaoDao
-import com.example.ampara.data.local.dao.ConsentimentoDao
-import com.example.ampara.data.local.dao.ConversaAraDao
-import com.example.ampara.data.local.dao.LembreteDao
-import com.example.ampara.data.local.dao.NotificacaoSegurancaDao
-import com.example.ampara.data.local.dao.RedeApoioDao
-import com.example.ampara.data.local.dao.UsuarioDao
+import com.example.ampara.data.AmparaDatabase
+import com.example.ampara.data.dao.CheckinLembreteDao
+import com.example.ampara.data.dao.ConfiguracaoSaudacaoDao
+import com.example.ampara.data.dao.ConsentimentoDao
+import com.example.ampara.data.dao.ConversaAraDao
+import com.example.ampara.data.dao.LembreteDao
+import com.example.ampara.data.dao.NotificacaoSegurancaDao
+import com.example.ampara.data.dao.RedeApoioDao
+import com.example.ampara.data.dao.UsuarioDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
