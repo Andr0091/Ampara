@@ -1,11 +1,11 @@
-package com.example.ampara.data.dao
+package com.example.ampara.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.example.ampara.data.entity.ConversaAraEntity
+import com.example.ampara.data.local.entity.ConversaAraEntity
 
 @Dao
 interface ConversaAraDao {
