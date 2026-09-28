@@ -13,6 +13,10 @@ class UsuarioRepository @Inject constructor(
         return usuarioDao.buscarPorId(id)
     }
 
+    suspend fun buscarPorEmailOuTelefone(emailOuTelefone: String): UsuarioEntity? {
+        return usuarioDao.buscarPorEmailOuTelefone(emailOuTelefone)
+    }
+
     suspend fun salvarUsuarioLocal(usuario: UsuarioEntity) {
         usuarioDao.inserir(usuario)
     }
