@@ -44,12 +44,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
+import com.example.ampara.data.local.entity.ConversaAraEntity
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.textFieldColors
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.surfaceLight
+import com.example.ampara.ui.theme.textFieldColors
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
 
@@ -61,36 +62,42 @@ data class MensagemChat(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversaAraScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    historicoLocal: List<ConversaAraEntity> = emptyList(),
+    onEnviarMensagem: (String) -> Unit = {}
 ) {
-    var mensagens by remember {
-        mutableStateOf(
+    var textoDigitado by remember { mutableStateOf("") }
+    var araEstaPensando by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    val mensagensList = remember(historicoLocal) {
+        if (historicoLocal.isEmpty()) {
             listOf(
                 MensagemChat(
                     texto = "Olá! Sou a Ara. Pode me perguntar sobre seus remédios, compromissos, ou como usar o app.",
                     deUsuario = false
                 )
             )
-        )
+        } else {
+            historicoLocal.flatMap { conversa ->
+                listOf(
+                    MensagemChat(texto = conversa.mensagemUsuario, deUsuario = true),
+                    MensagemChat(texto = conversa.respostaAra, deUsuario = false)
+                )
+            }
+        }
     }
-    var textoDigitado by remember { mutableStateOf("") }
-    var araEstaPensando by remember { mutableStateOf(false) }
-    val listState = rememberLazyListState()
 
-    LaunchedEffect(mensagens.size, araEstaPensando) {
-        val ultimoIndice = mensagens.size - 1 + if (araEstaPensando) 1 else 0
+    LaunchedEffect(mensagensList.size, araEstaPensando) {
+        val ultimoIndice = mensagensList.size - 1 + if (araEstaPensando) 1 else 0
         if (ultimoIndice >= 0) listState.animateScrollToItem(ultimoIndice)
     }
 
     fun enviarMensagem() {
         if (textoDigitado.isBlank()) return
-        mensagens = mensagens + MensagemChat(textoDigitado, deUsuario = true)
+        val mensagemParaEnviar = textoDigitado
         textoDigitado = ""
-        araEstaPensando = true
-        // TODO: enviar mensagem pra API Python (RF04), receber a resposta e então:
-        // mensagens = mensagens + MensagemChat(respostaDaApi, deUsuario = false)
-        // araEstaPensando = false
-        // além de persistir o par (mensagem + resposta) na tabela "conversas_ara"
+        onEnviarMensagem(mensagemParaEnviar)
     }
 
     Scaffold(
@@ -137,7 +144,6 @@ fun ConversaAraScreen(
                 IconButton(
                     onClick = {
                         if (textoDigitado.isNotBlank()) enviarMensagem()
-                        else { /* TODO: iniciar escuta de voz (RF02/RF05) */ }
                     },
                     modifier = Modifier
                         .size(52.dp)
@@ -163,7 +169,7 @@ fun ConversaAraScreen(
             contentPadding = PaddingValues(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(mensagens) { msg -> BolhaChat(msg) }
+            items(mensagensList) { msg -> BolhaChat(msg) }
             if (araEstaPensando) {
                 item { BolhaPensando() }
             }
