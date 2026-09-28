@@ -2,16 +2,23 @@ package com.example.ampara.data.repository
 
 import com.example.ampara.data.local.dao.RedeApoioDao
 import com.example.ampara.data.local.entity.RedeApoioEntity
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class RedeApoioRepository @Inject constructor(
-    private val redeApoioDao: RedeApoioDao
+    private val redeApoioDao: RedeApoioDao,
 ) {
+    suspend fun buscarPorId(id: String): RedeApoioEntity? {
+        return redeApoioDao.buscarPorId(id)
+    }
+
     suspend fun listarMembrosRedeLocal(usuarioId: String): List<RedeApoioEntity> {
-        return redeApoioDao.buscarPorId(usuarioId)
+        return redeApoioDao.buscarPorUsuario(usuarioId)
+    }
+
+    suspend fun listarPorCuidador(cuidadorId: String): List<RedeApoioEntity> {
+        return redeApoioDao.buscarPorCuidador(cuidadorId)
     }
 
     suspend fun adicionarMembroRedeLocal(rede: RedeApoioEntity) {
