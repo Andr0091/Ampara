@@ -56,7 +56,7 @@ fun RecoverPasswordScreen(
             .fillMaxSize()
             .background(backgroundLight)
     ) {
-        TopBackButtonBar {}
+        TopBackButtonBar { onBack() }
 
         Column(
             modifier = Modifier
