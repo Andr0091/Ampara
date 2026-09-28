@@ -31,7 +31,9 @@ object DatabaseModule {
             context,
             AmparaDatabase::class.java,
             "ampara_database"
-        ).build()
+        )
+        .fallbackToDestructiveMigration(true)
+        .build()
     }
 
     @Provides
