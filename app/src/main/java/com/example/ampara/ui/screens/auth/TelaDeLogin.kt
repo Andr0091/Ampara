@@ -3,6 +3,7 @@ package com.example.ampara.ui.screens.auth
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,8 +26,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -54,8 +58,13 @@ fun LoginScreen(
     onRegisterAccount: () -> Unit,
     onForgotPassword: () -> Unit,
     onLoginSuccess: () -> Unit,
-    onLoginGoogle: () -> Unit
+    onLoginGoogle: () -> Unit,
+    onAutenticar: (email: String, senha: String, onResultado: (Boolean, String?) -> Unit) -> Unit = { _, _, cb -> cb(true, null) }
 ) {
+    var email by remember { mutableStateOf("") }
+    var senha by remember { mutableStateOf("") }
+    var mensagemErro by remember { mutableStateOf<String?>(null) }
+
     Column(
         modifier = Modifier
             .background(backgroundLight)
@@ -68,13 +77,6 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom
         ) {
-            /*logo
-            Image(
-               painter = painterResource(id = R.drawable.logo),
-               contentDescription = null,
-               contentScale = ContentScale.Fit,
-               modifier = Modifier.size(120.dp)
-            ) */
         }
 
         Column(
@@ -95,8 +97,11 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(28.dp))
 
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = email,
+                onValueChange = {
+                    email = it
+                    mensagemErro = null
+                },
                 label = { Text("E-mail") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -107,8 +112,11 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = senha,
+                onValueChange = {
+                    senha = it
+                    mensagemErro = null
+                },
                 label = { Text("Senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -123,24 +131,51 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            if (mensagemErro != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = mensagemErro!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-            TextButton(
-                onClick = { onForgotPassword() }
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start
             ) {
                 Text(
                     text = "Esqueci minha senha",
                     color = linkLight,
                     style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.clickable { onForgotPassword() }
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = { onLoginSuccess() },
+                onClick = {
+                    val domainRegex = Regex("^[a-zA-Z0-9._%+-]+@(gmail\\.com|outlook\\.com|hotmail\\.com)$")
+                    if (email.isBlank() || senha.isBlank()) {
+                        mensagemErro = "Preencha o e-mail e a senha para entrar."
+                    } else if (!domainRegex.matches(email.trim().lowercase())) {
+                        mensagemErro = "Informe um e-mail válido (@gmail.com, @outlook.com ou @hotmail.com)."
+                    } else {
+                        onAutenticar(email, senha) { sucesso, erro ->
+                            if (sucesso) {
+                                mensagemErro = null
+                                onLoginSuccess()
+                            } else {
+                                mensagemErro = erro ?: "E-mail ou senha incorretos."
+                            }
+                        }
+                    }
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryLight,
                     contentColor = onPrimaryLight
