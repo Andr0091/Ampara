@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.ReminderType
+import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
@@ -51,7 +51,7 @@ data class ReminderSummary(
     val id: String,
     val name: String,
     val time: String,
-    val type: ReminderType
+    val type: TipoLembrete
 )
 
 @Composable
@@ -199,7 +199,7 @@ private fun ReminderSummaryCard(item: ReminderSummary, onConfirm: () -> Unit) {
     ) {
         Icon(
             painter = painterResource(
-                id = if (item.type == ReminderType.MEDICAMENTO) R.drawable.medication else R.drawable.event
+                id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
             ),
             contentDescription = null,
             tint = primaryLight,
@@ -299,8 +299,8 @@ private fun HomeScreenPreview() {
     HomeScreen(
         userName = "André",
         pendingReminders = listOf(
-            ReminderSummary("1", "Losartana 50mg", "14:00", ReminderType.MEDICAMENTO),
-            ReminderSummary("2", "Consulta cardiologista", "16:30", ReminderType.COMPROMISSO)
+            ReminderSummary("1", "Losartana 50mg", "14:00", TipoLembrete.MEDICAMENTO),
+            ReminderSummary("2", "Consulta cardiologista", "16:30", TipoLembrete.COMPROMISSO)
         ),
         onOpenAgenda = {},
         onOpenHistory = {},
