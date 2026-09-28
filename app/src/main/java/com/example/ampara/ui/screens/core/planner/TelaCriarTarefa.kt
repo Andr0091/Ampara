@@ -44,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.ReminderType
+import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.textFieldColors
@@ -63,10 +63,10 @@ enum class RecurrenceOption(val label: String) {
 @Composable
 fun CreateReminderScreen(
     onBack: () -> Unit,
-    onSave: () -> Unit
+    onSaveLembrete: (nome: String, tipo: TipoLembrete, dosagem: String?, horario: String) -> Unit = { _, _, _, _ -> }
 ) {
     var name by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf(ReminderType.MEDICAMENTO) }
+    var type by remember { mutableStateOf(TipoLembrete.MEDICAMENTO) }
     var dosage by remember { mutableStateOf("") }
     var startDate by remember { mutableStateOf("") }
     var time by remember { mutableStateOf("") }
@@ -133,21 +133,21 @@ fun CreateReminderScreen(
                         TypeToggleButton(
                             text = "Medicamento",
                             iconId = R.drawable.medication,
-                            isSelected = type == ReminderType.MEDICAMENTO,
-                            onClick = { type = ReminderType.MEDICAMENTO },
+                            isSelected = type == TipoLembrete.MEDICAMENTO,
+                            onClick = { type = TipoLembrete.MEDICAMENTO },
                             modifier = Modifier.weight(1f)
                         )
                         TypeToggleButton(
                             text = "Compromisso",
                             iconId = R.drawable.event,
-                            isSelected = type == ReminderType.COMPROMISSO,
-                            onClick = { type = ReminderType.COMPROMISSO },
+                            isSelected = type == TipoLembrete.COMPROMISSO,
+                            onClick = { type = TipoLembrete.COMPROMISSO },
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
-                AnimatedVisibility(visible = type == ReminderType.MEDICAMENTO) {
+                AnimatedVisibility(visible = type == TipoLembrete.MEDICAMENTO) {
                     LabeledField("Dosagem (Opcional)") {
                         OutlinedTextField(
                             value = dosage,
@@ -240,7 +240,7 @@ fun CreateReminderScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = { onSave() },
+                onClick = { onSaveLembrete(name, type, dosage.ifBlank { null }, time) },
                 enabled = name.isNotBlank() && time.isNotBlank(),
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
@@ -310,5 +310,5 @@ private fun TypeToggleButton(
 @Composable
 @Preview
 private fun CreateReminderPreview() {
-    CreateReminderScreen(onBack = {}, onSave = {})
+    CreateReminderScreen(onBack = {}, onSaveLembrete = { _, _, _, _ -> })
 }
