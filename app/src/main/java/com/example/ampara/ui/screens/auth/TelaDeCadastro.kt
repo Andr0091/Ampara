@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.ui.components.TopBackButtonBar
@@ -45,7 +46,7 @@ import com.example.ampara.ui.theme.textSecondaryLight
 fun RegisterScreen(
     onBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
-    onCriarConta: (nome: String, sobrenome: String, email: String) -> Unit = { _, _, _ -> }
+    onCriarConta: (nome: String, sobrenome: String, email: String, senha: String) -> Unit = { _, _, _, _ -> }
 ) {
     var nome by remember { mutableStateOf("") }
     var sobrenome by remember { mutableStateOf("") }
@@ -53,6 +54,7 @@ fun RegisterScreen(
     var senha by remember { mutableStateOf("") }
     var confirmarSenha by remember { mutableStateOf("") }
     var aceitouTermos by remember { mutableStateOf(false) }
+    var mensagemErro by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -83,7 +85,10 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = nome,
-                onValueChange = { nome = it },
+                onValueChange = {
+                    nome = it
+                    mensagemErro = null
+                },
                 label = { Text("Nome") },
                 singleLine = true,
                 colors = textFieldColors(),
@@ -94,7 +99,10 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = sobrenome,
-                onValueChange = { sobrenome = it },
+                onValueChange = {
+                    sobrenome = it
+                    mensagemErro = null
+                },
                 label = { Text("Sobrenome") },
                 singleLine = true,
                 colors = textFieldColors(),
@@ -105,7 +113,10 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    mensagemErro = null
+                },
                 label = { Text("E-mail") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -117,7 +128,10 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = senha,
-                onValueChange = { senha = it },
+                onValueChange = {
+                    senha = it
+                    mensagemErro = null
+                },
                 label = { Text("Senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -129,13 +143,27 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = confirmarSenha,
-                onValueChange = { confirmarSenha = it },
+                onValueChange = {
+                    confirmarSenha = it
+                    mensagemErro = null
+                },
                 label = { Text("Confirmar senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
+
+            if (mensagemErro != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = mensagemErro!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -162,7 +190,22 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(22.dp))
 
             Button(
-                onClick = { onCriarConta(nome, sobrenome, email) },
+                onClick = {
+                    val domainRegex = Regex("^[a-zA-Z0-9._%+-]+@(gmail\\.com|outlook\\.com|hotmail\\.com)$")
+                    val emailLimpo = email.trim().lowercase()
+                    if (nome.isBlank()) {
+                        mensagemErro = "Informe o seu nome."
+                    } else if (!domainRegex.matches(emailLimpo)) {
+                        mensagemErro = "Informe um e-mail válido (@gmail.com, @outlook.com ou @hotmail.com)."
+                    } else if (senha.length < 4) {
+                        mensagemErro = "A senha deve ter pelo menos 4 caracteres."
+                    } else if (senha != confirmarSenha) {
+                        mensagemErro = "As senhas não coincidem."
+                    } else {
+                        mensagemErro = null
+                        onCriarConta(nome.trim(), sobrenome.trim(), emailLimpo, senha)
+                    }
+                },
                 enabled = aceitouTermos && nome.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryLight,
