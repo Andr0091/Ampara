@@ -3,6 +3,7 @@ package com.example.ampara.data.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.example.ampara.data.local.entity.RedeApoioEntity
@@ -10,7 +11,7 @@ import com.example.ampara.data.local.entity.RedeApoioEntity
 @Dao
 interface RedeApoioDao {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun inserir(rede: RedeApoioEntity)
 
     @Query("SELECT * FROM rede_apoio WHERE id = :id")
