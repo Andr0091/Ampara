@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
@@ -50,6 +51,7 @@ import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryContainerLight
 import com.example.ampara.ui.theme.primaryLight
+import com.example.ampara.ui.theme.successLight
 import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
@@ -100,6 +102,7 @@ fun AcessibilidadeScreen(
     var tamanhoFonte by remember { mutableStateOf(configuracoesIniciais.tamanhoFonte) }
     var altoContraste by remember { mutableStateOf(configuracoesIniciais.altoContraste) }
     var perfilSelecionado by remember { mutableStateOf(configuracoesIniciais.perfil) }
+    var mensagemSucesso by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         containerColor = backgroundLight,
@@ -144,6 +147,25 @@ fun AcessibilidadeScreen(
                 color = textPrimaryLight
             )
 
+            if (mensagemSucesso != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(primaryContainerLight, RoundedCornerShape(12.dp))
+                        .border(1.dp, successLight, RoundedCornerShape(12.dp))
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = mensagemSucesso!!,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = successLight,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
             CardConfiguration(titulo = "Tamanho da Fonte", iconeId = R.drawable.format_size) {
                 Text(
                     text = "Ajuste o tamanho dos textos no aplicativo.",
@@ -160,7 +182,10 @@ fun AcessibilidadeScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { tamanhoFonte = opcao }
+                                .clickable {
+                                    tamanhoFonte = opcao
+                                    mensagemSucesso = null
+                                }
                                 .background(
                                     if (ativo) primaryContainerLight else surfaceLight,
                                     RoundedCornerShape(12.dp)
@@ -199,7 +224,10 @@ fun AcessibilidadeScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Switch(
                         checked = altoContraste,
-                        onCheckedChange = { altoContraste = it },
+                        onCheckedChange = {
+                            altoContraste = it
+                            mensagemSucesso = null
+                        },
                         colors = SwitchDefaults.colors(
                             checkedTrackColor = primaryLight,
                             checkedThumbColor = onPrimaryLight,
@@ -223,7 +251,10 @@ fun AcessibilidadeScreen(
                         CardPerfilAcessibilidade(
                             perfil = perfil,
                             selecionado = perfil == perfilSelecionado,
-                            onClick = { perfilSelecionado = perfil }
+                            onClick = {
+                                perfilSelecionado = perfil
+                                mensagemSucesso = null
+                            }
                         )
                     }
                 }
@@ -238,6 +269,7 @@ fun AcessibilidadeScreen(
                             perfil = perfilSelecionado
                         )
                     )
+                    mensagemSucesso = "Configurações salvas com sucesso."
                 },
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
