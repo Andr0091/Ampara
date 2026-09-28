@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.example.ampara.data.local.entity.UsuarioEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UsuarioDao {
@@ -15,7 +14,7 @@ interface UsuarioDao {
     suspend fun inserir(usuario: UsuarioEntity)
 
     @Query("SELECT * FROM usuarios WHERE id = :id")
-    suspend fun buscarPorId(id: String): Flow<UsuarioEntity?>
+    suspend fun buscarPorId(id: String): UsuarioEntity?
 
     @Update
     suspend fun atualizar(usuario: UsuarioEntity)
