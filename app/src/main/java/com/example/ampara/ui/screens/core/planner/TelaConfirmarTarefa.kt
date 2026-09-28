@@ -27,9 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.Reminder
-import com.example.ampara.model.ReminderStatus
-import com.example.ampara.model.ReminderType
+import com.example.ampara.model.Lembrete
+import com.example.ampara.model.enums.CriadoVia
+import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryContainerLight
@@ -41,7 +41,7 @@ import com.example.ampara.ui.theme.textPrimaryLight
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmReminderScreen(
-    reminder: Reminder,
+    reminder: Lembrete,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     onRemindLater: () -> Unit
@@ -66,7 +66,7 @@ fun ConfirmReminderScreen(
 
 @Composable
 private fun ConfirmReminderContent(
-    reminder: Reminder,
+    reminder: Lembrete,
     onConfirm: () -> Unit,
     onRemindLater: () -> Unit
 ) {
@@ -85,7 +85,7 @@ private fun ConfirmReminderContent(
         ) {
             Icon(
                 painter = painterResource(
-                    id = if (reminder.type == ReminderType.MEDICAMENTO) R.drawable.medication else R.drawable.event
+                    id = if (reminder.tipo == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
                 ),
                 contentDescription = null,
                 tint = onPrimaryLight,
@@ -96,7 +96,7 @@ private fun ConfirmReminderContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = if (reminder.type == ReminderType.MEDICAMENTO) "Hora do Remédio" else "Hora do Compromisso",
+            text = if (reminder.tipo == TipoLembrete.MEDICAMENTO) "Hora do Remédio" else "Hora do Compromisso",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = textPrimaryLight,
@@ -113,9 +113,9 @@ private fun ConfirmReminderContent(
             contentAlignment = Alignment.Center
         ) {
             val infoText = buildString {
-                append(reminder.name)
-                if (!reminder.dosage.isNullOrBlank()) append(" (${reminder.dosage})")
-                append(" - ${reminder.time}")
+                append(reminder.nome)
+                if (!reminder.dosagem.isNullOrBlank()) append(" (${reminder.dosagem})")
+                if (!reminder.horario.isNullOrBlank()) append(" - ${reminder.horario}")
             }
             Text(
                 text = infoText,
@@ -127,7 +127,6 @@ private fun ConfirmReminderContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // TODO: trocar por uma imagem real (AsyncImage do Coil) quando existir asset/URL
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -136,7 +135,7 @@ private fun ConfirmReminderContent(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.info), // coil
+                painter = painterResource(id = R.drawable.info),
                 contentDescription = null,
                 tint = borderLight,
                 modifier = Modifier.size(36.dp)
@@ -164,7 +163,7 @@ private fun ConfirmReminderContent(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (reminder.type == ReminderType.MEDICAMENTO) "Tomei o remédio" else "Concluído",
+                text = if (reminder.tipo == TipoLembrete.MEDICAMENTO) "Tomei o remédio" else "Concluído",
                 style = MaterialTheme.typography.labelLarge
             )
         }
@@ -198,13 +197,21 @@ private fun ConfirmReminderContent(
 @Preview
 private fun ConfirmReminderPreview() {
     ConfirmReminderContent(
-        reminder = Reminder(
+        reminder = Lembrete(
             id = "1",
-            name = "Paracetamol",
-            type = ReminderType.MEDICAMENTO,
-            time = "10:00",
-            dosage = "500mg",
-            status = ReminderStatus.PENDENTE
+            usuarioId = "usr_1",
+            nome = "Paracetamol",
+            tipo = TipoLembrete.MEDICAMENTO,
+            horario = "10:00",
+            dosagem = "500mg",
+            observacoes = null,
+            recorrente = false,
+            diasSemana = null,
+            dataHora = null,
+            criadoVia = CriadoVia.MANUAL,
+            ativo = true,
+            criadoEm = "2026-01-01T00:00:00Z",
+            atualizadoEm = "2026-01-01T00:00:00Z"
         ),
         onConfirm = {},
         onRemindLater = {}
