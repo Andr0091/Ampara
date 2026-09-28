@@ -36,8 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.ReminderStatus
-import com.example.ampara.model.ReminderType
+import com.example.ampara.model.enums.StatusLembrete
+import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.components.BadgeStatus
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
@@ -56,8 +56,8 @@ data class HistoryItem(
     val id: String,
     val name: String,
     val dateText: String,
-    val type: ReminderType,
-    val status: ReminderStatus
+    val type: TipoLembrete,
+    val status: StatusLembrete
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -155,7 +155,7 @@ private fun CardHistorico(item: HistoryItem) {
         ) {
             Icon(
                 painter = painterResource(
-                    id = if (item.type == ReminderType.MEDICAMENTO) R.drawable.medication else R.drawable.event
+                    id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
                 ),
                 contentDescription = null,
                 tint = primaryLight,
@@ -169,10 +169,10 @@ private fun CardHistorico(item: HistoryItem) {
         }
         Spacer(modifier = Modifier.width(8.dp))
         when (item.status) {
-            ReminderStatus.CONCLUIDO -> BadgeStatus("Concluído", successLight, R.drawable.check_circle)
-            ReminderStatus.ATRASADO -> BadgeStatus("Atrasado", warningLight, R.drawable.schedule)
-            ReminderStatus.PERDIDO -> BadgeStatus("Perdido", dangerLight, R.drawable.cancel)
-            ReminderStatus.PENDENTE -> Unit // não deveria aparecer no histórico
+            StatusLembrete.CONCLUIDO -> BadgeStatus("Concluído", successLight, R.drawable.check_circle)
+            StatusLembrete.ATRASADO -> BadgeStatus("Atrasado", warningLight, R.drawable.schedule)
+            StatusLembrete.PERDIDO -> BadgeStatus("Perdido", dangerLight, R.drawable.cancel)
+            StatusLembrete.PENDENTE -> Unit
         }
     }
 }
@@ -207,9 +207,9 @@ private fun EstadoVazioHistorico() {
 private fun HistoryScreenPreview() {
     HistoryScreen(
         items = listOf(
-            HistoryItem("1", "Losartana", "Ontem 22:00", ReminderType.MEDICAMENTO, ReminderStatus.CONCLUIDO),
-            HistoryItem("2", "Vitamina", "Ontem 18:00", ReminderType.MEDICAMENTO, ReminderStatus.ATRASADO),
-            HistoryItem("3", "Médico", "Segunda 10:00", ReminderType.COMPROMISSO, ReminderStatus.PERDIDO)
+            HistoryItem("1", "Losartana", "Ontem 22:00", TipoLembrete.MEDICAMENTO, StatusLembrete.CONCLUIDO),
+            HistoryItem("2", "Vitamina", "Ontem 18:00", TipoLembrete.MEDICAMENTO, StatusLembrete.ATRASADO),
+            HistoryItem("3", "Médico", "Segunda 10:00", TipoLembrete.COMPROMISSO, StatusLembrete.PERDIDO)
         ),
         onBack = {},
         onPerfil = {},
