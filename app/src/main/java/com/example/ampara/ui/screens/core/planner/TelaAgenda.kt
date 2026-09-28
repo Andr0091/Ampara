@@ -36,8 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.ReminderStatus
-import com.example.ampara.model.ReminderType
+import com.example.ampara.model.enums.StatusLembrete
+import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.components.BadgeStatus
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
@@ -56,8 +56,8 @@ data class AgendaItem(
     val id: String,
     val name: String,
     val time: String,
-    val type: ReminderType,
-    val status: ReminderStatus
+    val type: TipoLembrete,
+    val status: StatusLembrete
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -183,7 +183,7 @@ private fun CardItemAgenda(
     ) {
         Icon(
             painter = painterResource(
-                id = if (item.type == ReminderType.MEDICAMENTO) R.drawable.medication else R.drawable.event
+                id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
             ),
             contentDescription = null,
             tint = primaryLight,
@@ -196,7 +196,7 @@ private fun CardItemAgenda(
         }
 
         when (item.status) {
-            ReminderStatus.PENDENTE -> {
+            StatusLembrete.PENDENTE -> {
                 IconButton(onClick = onConfirmar) {
                     Icon(
                         painter = painterResource(id = R.drawable.check_circle),
@@ -205,9 +205,9 @@ private fun CardItemAgenda(
                     )
                 }
             }
-            ReminderStatus.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = successLight)
-            ReminderStatus.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = warningLight)
-            ReminderStatus.PERDIDO -> BadgeStatus(texto = "Perdido", cor = dangerLight)
+            StatusLembrete.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = successLight)
+            StatusLembrete.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = warningLight)
+            StatusLembrete.PERDIDO -> BadgeStatus(texto = "Perdido", cor = dangerLight)
         }
     }
 }
@@ -258,10 +258,10 @@ private fun periodoDoHorario(horario: String): String {
 private fun PlannerScreenPreview() {
     PlannerScreen(
         items = listOf(
-            AgendaItem("1", "Losartana 50mg", "08:00", ReminderType.MEDICAMENTO, ReminderStatus.CONCLUIDO),
-            AgendaItem("2", "Metformina", "12:30", ReminderType.MEDICAMENTO, ReminderStatus.ATRASADO),
-            AgendaItem("3", "Consulta cardiologista", "16:30", ReminderType.COMPROMISSO, ReminderStatus.PENDENTE),
-            AgendaItem("4", "Sinvastatina", "22:00", ReminderType.MEDICAMENTO, ReminderStatus.PENDENTE)
+            AgendaItem("1", "Losartana 50mg", "08:00", TipoLembrete.MEDICAMENTO, StatusLembrete.CONCLUIDO),
+            AgendaItem("2", "Metformina", "12:30", TipoLembrete.MEDICAMENTO, StatusLembrete.ATRASADO),
+            AgendaItem("3", "Consulta cardiologista", "16:30", TipoLembrete.COMPROMISSO, StatusLembrete.PENDENTE),
+            AgendaItem("4", "Sinvastatina", "22:00", TipoLembrete.MEDICAMENTO, StatusLembrete.PENDENTE)
         ),
         onBack = {},
         onPerfil = {},
