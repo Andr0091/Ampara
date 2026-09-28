@@ -37,8 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.enums.MembroRede
-import com.example.ampara.model.enums.PermissionLevel
+import com.example.ampara.model.enums.NivelPermissao
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
 import com.example.ampara.ui.theme.backgroundLight
@@ -49,13 +48,19 @@ import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
 
+data class MembroRedeItem(
+    val id: String,
+    val nome: String,
+    val nivel: NivelPermissao
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SupportNetworkScreen(
-    members: List<MembroRede>,
+    members: List<MembroRedeItem>,
     onBack: () -> Unit,
     onProfile: () -> Unit,
-    onOpenMember: (MembroRede) -> Unit,
+    onOpenMember: (MembroRedeItem) -> Unit,
     onInviteMember: () -> Unit,
     onNavigate: (MainDestination) -> Unit
 ) {
@@ -150,7 +155,7 @@ fun SupportNetworkScreen(
 }
 
 @Composable
-private fun NetworkMemberCard(member: MembroRede, onClick: () -> Unit) {
+private fun NetworkMemberCard(member: MembroRedeItem, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -234,8 +239,8 @@ private fun EmptyNetworkState() {
 private fun SupportNetworkScreenPreview() {
     SupportNetworkScreen(
         members = listOf(
-            MembroRede("1", "João Silva", PermissionLevel.CUIDADOR_PRINCIPAL),
-            MembroRede("2", "Maria Costa", PermissionLevel.NIVEL_1)
+            MembroRedeItem("1", "João Silva", NivelPermissao.CUIDADOR_PRINCIPAL),
+            MembroRedeItem("2", "Maria Costa", NivelPermissao.NIVEL_1)
         ),
         onBack = {},
         onProfile = {},
