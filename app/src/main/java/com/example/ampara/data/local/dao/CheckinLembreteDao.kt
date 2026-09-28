@@ -3,6 +3,7 @@ package com.example.ampara.data.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.example.ampara.data.local.entity.CheckinLembreteEntity
@@ -10,7 +11,7 @@ import com.example.ampara.data.local.entity.CheckinLembreteEntity
 @Dao
 interface CheckinLembreteDao {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun inserir(checkin: CheckinLembreteEntity)
 
     @Query("SELECT * FROM checkins_lembretes WHERE id = :id")
