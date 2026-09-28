@@ -8,6 +8,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ampara.R
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryLight
@@ -32,7 +33,7 @@ fun BottomNavBar(
         )
 
         ItemNav(
-            label = "Planner",
+            label = "Agenda",
             iconId = R.drawable.calendar_month,
             destination = MainDestination.PLANNER,
             currentDestination = currentDestination,
@@ -48,7 +49,7 @@ fun BottomNavBar(
         )
 
         ItemNav(
-            label = "Settings",
+            label = "Configurações",
             iconId = R.drawable.settings,
             destination = MainDestination.SETTINGS,
             currentDestination = currentDestination,
@@ -82,7 +83,7 @@ private fun RowScope.ItemNav(
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview
+@Preview
 @Composable
 private fun BottomNavBarPreview() {
     BottomNavBar(
