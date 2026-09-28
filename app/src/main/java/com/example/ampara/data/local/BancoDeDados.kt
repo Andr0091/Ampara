@@ -30,7 +30,7 @@ import com.example.ampara.data.local.entity.UsuarioEntity
         RedeApoioEntity::class,
         UsuarioEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 
