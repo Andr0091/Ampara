@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.model.enums.PermissionLevel
+import com.example.ampara.model.enums.NivelPermissao
 import com.example.ampara.ui.components.SelectCard
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
@@ -49,10 +49,10 @@ import com.example.ampara.ui.theme.textSecondaryLight
 fun InviteMemberScreen(
     onBack: () -> Unit,
     onProfile: () -> Unit,
-    onSendInvite: (contact: String, level: PermissionLevel) -> Unit
+    onSendInvite: (contact: String, level: NivelPermissao) -> Unit
 ) {
     var contact by remember { mutableStateOf("") }
-    var selectedLevel by remember { mutableStateOf(PermissionLevel.NIVEL_1) }
+    var selectedLevel by remember { mutableStateOf(NivelPermissao.NIVEL_1) }
 
     Scaffold(
         containerColor = backgroundLight,
@@ -140,14 +140,14 @@ fun InviteMemberScreen(
                 SelectCard(
                     titulo = "Nível 1 - Alertas de emergência",
                     descricao = "Recebe notificações imediatas caso o usuário principal necessite de ajuda.",
-                    selecionado = selectedLevel == PermissionLevel.NIVEL_1,
-                    onClick = { selectedLevel = PermissionLevel.NIVEL_1 }
+                    selecionado = selectedLevel == NivelPermissao.NIVEL_1,
+                    onClick = { selectedLevel = NivelPermissao.NIVEL_1 }
                 )
                 SelectCard(
                     titulo = "Nível 2 - Visão geral",
                     descricao = "Além dos alertas, pode visualizar o painel geral de bem-estar e atividades recentes.",
-                    selecionado = selectedLevel == PermissionLevel.NIVEL_2,
-                    onClick = { selectedLevel = PermissionLevel.NIVEL_2 }
+                    selecionado = selectedLevel == NivelPermissao.NIVEL_2,
+                    onClick = { selectedLevel = NivelPermissao.NIVEL_2 }
                 )
             }
 
