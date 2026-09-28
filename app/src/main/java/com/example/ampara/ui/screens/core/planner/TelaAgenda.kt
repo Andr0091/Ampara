@@ -45,6 +45,7 @@ import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.dangerLight
 import com.example.ampara.ui.theme.onPrimaryLight
+import com.example.ampara.ui.theme.primaryContainerLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.successLight
 import com.example.ampara.ui.theme.surfaceLight
@@ -57,7 +58,8 @@ data class AgendaItem(
     val name: String,
     val time: String,
     val type: TipoLembrete,
-    val status: StatusLembrete
+    val status: StatusLembrete,
+    val dosagem: String? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +71,7 @@ fun PlannerScreen(
     onCriarLembrete: () -> Unit,
     onAbrirLembrete: (AgendaItem) -> Unit,
     onConfirmarLembrete: (AgendaItem) -> Unit,
+    onExcluirLembrete: (AgendaItem) -> Unit = {},
     onNavigate: (MainDestination) -> Unit
 ) {
     Scaffold(
@@ -131,7 +134,8 @@ fun PlannerScreen(
         if (items.isEmpty()) {
             EstadoVazioAgenda(modifier = Modifier.padding(paddingValues))
         } else {
-            val grouped = items.groupBy { periodoDoHorario(it.time) }
+            val pendentes = items.filter { it.status == StatusLembrete.PENDENTE || it.status == StatusLembrete.ATRASADO }
+            val concluidos = items.filter { it.status == StatusLembrete.CONCLUIDO || it.status == StatusLembrete.PERDIDO }
 
             LazyColumn(
                 modifier = Modifier
@@ -141,24 +145,43 @@ fun PlannerScreen(
                 contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                listOf("Manhã", "Tarde", "Noite").forEach { period ->
-                    val list = grouped[period]?.sortedBy { it.time }
-                    if (!list.isNullOrEmpty()) {
-                        item {
-                            Text(
-                                text = period,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = textPrimaryLight,
-                                modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
-                            )
-                        }
-                        items(list) { item ->
-                            CardItemAgenda(
-                                item = item,
-                                onClick = { onAbrirLembrete(item) },
-                                onConfirmar = { onConfirmarLembrete(item) }
-                            )
-                        }
+                if (pendentes.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "Pendentes",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = primaryLight,
+                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(pendentes) { item ->
+                        CardItemAgenda(
+                            item = item,
+                            onClick = { onAbrirLembrete(item) },
+                            onConfirmar = { onConfirmarLembrete(item) },
+                            onExcluir = { onExcluirLembrete(item) }
+                        )
+                    }
+                }
+
+                if (concluidos.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "Concluídos hoje",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = successLight,
+                            modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(concluidos) { item ->
+                        CardItemAgenda(
+                            item = item,
+                            onClick = { onAbrirLembrete(item) },
+                            onConfirmar = { onConfirmarLembrete(item) },
+                            onExcluir = { onExcluirLembrete(item) }
+                        )
                     }
                 }
             }
@@ -170,14 +193,24 @@ fun PlannerScreen(
 private fun CardItemAgenda(
     item: AgendaItem,
     onClick: () -> Unit,
-    onConfirmar: () -> Unit
+    onConfirmar: () -> Unit,
+    onExcluir: () -> Unit
 ) {
+    val ehConcluido = item.status == StatusLembrete.CONCLUIDO
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .background(surfaceLight, RoundedCornerShape(14.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+            .background(
+                if (ehConcluido) primaryContainerLight else surfaceLight,
+                RoundedCornerShape(14.dp)
+            )
+            .border(
+                width = if (ehConcluido) 1.5.dp else 1.dp,
+                color = if (ehConcluido) successLight else borderLight,
+                shape = RoundedCornerShape(14.dp)
+            )
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -186,13 +219,19 @@ private fun CardItemAgenda(
                 id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
             ),
             contentDescription = null,
-            tint = primaryLight,
+            tint = if (ehConcluido) successLight else primaryLight,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = item.name, style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
-            Text(text = item.time, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (ehConcluido) FontWeight.Bold else FontWeight.Normal,
+                color = textPrimaryLight
+            )
+            val subtext = if (!item.dosagem.isNullOrBlank()) "${item.time} - ${item.dosagem}" else item.time
+            Text(text = subtext, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
         }
 
         when (item.status) {
@@ -205,9 +244,18 @@ private fun CardItemAgenda(
                     )
                 }
             }
-            StatusLembrete.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = successLight)
-            StatusLembrete.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = warningLight)
-            StatusLembrete.PERDIDO -> BadgeStatus(texto = "Perdido", cor = dangerLight)
+            StatusLembrete.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = successLight, iconeId = R.drawable.check_circle)
+            StatusLembrete.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = warningLight, iconeId = R.drawable.schedule)
+            StatusLembrete.PERDIDO -> BadgeStatus(texto = "Perdido", cor = dangerLight, iconeId = R.drawable.cancel)
+        }
+
+        IconButton(onClick = onExcluir) {
+            Icon(
+                painter = painterResource(id = R.drawable.delete_forever),
+                contentDescription = "Excluir ${item.name}",
+                tint = dangerLight,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
@@ -244,30 +292,22 @@ private fun EstadoVazioAgenda(modifier: Modifier = Modifier) {
     }
 }
 
-private fun periodoDoHorario(horario: String): String {
-    val hora = horario.substringBefore(":").toIntOrNull() ?: 0
-    return when (hora) {
-        in 5..11 -> "Manhã"
-        in 12..17 -> "Tarde"
-        else -> "Noite"
-    }
-}
-
 @Composable
 @Preview
 private fun PlannerScreenPreview() {
     PlannerScreen(
         items = listOf(
-            AgendaItem("1", "Losartana 50mg", "08:00", TipoLembrete.MEDICAMENTO, StatusLembrete.CONCLUIDO),
-            AgendaItem("2", "Metformina", "12:30", TipoLembrete.MEDICAMENTO, StatusLembrete.ATRASADO),
+            AgendaItem("1", "Losartana 50mg", "08:00", TipoLembrete.MEDICAMENTO, StatusLembrete.CONCLUIDO, "50mg"),
+            AgendaItem("2", "Metformina", "12:30", TipoLembrete.MEDICAMENTO, StatusLembrete.ATRASADO, "850mg"),
             AgendaItem("3", "Consulta cardiologista", "16:30", TipoLembrete.COMPROMISSO, StatusLembrete.PENDENTE),
-            AgendaItem("4", "Sinvastatina", "22:00", TipoLembrete.MEDICAMENTO, StatusLembrete.PENDENTE)
+            AgendaItem("4", "Sinvastatina", "22:00", TipoLembrete.MEDICAMENTO, StatusLembrete.PENDENTE, "20mg")
         ),
         onBack = {},
         onPerfil = {},
         onCriarLembrete = {},
         onAbrirLembrete = {},
         onConfirmarLembrete = {},
+        onExcluirLembrete = {},
         onNavigate = {}
     )
 }
