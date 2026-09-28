@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,13 +44,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
+import com.example.ampara.ui.theme.primaryContainerLight
 import com.example.ampara.ui.theme.primaryLight
+import com.example.ampara.ui.theme.successLight
 import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
@@ -80,6 +84,7 @@ fun ConfiguracoesVozScreen(
     var lerMedicamentos by remember { mutableStateOf(configuracoesIniciais.lerMedicamentos) }
     var lerAlertasEmergencia by remember { mutableStateOf(configuracoesIniciais.lerAlertasEmergencia) }
     var lerCompromissos by remember { mutableStateOf(configuracoesIniciais.lerCompromissos) }
+    var mensagemSucesso by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         containerColor = backgroundLight,
@@ -133,19 +138,44 @@ fun ConfiguracoesVozScreen(
                 color = textPrimaryLight
             )
 
+            if (mensagemSucesso != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(primaryContainerLight, RoundedCornerShape(12.dp))
+                        .border(1.dp, successLight, RoundedCornerShape(12.dp))
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = mensagemSucesso!!,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = successLight,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
             CardConfiguracao(titulo = "Interação Básica") {
                 LinhaComSwitch(
                     titulo = "Saudação automática",
                     descricao = "Ara dirá \"Olá\" ao abrir o aplicativo.",
                     marcado = saudacaoAutomatica,
-                    onMarcadoChange = { saudacaoAutomatica = it }
+                    onMarcadoChange = {
+                        saudacaoAutomatica = it
+                        mensagemSucesso = null
+                    }
                 )
                 HorizontalDivider(color = borderLight, modifier = Modifier.padding(vertical = 12.dp))
                 LinhaComSwitch(
                     titulo = "Respostas em voz",
                     descricao = "Ara falará as respostas em voz alta.",
                     marcado = respostasEmVoz,
-                    onMarcadoChange = { respostasEmVoz = it }
+                    onMarcadoChange = {
+                        respostasEmVoz = it
+                        mensagemSucesso = null
+                    }
                 )
             }
 
@@ -164,7 +194,10 @@ fun ConfiguracoesVozScreen(
                 }
                 Slider(
                     value = volume,
-                    onValueChange = { volume = it },
+                    onValueChange = {
+                        volume = it
+                        mensagemSucesso = null
+                    },
                     valueRange = 0f..100f,
                     colors = SliderDefaults.colors(
                         thumbColor = primaryLight,
@@ -181,7 +214,10 @@ fun ConfiguracoesVozScreen(
                     Text(text = "Lento", style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
                     Slider(
                         value = velocidadeFala,
-                        onValueChange = { velocidadeFala = it },
+                        onValueChange = {
+                            velocidadeFala = it
+                            mensagemSucesso = null
+                        },
                         valueRange = 0.5f..2f,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                         colors = SliderDefaults.colors(
@@ -205,23 +241,31 @@ fun ConfiguracoesVozScreen(
                 LinhaComCheckbox(
                     texto = "Lembretes de Medicamentos",
                     marcado = lerMedicamentos,
-                    onMarcadoChange = { lerMedicamentos = it }
+                    onMarcadoChange = {
+                        lerMedicamentos = it
+                        mensagemSucesso = null
+                    }
                 )
                 LinhaComCheckbox(
                     texto = "Alertas de Saúde",
                     marcado = lerAlertasEmergencia,
-                    onMarcadoChange = { lerAlertasEmergencia = it }
+                    onMarcadoChange = {
+                        lerAlertasEmergencia = it
+                        mensagemSucesso = null
+                    }
                 )
                 LinhaComCheckbox(
                     texto = "Eventos da Agenda",
                     marcado = lerCompromissos,
-                    onMarcadoChange = { lerCompromissos = it }
+                    onMarcadoChange = {
+                        lerCompromissos = it
+                        mensagemSucesso = null
+                    }
                 )
             }
 
             Button(
                 onClick = {
-                    // TODO: persistir (upsert) em "configuracoes_saudacao" no Supabase
                     onSalvar(
                         ConfiguracoesVoz(
                             saudacaoAutomatica = saudacaoAutomatica,
@@ -233,6 +277,7 @@ fun ConfiguracoesVozScreen(
                             lerCompromissos = lerCompromissos
                         )
                     )
+                    mensagemSucesso = "Configurações de voz salvas com sucesso."
                 },
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
@@ -354,5 +399,3 @@ private fun LinhaComCheckbox(
 private fun ConfiguracoesVozPreview() {
     ConfiguracoesVozScreen(onBack = {}, onPerfil = {}, onSalvar = {})
 }
-
-
