@@ -25,6 +25,35 @@ class UsuarioViewModel @Inject constructor(
         }
     }
 
+    // Atualmente o login utiliza somente os dados locais.
+    // Futuramente este fluxo poderá consultar a autenticação online.
+    fun autenticarLocal(
+        email: String,
+        senha: String,
+        onResultado: (sucesso: Boolean, erro: String?, usuario: UsuarioEntity?) -> Unit
+    ) {
+        viewModelScope.launch {
+            val emailLimpo = email.trim().lowercase()
+            if (emailLimpo.isBlank() || senha.isBlank()) {
+                onResultado(false, "Preencha o e-mail e a senha para entrar.", null)
+                return@launch
+            }
+
+            val usuarioEncontrado = usuarioRepository.buscarPorEmailOuTelefone(emailLimpo)
+
+            if (usuarioEncontrado != null && usuarioEncontrado.excluidoEm == null) {
+                if (usuarioEncontrado.senha == null || usuarioEncontrado.senha == senha) {
+                    _usuarioState.value = usuarioEncontrado
+                    onResultado(true, null, usuarioEncontrado)
+                } else {
+                    onResultado(false, "Senha incorreta. Verifique os dados digitados.", null)
+                }
+            } else {
+                onResultado(false, "Usuário não cadastrado no banco local.", null)
+            }
+        }
+    }
+
     fun salvarUsuario(usuario: UsuarioEntity) {
         viewModelScope.launch {
             usuarioRepository.salvarUsuarioLocal(usuario)
