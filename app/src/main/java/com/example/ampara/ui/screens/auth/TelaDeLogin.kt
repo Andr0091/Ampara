@@ -24,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,7 +46,6 @@ import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.linkLight
 import com.example.ampara.ui.theme.onPrimaryLight
 import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textFieldColors
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
@@ -120,14 +118,7 @@ fun LoginScreen(
                 label = { Text("Senha") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = primaryLight,
-                    unfocusedBorderColor = borderLight,
-                    focusedLabelColor = primaryLight,
-                    unfocusedLabelColor = textPrimaryLight,
-                    focusedContainerColor = surfaceLight,
-                    unfocusedContainerColor = surfaceLight
-                ),
+                colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 

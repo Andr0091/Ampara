@@ -31,12 +31,17 @@ private val DarkColorScheme = darkColorScheme(
 
 @Composable
 fun textFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = textPrimaryLight,
+    unfocusedTextColor = textPrimaryLight,
     focusedBorderColor = primaryLight,
     unfocusedBorderColor = borderLight,
     focusedLabelColor = primaryLight,
     unfocusedLabelColor = textPrimaryLight,
+    focusedPlaceholderColor = textSecondaryLight,
+    unfocusedPlaceholderColor = textSecondaryLight,
     focusedContainerColor = surfaceLight,
-    unfocusedContainerColor = surfaceLight
+    unfocusedContainerColor = surfaceLight,
+    cursorColor = primaryLight
 )
 
 @Composable
