@@ -9,6 +9,7 @@ data class ConfiguracaoSaudacaoEntity(
     val id: String,
     val usuarioId: String,
     val saudacaoAtiva: Boolean,
+    val respostasEmVoz: Boolean = true,
     val formato: String,
     val timbreVoz: String?,
     val volumeVoz: Int,

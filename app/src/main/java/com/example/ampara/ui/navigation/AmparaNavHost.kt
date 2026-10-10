@@ -181,7 +181,7 @@ fun AmparaNavHost(
                     sessaoManager.usuarioIdAtual = novoId
                     sessaoManager.modoApoiadorAtivo = false
 
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val usuario = UsuarioEntity(
                         id = novoId,
                         nome = nome,
@@ -238,7 +238,7 @@ fun AmparaNavHost(
                     sessaoManager.usuarioIdAtual = novoId
                     sessaoManager.modoApoiadorAtivo = false
 
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val usuario = UsuarioEntity(
                         id = novoId,
                         nome = dados.nome,
@@ -266,7 +266,7 @@ fun AmparaNavHost(
                     sessaoManager.usuarioIdAtual = novoId
                     sessaoManager.modoApoiadorAtivo = true
 
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val usuarioApoiador = UsuarioEntity(
                         id = novoId,
                         nome = dados.nome,
@@ -356,7 +356,7 @@ fun AmparaNavHost(
                     reminder = lembrete,
                     onDismiss = { lembreteParaConfirmar = null },
                     onConfirm = {
-                        val agora = "2026-03-30T10:00:00Z"
+                        val agora = java.time.Instant.now().toString()
                         val checkin = CheckinLembreteEntity(
                             id = UUID.randomUUID().toString(),
                             lembreteId = lembrete.id,
@@ -442,7 +442,7 @@ fun AmparaNavHost(
                 onCriarLembrete = { navController.navigate(AmparaRotas.CRIAR_LEMBRETE) },
                 onAbrirLembrete = { },
                 onConfirmarLembrete = { item ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val checkin = CheckinLembreteEntity(
                         id = UUID.randomUUID().toString(),
                         lembreteId = item.id,
@@ -480,7 +480,7 @@ fun AmparaNavHost(
             CreateReminderScreen(
                 onBack = { navController.popBackStack() },
                 onSaveLembrete = { nome, tipo, dosagem, horario ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val novoLembrete = LembreteEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -559,7 +559,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 historicoLocal = historico,
                 onEnviarMensagem = { mensagemTexto ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val conversa = ConversaAraEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -616,7 +616,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onSendInvite = { contato, nivel ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val novoMembro = RedeApoioEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -640,7 +640,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onConfirmar = { codigo ->
                     tokenPareamentoViewModel.gerarToken(usuarioAtualId)
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val novoMembro = RedeApoioEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -795,7 +795,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onSalvar = { novasVozConfigs ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val entity = ConfiguracaoSaudacaoEntity(
                         id = configSaudacao?.id ?: UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -828,7 +828,7 @@ fun AmparaNavHost(
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onConfirmarExclusao = {
                     usuario?.let { u ->
-                        val agora = "2026-03-30T10:00:00Z"
+                        val agora = java.time.Instant.now().toString()
                         val excluido = u.copy(excluidoEm = agora)
                         usuarioViewModel.atualizarUsuario(excluido)
                     }
@@ -849,7 +849,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onAcceptTerms = {
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val consentimento = ConsentimentoEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,

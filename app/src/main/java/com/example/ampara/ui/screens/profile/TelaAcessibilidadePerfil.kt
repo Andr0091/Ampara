@@ -85,7 +85,19 @@ enum class PerfilAcessibilidade(
         "foco_motor", "Foco Motor",
         "Aumenta o tempo de resposta e áreas de toque.",
         R.drawable.touch_app
-    )
+    );
+
+    companion object {
+        fun deStringBanco(valor: String?): PerfilAcessibilidade {
+            if (valor.isNullOrBlank()) return FOCO_MOTOR
+            return when (valor.lowercase().trim()) {
+                "foco_visual", "deficiencia_visual", "visual", "cego" -> FOCO_VISUAL
+                "foco_auditivo", "deficiencia_auditiva", "auditiva", "surdo" -> FOCO_AUDITIVO
+                "foco_motor", "deficiencia_motora", "motora" -> FOCO_MOTOR
+                else -> FOCO_MOTOR
+            }
+        }
+    }
 }
 
 data class ConfiguracoesAcessibilidade(
@@ -101,9 +113,9 @@ fun AcessibilidadeScreen(
     onBack: () -> Unit,
     onSalvar: (ConfiguracoesAcessibilidade) -> Unit
 ) {
-    var tamanhoFonte by remember { mutableStateOf(configuracoesIniciais.tamanhoFonte) }
-    var altoContraste by remember { mutableStateOf(configuracoesIniciais.altoContraste) }
-    var perfilSelecionado by remember { mutableStateOf(configuracoesIniciais.perfil) }
+    var tamanhoFonte by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.tamanhoFonte) }
+    var altoContraste by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.altoContraste) }
+    var perfilSelecionado by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.perfil) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current

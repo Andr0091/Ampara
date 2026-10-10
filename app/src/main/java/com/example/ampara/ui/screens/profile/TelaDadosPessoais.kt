@@ -60,9 +60,9 @@ fun DadosPessoaisScreen(
     onBack: () -> Unit,
     onSalvar: (nome: String, sobrenome: String, email: String) -> Unit
 ) {
-    var nome by remember { mutableStateOf(nomeInicial) }
-    var sobrenome by remember { mutableStateOf(sobrenomeInicial) }
-    var email by remember { mutableStateOf(emailInicial) }
+    var nome by remember(nomeInicial) { mutableStateOf(nomeInicial) }
+    var sobrenome by remember(sobrenomeInicial) { mutableStateOf(sobrenomeInicial) }
+    var email by remember(emailInicial) { mutableStateOf(emailInicial) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
 
     Scaffold(

@@ -15,8 +15,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SupabaseModule {
-    private const val SUPABASE_URL = "https://uzkpcdyunzwfdizkxpzo.supabase.co"
-    private const val SUPABASE_KEY = "sb_publishable_BPQIN2mVbhEOBxeM7HcP_Q_hQc78jwh"
+    private const val SUPABASE_URL = ""
+    private const val SUPABASE_KEY = ""
 
     @Provides
     @Singleton
