@@ -1,14 +1,21 @@
 package com.example.ampara.ui.screens.ara
 
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,15 +47,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.data.local.entity.ConversaAraEntity
+import com.example.ampara.ui.theme.AcessibilidadeFeedbackUtils
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.onPrimaryLight
+import com.example.ampara.ui.theme.primaryContainerLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textFieldColors
@@ -67,8 +80,73 @@ fun ConversaAraScreen(
     onEnviarMensagem: (String) -> Unit = {}
 ) {
     var textoDigitado by remember { mutableStateOf("") }
+    var estaOuvindo by remember { mutableStateOf(false) }
+    var mensagemStatusVoz by remember { mutableStateOf<String?>(null) }
     var araEstaPensando by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+
+    val context = LocalContext.current
+
+    val speechRecognizer = remember {
+        if (SpeechRecognizer.isRecognitionAvailable(context)) {
+            SpeechRecognizer.createSpeechRecognizer(context)
+        } else null
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            speechRecognizer?.destroy()
+        }
+    }
+
+    fun iniciarEscutaVoz() {
+        if (speechRecognizer == null) {
+            mensagemStatusVoz = "Reconhecimento de voz não disponível neste aparelho."
+            return
+        }
+
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale com a Ara...")
+        }
+
+        speechRecognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {
+                estaOuvindo = true
+                mensagemStatusVoz = "Ouvindo... Fale agora."
+            }
+
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {
+                estaOuvindo = false
+                mensagemStatusVoz = "Transcrevendo..."
+            }
+
+            override fun onError(error: Int) {
+                estaOuvindo = false
+                mensagemStatusVoz = "Não foi possível ouvir. Tente novamente ou digite."
+            }
+
+            override fun onResults(results: Bundle?) {
+                estaOuvindo = false
+                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                if (!matches.isNullOrEmpty()) {
+                    val textoReconhecido = matches[0]
+                    textoDigitado = textoReconhecido
+                    mensagemStatusVoz = "Texto transcrito com sucesso!"
+                    AcessibilidadeFeedbackUtils.executarVibracaoSucesso(context, ePerfilCegoOuVisual = false)
+                }
+            }
+
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+
+        speechRecognizer.startListening(intent)
+    }
 
     val mensagensList = remember(historicoLocal) {
         if (historicoLocal.isEmpty()) {
@@ -97,6 +175,8 @@ fun ConversaAraScreen(
         if (textoDigitado.isBlank()) return
         val mensagemParaEnviar = textoDigitado
         textoDigitado = ""
+        mensagemStatusVoz = null
+        AcessibilidadeFeedbackUtils.executarVibracaoSucesso(context, ePerfilCegoOuVisual = false)
         onEnviarMensagem(mensagemParaEnviar)
     }
 
@@ -124,38 +204,65 @@ fun ConversaAraScreen(
             )
         },
         bottomBar = {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(surfaceLight)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedTextField(
-                    value = textoDigitado,
-                    onValueChange = { textoDigitado = it },
-                    placeholder = { Text("Escreva ou toque no microfone") },
-                    colors = textFieldColors(),
+                if (mensagemStatusVoz != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(primaryContainerLight)
+                            .padding(vertical = 6.dp, horizontal = 16.dp)
+                    ) {
+                        Text(
+                            text = mensagemStatusVoz!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = primaryLight,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 52.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
-                    onClick = {
-                        if (textoDigitado.isNotBlank()) enviarMensagem()
-                    },
-                    modifier = Modifier
-                        .size(52.dp)
-                        .background(primaryLight, CircleShape)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        painter = painterResource(
-                            id = if (textoDigitado.isNotBlank()) R.drawable.send else R.drawable.mic
-                        ),
-                        contentDescription = if (textoDigitado.isNotBlank()) "Enviar" else "Falar com a Ara",
-                        tint = onPrimaryLight
+                    OutlinedTextField(
+                        value = textoDigitado,
+                        onValueChange = { textoDigitado = it },
+                        placeholder = { Text(if (estaOuvindo) "Ouvindo sua fala..." else "Escreva ou toque no microfone") },
+                        colors = textFieldColors(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 52.dp)
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    IconButton(
+                        onClick = {
+                            if (textoDigitado.isNotBlank()) {
+                                enviarMensagem()
+                            } else {
+                                iniciarEscutaVoz()
+                            }
+                        },
+                        modifier = Modifier
+                            .size(52.dp)
+                            .background(primaryLight, CircleShape)
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                id = if (textoDigitado.isNotBlank()) R.drawable.send else R.drawable.mic
+                            ),
+                            contentDescription = if (textoDigitado.isNotBlank()) "Enviar" else "Falar com a Ara",
+                            tint = onPrimaryLight
+                        )
+                    }
                 }
             }
         }

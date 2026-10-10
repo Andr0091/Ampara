@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.ui.components.CardConfiguration
+import com.example.ampara.ui.theme.AcessibilidadeFeedbackUtils
 import com.example.ampara.ui.theme.FontScale
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
@@ -70,13 +72,13 @@ enum class PerfilAcessibilidade(
     val iconeId: Int
 ) {
     FOCO_VISUAL(
-        "foco_visual", "Foco Visual",
-        "Amplia textos e botões, ativa leitor de tela básico.",
+        "foco_visual", "Foco Visual / Cego",
+        "Amplia textos e botões, ativa leitor de tela e suporte a TalkBack.",
         R.drawable.visibility
     ),
     FOCO_AUDITIVO(
         "foco_auditivo", "Foco Auditivo",
-        "Ativa legendas em todas as mídias e alertas visuais.",
+        "Ativa legendas em todas as mídias, transcrição e alertas visuais.",
         R.drawable.hearing
     ),
     FOCO_MOTOR(
@@ -103,6 +105,8 @@ fun AcessibilidadeScreen(
     var altoContraste by remember { mutableStateOf(configuracoesIniciais.altoContraste) }
     var perfilSelecionado by remember { mutableStateOf(configuracoesIniciais.perfil) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
 
     Scaffold(
         containerColor = backgroundLight,
@@ -164,6 +168,14 @@ fun AcessibilidadeScreen(
                         textAlign = TextAlign.Center
                     )
                 }
+            }
+
+            CardConfiguration(titulo = "Orientação para TalkBack (Leitor de Tela)", iconeId = R.drawable.accessibility_new) {
+                Text(
+                    text = "Para usar o leitor de tela do sistema, acesse as Configurações do Android -> Acessibilidade -> TalkBack e ative a opção. O Ampara é totalmente compatível com descrições auditivas e navegação por gestos.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = textSecondaryLight
+                )
             }
 
             CardConfiguration(titulo = "Tamanho da Fonte", iconeId = R.drawable.format_size) {
@@ -270,6 +282,8 @@ fun AcessibilidadeScreen(
                         )
                     )
                     mensagemSucesso = "Configurações salvas com sucesso."
+                    val ehCego = perfilSelecionado == PerfilAcessibilidade.FOCO_VISUAL
+                    AcessibilidadeFeedbackUtils.executarVibracaoSucesso(context, ePerfilCegoOuVisual = ehCego)
                 },
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(

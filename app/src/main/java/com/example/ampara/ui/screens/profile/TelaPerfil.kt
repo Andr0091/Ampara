@@ -54,8 +54,9 @@ import com.example.ampara.ui.theme.textSecondaryLight
 @Composable
 fun ProfileScreen(
     name: String,
-    email: String,
+    email: String?,
     photoUrl: String? = null,
+    isApoiador: Boolean = false,
     onBack: () -> Unit,
     onPersonalData: () -> Unit,
     onAccessibility: () -> Unit,
@@ -72,7 +73,7 @@ fun ProfileScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            text = "Ampara",
+                            text = if (isApoiador) "Perfil do Apoiador" else "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = primaryLight
@@ -110,47 +111,68 @@ fun ProfileScreen(
             ProfileAvatar(name = name, photoUrl = photoUrl)
             Spacer(modifier = Modifier.height(12.dp))
             Text(text = name, style = MaterialTheme.typography.titleLarge, color = textPrimaryLight)
-            Text(text = email, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            
+            if (!email.isNullOrBlank() && email != "usuario@ampara.com") {
+                Text(text = email, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                ProfileItem(
-                    title = "Dados Pessoais",
-                    description = "Atualize suas informações de contato",
-                    iconId = R.drawable.person,
-                    onClick = onPersonalData
-                )
-                ProfileItem(
-                    title = "Acessibilidade",
-                    description = "Ajuste o tamanho do texto e contraste",
-                    iconId = R.drawable.accessibility_new,
-                    onClick = onAccessibility
-                )
-                ProfileItem(
-                    title = "Voz e Saudações",
-                    description = "Configure como a Ara fala com você",
-                    iconId = R.drawable.record_voice_over,
-                    onClick = onVoiceSettings
-                )
-                ProfileItem(
-                    title = "Rede de Apoio",
-                    description = "Gerencie seus contatos de emergência",
-                    iconId = R.drawable.group,
-                    onClick = onSupportNetwork
-                )
-                ProfileItem(
-                    title = "Termos e Privacidade",
-                    description = "Leia sobre como protegemos seus dados",
-                    iconId = R.drawable.privacy_tip,
-                    onClick = onTerms
-                )
-            }
+            if (!isApoiador) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ProfileItem(
+                        title = "Dados Pessoais",
+                        description = "Atualize suas informações de contato",
+                        iconId = R.drawable.person,
+                        onClick = onPersonalData
+                    )
+                    ProfileItem(
+                        title = "Acessibilidade",
+                        description = "Ajuste o tamanho do texto e contraste",
+                        iconId = R.drawable.accessibility_new,
+                        onClick = onAccessibility
+                    )
+                    ProfileItem(
+                        title = "Voz e Saudações",
+                        description = "Configure como a Ara fala com você",
+                        iconId = R.drawable.record_voice_over,
+                        onClick = onVoiceSettings
+                    )
+                    ProfileItem(
+                        title = "Rede de Apoio",
+                        description = "Gerencie seus contatos de emergência",
+                        iconId = R.drawable.group,
+                        onClick = onSupportNetwork
+                    )
+                    ProfileItem(
+                        title = "Termos e Privacidade",
+                        description = "Leia sobre como protegemos seus dados",
+                        iconId = R.drawable.privacy_tip,
+                        onClick = onTerms
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(20.dp))
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(surfaceLight, RoundedCornerShape(14.dp))
+                        .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = "Modo Apoiador ativo. As configurações pessoais do usuário assistido são gerenciadas individualmente pelo perfil principal.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSecondaryLight
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+            }
 
             Button(
                 onClick = onSignOut,
@@ -184,7 +206,6 @@ private fun ProfileAvatar(name: String, photoUrl: String?, size: Dp = 88.dp) {
             .size(size)
             .background(primaryLight, CircleShape)
     ) {
-        // TODO: quando existir photoUrl real, carregar com Coil (AsyncImage) por cima deste Box
         Text(
             text = name.firstOrNull()?.uppercase() ?: "?",
             style = MaterialTheme.typography.titleLarge,
@@ -242,6 +263,7 @@ private fun ProfileScreenPreview() {
     ProfileScreen(
         name = "Maria Silva",
         email = "maria.silva@exemplo.com",
+        isApoiador = false,
         onBack = {},
         onPersonalData = {},
         onAccessibility = {},

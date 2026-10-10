@@ -120,12 +120,18 @@ fun AmparaNavHost(
                     if (!idSalvo.isNullOrBlank()) {
                         usuarioAtualId = idSalvo
                         if (sessaoManager.modoApoiadorAtivo) {
-                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                            navController.navigate(AmparaRotas.HOME_APOIO) {
+                                popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                            }
                         } else {
-                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                            navController.navigate(AmparaRotas.HOME) {
+                                popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                            }
                         }
                     } else {
-                        navController.navegarParaDestinoPrincipal(AmparaRotas.ONBOARDING)
+                        navController.navigate(AmparaRotas.ONBOARDING) {
+                            popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                        }
                     }
                 }
             )
@@ -661,7 +667,17 @@ fun AmparaNavHost(
             ProfileScreen(
                 name = usuario?.nome ?: "Usuário Ampara",
                 email = usuario?.telefone ?: "usuario@ampara.com",
-                onBack = { navController.popBackStack() },
+                isApoiador = sessaoManager.modoApoiadorAtivo,
+                onBack = {
+                    val popped = navController.popBackStack()
+                    if (!popped) {
+                        if (sessaoManager.modoApoiadorAtivo) {
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                        } else {
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                        }
+                    }
+                },
                 onPersonalData = { navController.navigate(AmparaRotas.DADOS_PESSOAIS) },
                 onAccessibility = { navController.navigate(AmparaRotas.ACESSIBILIDADE_PERFIL) },
                 onVoiceSettings = { navController.navigate(AmparaRotas.CONFIGURACOES_VOZ) },

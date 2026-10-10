@@ -1,5 +1,7 @@
 package com.example.ampara.ui.screens.profile
 
+import android.content.Context
+import android.media.AudioManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,6 +88,9 @@ fun ConfiguracoesVozScreen(
     var lerAlertasEmergencia by remember { mutableStateOf(configuracoesIniciais.lerAlertasEmergencia) }
     var lerCompromissos by remember { mutableStateOf(configuracoesIniciais.lerCompromissos) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
+    val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
 
     Scaffold(
         containerColor = backgroundLight,
@@ -179,13 +185,17 @@ fun ConfiguracoesVozScreen(
                 )
             }
 
-            CardConfiguracao(titulo = "Ajustes de Áudio") {
+            CardConfiguracao(titulo = "Ajustes de Áudio e Amplificação") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = "Volume", style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
+                    Text(
+                        text = "Volume da Mídia: ${volume.roundToInt()}%",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = textPrimaryLight
+                    )
                     Icon(
                         painter = painterResource(id = R.drawable.volume_up),
                         contentDescription = null,
@@ -194,9 +204,14 @@ fun ConfiguracoesVozScreen(
                 }
                 Slider(
                     value = volume,
-                    onValueChange = {
-                        volume = it
+                    onValueChange = { novoVolume ->
+                        volume = novoVolume
                         mensagemSucesso = null
+                        audioManager?.let { am ->
+                            val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                            val targetVol = ((novoVolume / 100f) * maxVol).roundToInt()
+                            am.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0)
+                        }
                     },
                     valueRange = 0f..100f,
                     colors = SliderDefaults.colors(
