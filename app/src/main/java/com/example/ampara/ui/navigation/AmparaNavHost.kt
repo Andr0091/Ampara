@@ -6,11 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.ampara.data.local.SessaoManager
 import com.example.ampara.data.local.entity.CheckinLembreteEntity
 import com.example.ampara.data.local.entity.ConfiguracaoSaudacaoEntity
 import com.example.ampara.data.local.entity.ConsentimentoEntity
@@ -42,6 +44,7 @@ import com.example.ampara.ui.screens.core.planner.PlannerScreen
 import com.example.ampara.ui.screens.lembretes.ConfirmReminderScreen
 import com.example.ampara.ui.screens.lembretes.CreateReminderScreen
 import com.example.ampara.ui.screens.network.CodigoPareamentoScreen
+import com.example.ampara.ui.screens.network.HomeScreenApoio
 import com.example.ampara.ui.screens.network.InviteMemberScreen
 import com.example.ampara.ui.screens.network.MembroRedeItem
 import com.example.ampara.ui.screens.network.SupportNetworkScreen
@@ -70,6 +73,7 @@ object AmparaRotas {
     const val RECUPERAR_SENHA = "recuperar_senha"
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
+    const val HOME_APOIO = "home_apoio"
     const val AGENDA = "agenda"
     const val CRIAR_LEMBRETE = "criar_lembrete"
     const val HISTORICO = "historico"
@@ -100,14 +104,31 @@ fun AmparaNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = AmparaRotas.SPLASH
 ) {
-    var usuarioAtualId by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val sessaoManager = remember { SessaoManager(context) }
+    var usuarioAtualId by remember { mutableStateOf(sessaoManager.usuarioIdAtual ?: "") }
 
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
         composable(AmparaRotas.SPLASH) {
-            SplashScreen(navController = navController)
+            SplashScreen(
+                navController = navController,
+                onSplashFinished = {
+                    val idSalvo = sessaoManager.usuarioIdAtual
+                    if (!idSalvo.isNullOrBlank()) {
+                        usuarioAtualId = idSalvo
+                        if (sessaoManager.modoApoiadorAtivo) {
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                        } else {
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                        }
+                    } else {
+                        navController.navegarParaDestinoPrincipal(AmparaRotas.ONBOARDING)
+                    }
+                }
+            )
         }
 
         composable(AmparaRotas.LOGIN) {
@@ -117,7 +138,11 @@ fun AmparaNavHost(
                 onRegisterAccount = { navController.navigate(AmparaRotas.CADASTRO) },
                 onForgotPassword = { navController.navigate(AmparaRotas.RECUPERAR_SENHA) },
                 onLoginSuccess = {
-                    navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                    if (sessaoManager.modoApoiadorAtivo) {
+                        navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                    } else {
+                        navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                    }
                 },
                 onLoginGoogle = {
                     navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
@@ -126,6 +151,8 @@ fun AmparaNavHost(
                     usuarioViewModel.autenticarLocal(email, senha) { sucesso, erro, usuario ->
                         if (sucesso && usuario != null) {
                             usuarioAtualId = usuario.id
+                            sessaoManager.usuarioIdAtual = usuario.id
+                            sessaoManager.modoApoiadorAtivo = usuario.sobrenome.contains("Apoiador")
                             callback(true, null)
                         } else {
                             callback(false, erro)
@@ -145,6 +172,9 @@ fun AmparaNavHost(
                 onCriarConta = { nome, sobrenome, email, senha ->
                     val novoId = UUID.randomUUID().toString()
                     usuarioAtualId = novoId
+                    sessaoManager.usuarioIdAtual = novoId
+                    sessaoManager.modoApoiadorAtivo = false
+
                     val agora = "2026-03-30T10:00:00Z"
                     val usuario = UsuarioEntity(
                         id = novoId,
@@ -195,14 +225,62 @@ fun AmparaNavHost(
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
 
             OnboardingScreen(
-                onFinish = {
-                    usuarioViewModel.carregarUsuario(usuarioAtualId)
-                    val usuarioAtual = usuarioViewModel.usuarioState.value
-                    if (usuarioAtual != null) {
-                        val atualizado = usuarioAtual.copy(onBoardingConcluido = true)
-                        usuarioViewModel.atualizarUsuario(atualizado)
-                    }
+                onNavigateToLogin = { navController.navigate(AmparaRotas.LOGIN) },
+                onConcluirUsuarioPrincipal = { dados ->
+                    val novoId = UUID.randomUUID().toString()
+                    usuarioAtualId = novoId
+                    sessaoManager.usuarioIdAtual = novoId
+                    sessaoManager.modoApoiadorAtivo = false
+
+                    val agora = "2026-03-30T10:00:00Z"
+                    val usuario = UsuarioEntity(
+                        id = novoId,
+                        nome = dados.nome,
+                        sobrenome = "",
+                        telefone = dados.telefone,
+                        senha = null,
+                        dataNascimento = null,
+                        perfilAcessibilidade = dados.perfil.perfil,
+                        tamanhoFonte = dados.tamanhoFonte,
+                        altoContraste = dados.altoContraste,
+                        biometriaHabilitada = false,
+                        modoAssistidoAtivo = true,
+                        onBoardingConcluido = true,
+                        criadoEm = agora,
+                        atualizadoEm = agora,
+                        excluidoEm = null
+                    )
+                    usuarioViewModel.salvarUsuario(usuario)
+
                     navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                },
+                onConcluirApoiador = { dados ->
+                    val novoId = UUID.randomUUID().toString()
+                    usuarioAtualId = novoId
+                    sessaoManager.usuarioIdAtual = novoId
+                    sessaoManager.modoApoiadorAtivo = true
+
+                    val agora = "2026-03-30T10:00:00Z"
+                    val usuarioApoiador = UsuarioEntity(
+                        id = novoId,
+                        nome = dados.nome,
+                        sobrenome = "(Apoiador)",
+                        telefone = dados.telefone,
+                        senha = null,
+                        dataNascimento = null,
+                        perfilAcessibilidade = dados.perfil.perfil,
+                        tamanhoFonte = dados.tamanhoFonte,
+                        altoContraste = dados.altoContraste,
+                        biometriaHabilitada = false,
+                        modoAssistidoAtivo = false,
+                        onBoardingConcluido = true,
+                        criadoEm = agora,
+                        atualizadoEm = agora,
+                        excluidoEm = null
+                    )
+                    usuarioViewModel.salvarUsuario(usuarioApoiador)
+
+                    navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
                 }
             )
         }
@@ -293,6 +371,31 @@ fun AmparaNavHost(
                     }
                 )
             }
+        }
+
+        composable(AmparaRotas.HOME_APOIO) {
+            val usuarioViewModel: UsuarioViewModel = hiltViewModel()
+            val usuario by usuarioViewModel.usuarioState.collectAsState()
+
+            if (usuarioAtualId.isNotBlank()) {
+                usuarioViewModel.carregarUsuario(usuarioAtualId)
+            }
+
+            HomeScreenApoio(
+                nomeApoiador = usuario?.nome ?: "Apoiador",
+                nomePessoaApoiada = null,
+                onVerHistorico = { navController.navigate(AmparaRotas.HISTORICO) },
+                onAdicionarApoio = { navController.navigate(AmparaRotas.PAREAMENTO_REDE) },
+                onAbrirConfiguracoes = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
+                onNavigate = { destino ->
+                    when (destino) {
+                        MainDestination.HOME -> navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                        MainDestination.PLANNER -> navController.navigate(AmparaRotas.HISTORICO)
+                        MainDestination.ARA -> navController.navigate(AmparaRotas.PAREAMENTO_REDE)
+                        MainDestination.SETTINGS -> navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL)
+                    }
+                }
+            )
         }
 
         composable(AmparaRotas.AGENDA) {
@@ -423,7 +526,13 @@ fun AmparaNavHost(
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onNavigate = { destino ->
                     when (destino) {
-                        MainDestination.HOME -> navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                        MainDestination.HOME -> {
+                            if (sessaoManager.modoApoiadorAtivo) {
+                                navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                            } else {
+                                navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                            }
+                        }
                         MainDestination.PLANNER -> navController.navegarParaDestinoPrincipal(AmparaRotas.AGENDA)
                         MainDestination.ARA -> navController.navegarParaDestinoPrincipal(AmparaRotas.CHAT_ARA)
                         MainDestination.SETTINGS -> navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL)
@@ -559,14 +668,21 @@ fun AmparaNavHost(
                 onSupportNetwork = { navController.navigate(AmparaRotas.REDE_APOIO) },
                 onTerms = { navController.navigate(AmparaRotas.TERMOS_PRIVACIDADE) },
                 onSignOut = {
+                    sessaoManager.encerarSessao()
                     usuarioAtualId = ""
-                    navController.navigate(AmparaRotas.LOGIN) {
+                    navController.navigate(AmparaRotas.ONBOARDING) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
                 onNavigate = { destino ->
                     when (destino) {
-                        MainDestination.HOME -> navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                        MainDestination.HOME -> {
+                            if (sessaoManager.modoApoiadorAtivo) {
+                                navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                            } else {
+                                navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                            }
+                        }
                         MainDestination.PLANNER -> navController.navegarParaDestinoPrincipal(AmparaRotas.AGENDA)
                         MainDestination.ARA -> navController.navegarParaDestinoPrincipal(AmparaRotas.CHAT_ARA)
                         MainDestination.SETTINGS -> navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL)
@@ -700,6 +816,7 @@ fun AmparaNavHost(
                         val excluido = u.copy(excluidoEm = agora)
                         usuarioViewModel.atualizarUsuario(excluido)
                     }
+                    sessaoManager.encerarSessao()
                     usuarioAtualId = ""
                     navController.navigate(AmparaRotas.LOGIN) {
                         popUpTo(0) { inclusive = true }

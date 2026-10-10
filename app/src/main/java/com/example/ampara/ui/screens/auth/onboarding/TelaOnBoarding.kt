@@ -14,14 +14,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,30 +35,63 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ampara.R
 import com.example.ampara.model.enums.PerfilAcessibilidade
 import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.borderLight
+import com.example.ampara.ui.theme.linkLight
 import com.example.ampara.ui.theme.onPrimaryLight
+import com.example.ampara.ui.theme.primaryContainerLight
 import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.surfaceLight
+import com.example.ampara.ui.theme.textFieldColors
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
 
-private const val TOTAL_STEPS = 3
+data class OnboardingDados(
+    val perfil: PerfilAcessibilidade = PerfilAcessibilidade.ELDER,
+    val nome: String = "",
+    val telefone: String = "",
+    val email: String? = null,
+    val tamanhoFonte: String = "MEDIO",
+    val altoContraste: Boolean = false,
+    val eParaMesmoUsuario: Boolean = true,
+    val ehApoiador: Boolean = false,
+    val codigoPareamento: String? = null
+)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
-    onFinish: () -> Unit
+    onNavigateToLogin: () -> Unit,
+    onConcluirUsuarioPrincipal: (dados: OnboardingDados) -> Unit,
+    onConcluirApoiador: (dados: OnboardingDados) -> Unit
 ) {
-    var currentStep by remember { mutableIntStateOf(0) }
-    var selectedProfile by remember { mutableStateOf<PerfilAcessibilidade?>(null) }
+    var step by remember { mutableIntStateOf(1) }
+
+    var perfilSelecionado by remember { mutableStateOf(PerfilAcessibilidade.ELDER) }
+    var tamanhoFonte by remember { mutableStateOf("GRANDE") }
+    var altoContraste by remember { mutableStateOf(false) }
+
+    var nome by remember { mutableStateOf("") }
+    var telefone by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+
+    var mostrarAjudaEmail by remember { mutableStateOf(false) }
+
+    var eParaMesmoUsuario by remember { mutableStateOf(true) }
+    var opcaoOutraPessoa by remember { mutableStateOf<String?>(null) } // "CONFIGURAR_OUTRO" ou "REDE_APOIO"
+    var temCodigoApoio by remember { mutableStateOf<Boolean?>(null) }
+    var codigoPareamento by remember { mutableStateOf("") }
+
+    var mensagemErro by remember { mutableStateOf<String?>(null) }
+
+    val totalSteps = if (!eParaMesmoUsuario && opcaoOutraPessoa == "REDE_APOIO") 6 else 5
 
     Column(
         modifier = Modifier
@@ -62,14 +99,28 @@ fun OnboardingScreen(
             .background(backgroundLight)
             .padding(24.dp)
     ) {
-        Text(
-            text = "Etapa ${currentStep + 1} de $TOTAL_STEPS",
-            style = MaterialTheme.typography.labelSmall,
-            color = textSecondaryLight
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Etapa $step de $totalSteps",
+                style = MaterialTheme.typography.labelSmall,
+                color = textSecondaryLight
+            )
+            Text(
+                text = "Já tenho uma conta",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = linkLight,
+                modifier = Modifier.clickable(onClick = onNavigateToLogin)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
         LinearProgressIndicator(
-            progress = { (currentStep + 1) / TOTAL_STEPS.toFloat() },
+            progress = { step / totalSteps.toFloat() },
             color = primaryLight,
             trackColor = borderLight,
             modifier = Modifier
@@ -77,26 +128,346 @@ fun OnboardingScreen(
                 .height(6.dp)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Box(modifier = Modifier.weight(1f)) {
-            when (currentStep) {
-                0 -> WelcomeStep()
-                1 -> AccessibilityProfileStep(
-                    selected = selectedProfile,
-                    onSelect = { selectedProfile = it }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            when (step) {
+                1 -> {
+                    Text(
+                        text = "Qual desses perfis combina mais com você?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimaryLight
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "As configurações de acessibilidade serão aplicadas automaticamente.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSecondaryLight
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    PerfilAcessibilidade.entries.forEach { perfil ->
+                        CardOpcao(
+                            titulo = perfil.label,
+                            selecionado = perfil == perfilSelecionado,
+                            onClick = {
+                                perfilSelecionado = perfil
+                                when (perfil) {
+                                    PerfilAcessibilidade.ELDER -> {
+                                        tamanhoFonte = "GRANDE"
+                                        altoContraste = false
+                                    }
+                                    PerfilAcessibilidade.VISUAL -> {
+                                        tamanhoFonte = "EXTRA_GRANDE"
+                                        altoContraste = true
+                                    }
+                                    PerfilAcessibilidade.AUDITION -> {
+                                        tamanhoFonte = "MEDIO"
+                                        altoContraste = true
+                                    }
+                                    PerfilAcessibilidade.MOTORA -> {
+                                        tamanhoFonte = "GRANDE"
+                                        altoContraste = false
+                                    }
+                                    PerfilAcessibilidade.PADRAO -> {
+                                        tamanhoFonte = "MEDIO"
+                                        altoContraste = false
+                                    }
+                                }
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+                }
+
+                2 -> {
+                    Text(
+                        text = "Como devemos te chamar?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimaryLight
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Informe o seu nome ou como prefere ser identificado pelo aplicativo.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSecondaryLight
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    OutlinedTextField(
+                        value = nome,
+                        onValueChange = {
+                            nome = it
+                            mensagemErro = null
+                        },
+                        label = { Text("Nome completo") },
+                        singleLine = true,
+                        colors = textFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                3 -> {
+                    Text(
+                        text = "Qual é o seu telefone de contato?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimaryLight
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "O telefone ajuda na identificação local do seu cadastro.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSecondaryLight
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    OutlinedTextField(
+                        value = telefone,
+                        onValueChange = {
+                            telefone = it
+                            mensagemErro = null
+                        },
+                        label = { Text("Telefone / Celular") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        colors = textFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                4 -> {
+                    if (mostrarAjudaEmail) {
+                        Text(
+                            text = "Orientação para cadastro de e-mail",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = textPrimaryLight
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(primaryContainerLight, RoundedCornerShape(16.dp))
+                                .border(1.dp, primaryLight, RoundedCornerShape(16.dp))
+                                .padding(16.dp)
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(
+                                    text = "Preciso de ajuda?",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = primaryLight
+                                )
+                                Text(
+                                    text = "Você pode pedir auxílio a um familiar, cuidador ou pessoa de confiança para ajudar a cadastrar ou criar um e-mail.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = textPrimaryLight
+                                )
+                                Text(
+                                    text = "Não se preocupe: o Ampara funciona perfeitamente offline e permite usar o aplicativo sem e-mail.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = textSecondaryLight
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Button(
+                            onClick = {
+                                mostrarAjudaEmail = false
+                                email = ""
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = primaryLight,
+                                contentColor = onPrimaryLight
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                        ) {
+                            Text("Continuar cadastro sem e-mail")
+                        }
+                    } else {
+                        Text(
+                            text = "Qual é o seu e-mail?",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = textPrimaryLight
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "O e-mail é opcional. Se você não souber, pode continuar sem e-mail.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = textSecondaryLight
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = {
+                                email = it
+                                mensagemErro = null
+                            },
+                            label = { Text("E-mail (opcional)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            colors = textFieldColors(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                mostrarAjudaEmail = true
+                            },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryLight),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                        ) {
+                            Text("Não sei meu e-mail")
+                        }
+                    }
+                }
+
+                5 -> {
+                    Text(
+                        text = "É você que vai usar o aplicativo?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimaryLight
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Confirme se você é o usuário principal ou se está auxiliando na configuração.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSecondaryLight
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    CardOpcao(
+                        titulo = "Sim, sou eu que vou usar",
+                        selecionado = eParaMesmoUsuario,
+                        onClick = {
+                            eParaMesmoUsuario = true
+                            opcaoOutraPessoa = null
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    CardOpcao(
+                        titulo = "Não, estou configurando para outra pessoa ou vou apoiar",
+                        selecionado = !eParaMesmoUsuario,
+                        onClick = {
+                            eParaMesmoUsuario = false
+                        }
+                    )
+
+                    if (!eParaMesmoUsuario) {
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Text(
+                            text = "Escolha como deseja continuar:",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = textPrimaryLight
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        CardOpcao(
+                            titulo = "Estou configurando para outra pessoa usar",
+                            selecionado = opcaoOutraPessoa == "CONFIGURAR_OUTRO",
+                            onClick = { opcaoOutraPessoa = "CONFIGURAR_OUTRO" }
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        CardOpcao(
+                            titulo = "Quero fazer parte da rede de apoio (Modo Apoiador)",
+                            selecionado = opcaoOutraPessoa == "REDE_APOIO",
+                            onClick = { opcaoOutraPessoa = "REDE_APOIO" }
+                        )
+                    }
+                }
+
+                6 -> {
+                    if (!eParaMesmoUsuario && opcaoOutraPessoa == "REDE_APOIO") {
+                        Text(
+                            text = "Rede de Apoio — Código de Confirmação",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = textPrimaryLight
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Você já possui um código de confirmação para vincular a conta?",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = textSecondaryLight
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        CardOpcao(
+                            titulo = "Sim, tenho um código",
+                            selecionado = temCodigoApoio == true,
+                            onClick = { temCodigoApoio = true }
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        CardOpcao(
+                            titulo = "Não, ainda não tenho (Modo demonstração)",
+                            selecionado = temCodigoApoio == false,
+                            onClick = { temCodigoApoio = false }
+                        )
+
+                        if (temCodigoApoio == true) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            OutlinedTextField(
+                                value = codigoPareamento,
+                                onValueChange = { codigoPareamento = it },
+                                label = { Text("Digite o código de pareamento") },
+                                singleLine = true,
+                                colors = textFieldColors(),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (mensagemErro != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = mensagemErro!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
-                else -> AssistedModeStep()
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (currentStep > 0) {
+            if (step > 1) {
                 OutlinedButton(
-                    onClick = { currentStep-- },
+                    onClick = {
+                        step--
+                        mensagemErro = null
+                    },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryLight),
                     modifier = Modifier
                         .weight(1f)
@@ -108,7 +479,74 @@ fun OnboardingScreen(
 
             Button(
                 onClick = {
-                    if (currentStep == TOTAL_STEPS - 1) onFinish() else currentStep++
+                    val finalizing = (step == totalSteps) || (step == 5 && eParaMesmoUsuario) || (step == 5 && opcaoOutraPessoa == "CONFIGURAR_OUTRO")
+
+                    when (step) {
+                        1 -> {
+                            step++
+                            mensagemErro = null
+                        }
+                        2 -> {
+                            if (nome.isBlank()) {
+                                mensagemErro = "Por favor, informe o seu nome para continuar."
+                            } else {
+                                step++
+                                mensagemErro = null
+                            }
+                        }
+                        3 -> {
+                            if (telefone.isBlank()) {
+                                mensagemErro = "Por favor, informe o telefone para continuar."
+                            } else {
+                                step++
+                                mensagemErro = null
+                            }
+                        }
+                        4 -> {
+                            step++
+                            mensagemErro = null
+                        }
+                        5 -> {
+                            if (!eParaMesmoUsuario && opcaoOutraPessoa == null) {
+                                mensagemErro = "Por favor, selecione uma opção para continuar."
+                            } else if (finalizing) {
+                                val dadosFinais = OnboardingDados(
+                                    perfil = perfilSelecionado,
+                                    nome = nome.ifBlank { "Usuário Ampara" },
+                                    telefone = telefone,
+                                    email = email.ifBlank { null },
+                                    tamanhoFonte = tamanhoFonte,
+                                    altoContraste = altoContraste,
+                                    eParaMesmoUsuario = eParaMesmoUsuario,
+                                    ehApoiador = false,
+                                    codigoPareamento = null
+                                )
+                                onConcluirUsuarioPrincipal(dadosFinais)
+                            } else {
+                                step++
+                                mensagemErro = null
+                            }
+                        }
+                        6 -> {
+                            val dadosFinais = OnboardingDados(
+                                perfil = perfilSelecionado,
+                                nome = nome.ifBlank { "Usuário Ampara" },
+                                telefone = telefone,
+                                email = email.ifBlank { null },
+                                tamanhoFonte = tamanhoFonte,
+                                altoContraste = altoContraste,
+                                eParaMesmoUsuario = eParaMesmoUsuario,
+                                ehApoiador = !eParaMesmoUsuario && opcaoOutraPessoa == "REDE_APOIO",
+                                codigoPareamento = codigoPareamento.ifBlank { null }
+                            )
+
+                            if (dadosFinais.ehApoiador) {
+                                onConcluirApoiador(dadosFinais)
+                            } else {
+                                onConcluirUsuarioPrincipal(dadosFinais)
+                            }
+                        }
+                    }
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryLight,
@@ -118,80 +556,31 @@ fun OnboardingScreen(
                     .weight(1f)
                     .height(52.dp)
             ) {
-                Text(if (currentStep == TOTAL_STEPS - 1) "Concluir" else "Próximo", fontSize = 16.sp)
+                val isUltimo = (step == totalSteps) || (step == 5 && eParaMesmoUsuario) || (step == 5 && opcaoOutraPessoa == "CONFIGURAR_OUTRO")
+                Text(if (isUltimo) "Concluir" else "Próximo", fontSize = 16.sp)
             }
         }
     }
 }
 
 @Composable
-private fun WelcomeStep() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Olá, meu nome é Ara",
-            style = MaterialTheme.typography.displaySmall,
-            color = textPrimaryLight
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            textAlign = TextAlign.Center,
-            text = "Vou te ajudar a gerenciar seus medicamentos e tarefas do dia",
-            style = MaterialTheme.typography.bodyLarge,
-            color = textSecondaryLight
-        )
-        // quando a TTS estiver pronta, chamar a fala automática do texto
-    }
-}
-
-@Composable
-private fun AccessibilityProfileStep(
-    selected: PerfilAcessibilidade?,
-    onSelect: (PerfilAcessibilidade) -> Unit
-) {
-    Column {
-        Text(
-            text = "Qual desses perfis combina com você?",
-            style = MaterialTheme.typography.titleMedium,
-            color = textPrimaryLight
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Isso ajusta o tamanho da fonte e como a Ara fala com você.",
-            style = MaterialTheme.typography.bodySmall,
-            color = textSecondaryLight
-        )
-        Spacer(modifier = Modifier.height(22.dp))
-
-        PerfilAcessibilidade.entries.forEach { profile ->
-            ProfileOptionCard(
-                label = profile.label,
-                isSelected = profile == selected,
-                onClick = { onSelect(profile) }
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-    }
-}
-
-@Composable
-private fun ProfileOptionCard(
-    label: String,
-    isSelected: Boolean,
+private fun CardOpcao(
+    titulo: String,
+    selecionado: Boolean,
     onClick: () -> Unit
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .background(surfaceLight, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .background(
+                if (selecionado) primaryContainerLight else surfaceLight,
+                RoundedCornerShape(14.dp)
+            )
             .border(
-                width = if (isSelected) 2.dp else 1.5.dp,
-                color = if (isSelected) primaryLight else borderLight,
+                width = if (selecionado) 2.dp else 1.dp,
+                color = if (selecionado) primaryLight else borderLight,
                 shape = RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
@@ -199,60 +588,34 @@ private fun ProfileOptionCard(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(22.dp)
-                .background(
-                    color = if (isSelected) primaryLight else Color.Transparent,
-                    shape = CircleShape
-                )
-                .border(
-                    width = 1.5.dp,
-                    color = if (isSelected) primaryLight else borderLight,
-                    shape = CircleShape
-                )
+                .size(20.dp)
+                .background(if (selecionado) primaryLight else surfaceLight, CircleShape)
+                .border(1.5.dp, if (selecionado) primaryLight else borderLight, CircleShape)
         ) {
-            if (isSelected) {
-                Icon(
-                    painter = painterResource(id = R.drawable.radio_button_checked),
-                    contentDescription = null,
-                    tint = onPrimaryLight,
-                    modifier = Modifier.size(14.dp)
+            if (selecionado) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .background(onPrimaryLight, CircleShape)
                 )
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = label,
+            text = titulo,
             style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (selecionado) FontWeight.Bold else FontWeight.Normal,
             color = textPrimaryLight
         )
     }
 }
-
-@Composable
-private fun AssistedModeStep() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Quer convidar alguém de confiança?",
-            style = MaterialTheme.typography.titleMedium,
-            color = textPrimaryLight
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "É opcional — você pode fazer isso depois, nas configurações.",
-            style = MaterialTheme.typography.bodySmall,
-            color = textSecondaryLight
-        )
-        // lógica do RF08 — gerar/inserir token de pareamento entra aqui
-    }
-}
-
-
 
 @Composable
 @Preview
 private fun OnboardingScreenPreview() {
-    OnboardingScreen(onFinish = {})
+    OnboardingScreen(
+        onNavigateToLogin = {},
+        onConcluirUsuarioPrincipal = {},
+        onConcluirApoiador = {}
+    )
 }
