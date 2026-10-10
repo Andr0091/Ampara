@@ -32,6 +32,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,7 @@ import com.example.ampara.ui.theme.successLight
 import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textPrimaryLight
 import com.example.ampara.ui.theme.textSecondaryLight
+import com.example.ampara.viewmodel.OperacaoStatus
 
 enum class TamanhoFonteOpcao(val rotulo: String, val scale: FontScale) {
     PEQUENO("P", FontScale.PEQUENO),
@@ -85,7 +87,19 @@ enum class PerfilAcessibilidade(
         "foco_motor", "Foco Motor",
         "Aumenta o tempo de resposta e áreas de toque.",
         R.drawable.touch_app
-    )
+    );
+
+    companion object {
+        fun deStringBanco(valor: String?): PerfilAcessibilidade {
+            if (valor.isNullOrBlank()) return FOCO_MOTOR
+            return when (valor.lowercase().trim()) {
+                "foco_visual", "deficiencia_visual", "visual", "cego" -> FOCO_VISUAL
+                "foco_auditivo", "deficiencia_auditiva", "auditiva", "surdo" -> FOCO_AUDITIVO
+                "foco_motor", "deficiencia_motora", "motora" -> FOCO_MOTOR
+                else -> FOCO_MOTOR
+            }
+        }
+    }
 }
 
 data class ConfiguracoesAcessibilidade(
@@ -98,13 +112,24 @@ data class ConfiguracoesAcessibilidade(
 @Composable
 fun AcessibilidadeScreen(
     configuracoesIniciais: ConfiguracoesAcessibilidade = ConfiguracoesAcessibilidade(),
+    usuarioCarregado: Boolean = true,
+    operacaoStatus: OperacaoStatus = OperacaoStatus.Idle,
     onBack: () -> Unit,
     onSalvar: (ConfiguracoesAcessibilidade) -> Unit
 ) {
     var tamanhoFonte by remember { mutableStateOf(configuracoesIniciais.tamanhoFonte) }
     var altoContraste by remember { mutableStateOf(configuracoesIniciais.altoContraste) }
     var perfilSelecionado by remember { mutableStateOf(configuracoesIniciais.perfil) }
-    var mensagemSucesso by remember { mutableStateOf<String?>(null) }
+    var carregadoInicialmente by remember { mutableStateOf(false) }
+
+    LaunchedEffect(configuracoesIniciais) {
+        if (!carregadoInicialmente && configuracoesIniciais != ConfiguracoesAcessibilidade()) {
+            tamanhoFonte = configuracoesIniciais.tamanhoFonte
+            altoContraste = configuracoesIniciais.altoContraste
+            perfilSelecionado = configuracoesIniciais.perfil
+            carregadoInicialmente = true
+        }
+    }
 
     val context = LocalContext.current
 
@@ -130,7 +155,7 @@ fun AcessibilidadeScreen(
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = surfaceLight)
                 )
                 HorizontalDivider(color = borderLight, thickness = 1.dp)
             }
@@ -151,23 +176,44 @@ fun AcessibilidadeScreen(
                 color = textPrimaryLight
             )
 
-            if (mensagemSucesso != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(primaryContainerLight, RoundedCornerShape(12.dp))
-                        .border(1.dp, successLight, RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = mensagemSucesso!!,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = successLight,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+            when (operacaoStatus) {
+                is OperacaoStatus.Sucesso -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(primaryContainerLight, RoundedCornerShape(12.dp))
+                            .border(1.dp, successLight, RoundedCornerShape(12.dp))
+                            .padding(12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = operacaoStatus.mensagem,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = successLight,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
+                is OperacaoStatus.Erro -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(12.dp))
+                            .padding(12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = operacaoStatus.mensagem,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+                else -> Unit
             }
 
             CardConfiguration(titulo = "Orientação para TalkBack (Leitor de Tela)", iconeId = R.drawable.accessibility_new) {
@@ -196,7 +242,6 @@ fun AcessibilidadeScreen(
                                 .weight(1f)
                                 .clickable {
                                     tamanhoFonte = opcao
-                                    mensagemSucesso = null
                                 }
                                 .background(
                                     if (ativo) primaryContainerLight else surfaceLight,
@@ -238,7 +283,6 @@ fun AcessibilidadeScreen(
                         checked = altoContraste,
                         onCheckedChange = {
                             altoContraste = it
-                            mensagemSucesso = null
                         },
                         colors = SwitchDefaults.colors(
                             checkedTrackColor = primaryLight,
@@ -265,7 +309,20 @@ fun AcessibilidadeScreen(
                             selecionado = perfil == perfilSelecionado,
                             onClick = {
                                 perfilSelecionado = perfil
-                                mensagemSucesso = null
+                                when (perfil) {
+                                    PerfilAcessibilidade.FOCO_VISUAL -> {
+                                        tamanhoFonte = TamanhoFonteOpcao.EXTRA_GRANDE
+                                        altoContraste = true
+                                    }
+                                    PerfilAcessibilidade.FOCO_AUDITIVO -> {
+                                        tamanhoFonte = TamanhoFonteOpcao.MEDIO
+                                        altoContraste = true
+                                    }
+                                    PerfilAcessibilidade.FOCO_MOTOR -> {
+                                        tamanhoFonte = "GRANDE".let { TamanhoFonteOpcao.GRANDE }
+                                        altoContraste = false
+                                    }
+                                }
                             }
                         )
                     }
@@ -281,14 +338,16 @@ fun AcessibilidadeScreen(
                             perfil = perfilSelecionado
                         )
                     )
-                    mensagemSucesso = "Configurações salvas com sucesso."
                     val ehCego = perfilSelecionado == PerfilAcessibilidade.FOCO_VISUAL
                     AcessibilidadeFeedbackUtils.executarVibracaoSucesso(context, ePerfilCegoOuVisual = ehCego)
                 },
+                enabled = usuarioCarregado && operacaoStatus !is OperacaoStatus.Carregando,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = primaryLight,
-                    contentColor = onPrimaryLight
+                    contentColor = onPrimaryLight,
+                    disabledContainerColor = borderLight,
+                    disabledContentColor = surfaceLight
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -301,7 +360,10 @@ fun AcessibilidadeScreen(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Salvar Configurações", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = if (operacaoStatus is OperacaoStatus.Carregando) "Salvando..." else "Salvar Configurações",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }

@@ -19,23 +19,43 @@ class ConfiguracaoViewModel @Inject constructor(
     private val _configuracaoState = MutableStateFlow<ConfiguracaoSaudacaoEntity?>(null)
     val configuracaoState: StateFlow<ConfiguracaoSaudacaoEntity?> = _configuracaoState.asStateFlow()
 
+    private val _operacaoState = MutableStateFlow<OperacaoStatus>(OperacaoStatus.Idle)
+    val operacaoState: StateFlow<OperacaoStatus> = _operacaoState.asStateFlow()
+
     fun carregarConfiguracao(usuarioId: String) {
         viewModelScope.launch {
-            _configuracaoState.value = configuracaoRepository.buscarPorUsuario(usuarioId)
+            _operacaoState.value = OperacaoStatus.Carregando
+            try {
+                val config = configuracaoRepository.buscarPorUsuario(usuarioId)
+                _configuracaoState.value = config
+                _operacaoState.value = OperacaoStatus.Idle
+            } catch (e: Exception) {
+                _operacaoState.value = OperacaoStatus.Erro("Falha ao carregar configurações de voz: ${e.localizedMessage}")
+            }
         }
     }
 
     fun salvarConfiguracao(configuracao: ConfiguracaoSaudacaoEntity) {
         viewModelScope.launch {
-            configuracaoRepository.salvarConfiguracaoSaudacao(configuracao)
-            _configuracaoState.value = configuracao
+            _operacaoState.value = OperacaoStatus.Carregando
+            try {
+                val existente = configuracaoRepository.buscarPorUsuario(configuracao.usuarioId)
+                val entityParaSalvar = if (existente != null) {
+                    configuracao.copy(id = existente.id)
+                } else {
+                    configuracao
+                }
+
+                configuracaoRepository.salvarConfiguracaoSaudacao(entityParaSalvar)
+                _configuracaoState.value = entityParaSalvar
+                _operacaoState.value = OperacaoStatus.Sucesso("Configurações de voz salvas com sucesso.")
+            } catch (e: Exception) {
+                _operacaoState.value = OperacaoStatus.Erro("Erro ao salvar configurações no banco: ${e.localizedMessage}")
+            }
         }
     }
 
-    fun atualizarConfiguracao(configuracao: ConfiguracaoSaudacaoEntity) {
-        viewModelScope.launch {
-            configuracaoRepository.atualizarConfiguracaoSaudacao(configuracao)
-            _configuracaoState.value = configuracao
-        }
+    fun limparStatus() {
+        _operacaoState.value = OperacaoStatus.Idle
     }
 }

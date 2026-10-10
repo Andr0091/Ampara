@@ -80,13 +80,13 @@ fun ConfiguracoesVozScreen(
     onPerfil: () -> Unit,
     onSalvar: (ConfiguracoesVoz) -> Unit
 ) {
-    var saudacaoAutomatica by remember { mutableStateOf(configuracoesIniciais.saudacaoAutomatica) }
-    var respostasEmVoz by remember { mutableStateOf(configuracoesIniciais.respostasEmVoz) }
-    var volume by remember { mutableFloatStateOf(configuracoesIniciais.volume.toFloat()) }
-    var velocidadeFala by remember { mutableFloatStateOf(configuracoesIniciais.velocidadeFala) }
-    var lerMedicamentos by remember { mutableStateOf(configuracoesIniciais.lerMedicamentos) }
-    var lerAlertasEmergencia by remember { mutableStateOf(configuracoesIniciais.lerAlertasEmergencia) }
-    var lerCompromissos by remember { mutableStateOf(configuracoesIniciais.lerCompromissos) }
+    var saudacaoAutomatica by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.saudacaoAutomatica) }
+    var respostasEmVoz by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.respostasEmVoz) }
+    var volume by remember(configuracoesIniciais) { mutableFloatStateOf(configuracoesIniciais.volume.toFloat()) }
+    var velocidadeFala by remember(configuracoesIniciais) { mutableFloatStateOf(configuracoesIniciais.velocidadeFala) }
+    var lerMedicamentos by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.lerMedicamentos) }
+    var lerAlertasEmergencia by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.lerAlertasEmergencia) }
+    var lerCompromissos by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.lerCompromissos) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current

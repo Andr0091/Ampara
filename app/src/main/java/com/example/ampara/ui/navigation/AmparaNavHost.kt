@@ -1,6 +1,7 @@
 package com.example.ampara.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -181,7 +182,7 @@ fun AmparaNavHost(
                     sessaoManager.usuarioIdAtual = novoId
                     sessaoManager.modoApoiadorAtivo = false
 
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val usuario = UsuarioEntity(
                         id = novoId,
                         nome = nome,
@@ -238,7 +239,7 @@ fun AmparaNavHost(
                     sessaoManager.usuarioIdAtual = novoId
                     sessaoManager.modoApoiadorAtivo = false
 
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val usuario = UsuarioEntity(
                         id = novoId,
                         nome = dados.nome,
@@ -266,7 +267,7 @@ fun AmparaNavHost(
                     sessaoManager.usuarioIdAtual = novoId
                     sessaoManager.modoApoiadorAtivo = true
 
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val usuarioApoiador = UsuarioEntity(
                         id = novoId,
                         nome = dados.nome,
@@ -302,10 +303,12 @@ fun AmparaNavHost(
 
             var lembreteParaConfirmar by remember { mutableStateOf<Lembrete?>(null) }
 
-            if (usuarioAtualId.isNotBlank()) {
-                usuarioViewModel.carregarUsuario(usuarioAtualId)
-                lembreteViewModel.carregarLembretesAtivosPorUsuario(usuarioAtualId)
-                checkinViewModel.carregarCheckinsPorUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                    lembreteViewModel.carregarLembretesAtivosPorUsuario(usuarioAtualId)
+                    checkinViewModel.carregarCheckinsPorUsuario(usuarioAtualId)
+                }
             }
 
             val checkinIdsConcluidos = checkins.filter { it.status == "CONCLUIDO" }.map { it.lembreteId }.toSet()
@@ -356,7 +359,7 @@ fun AmparaNavHost(
                     reminder = lembrete,
                     onDismiss = { lembreteParaConfirmar = null },
                     onConfirm = {
-                        val agora = "2026-03-30T10:00:00Z"
+                        val agora = java.time.Instant.now().toString()
                         val checkin = CheckinLembreteEntity(
                             id = UUID.randomUUID().toString(),
                             lembreteId = lembrete.id,
@@ -383,8 +386,10 @@ fun AmparaNavHost(
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                usuarioViewModel.carregarUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                }
             }
 
             HomeScreenApoio(
@@ -411,9 +416,11 @@ fun AmparaNavHost(
             val lembretes by lembreteViewModel.lembretesState.collectAsState()
             val checkins by checkinViewModel.checkinsState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                lembreteViewModel.carregarLembretesPorUsuario(usuarioAtualId)
-                checkinViewModel.carregarCheckinsPorUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    lembreteViewModel.carregarLembretesPorUsuario(usuarioAtualId)
+                    checkinViewModel.carregarCheckinsPorUsuario(usuarioAtualId)
+                }
             }
 
             val checkinMap = checkins.associateBy { it.lembreteId }
@@ -442,7 +449,7 @@ fun AmparaNavHost(
                 onCriarLembrete = { navController.navigate(AmparaRotas.CRIAR_LEMBRETE) },
                 onAbrirLembrete = { },
                 onConfirmarLembrete = { item ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val checkin = CheckinLembreteEntity(
                         id = UUID.randomUUID().toString(),
                         lembreteId = item.id,
@@ -480,7 +487,7 @@ fun AmparaNavHost(
             CreateReminderScreen(
                 onBack = { navController.popBackStack() },
                 onSaveLembrete = { nome, tipo, dosagem, horario ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val novoLembrete = LembreteEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -510,9 +517,11 @@ fun AmparaNavHost(
             val checkins by checkinViewModel.checkinsState.collectAsState()
             val lembretes by lembreteViewModel.lembretesState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                checkinViewModel.carregarCheckinsPorUsuario(usuarioAtualId)
-                lembreteViewModel.carregarLembretesPorUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    checkinViewModel.carregarCheckinsPorUsuario(usuarioAtualId)
+                    lembreteViewModel.carregarLembretesPorUsuario(usuarioAtualId)
+                }
             }
 
             val historyItems = checkins.map { checkin ->
@@ -551,15 +560,17 @@ fun AmparaNavHost(
             val conversaAraViewModel: ConversaAraViewModel = hiltViewModel()
             val historico by conversaAraViewModel.historicoState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                conversaAraViewModel.carregarHistoricoConversa(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    conversaAraViewModel.carregarHistoricoConversa(usuarioAtualId)
+                }
             }
 
             ConversaAraScreen(
                 onBack = { navController.popBackStack() },
                 historicoLocal = historico,
                 onEnviarMensagem = { mensagemTexto ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val conversa = ConversaAraEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -576,8 +587,10 @@ fun AmparaNavHost(
             val redeApoioViewModel: RedeApoioViewModel = hiltViewModel()
             val membrosEntities by redeApoioViewModel.membrosRedeState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                redeApoioViewModel.carregarMembrosRede(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    redeApoioViewModel.carregarMembrosRede(usuarioAtualId)
+                }
             }
 
             val membrosUi = membrosEntities.map {
@@ -616,7 +629,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onSendInvite = { contato, nivel ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val novoMembro = RedeApoioEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -640,7 +653,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onConfirmar = { codigo ->
                     tokenPareamentoViewModel.gerarToken(usuarioAtualId)
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val novoMembro = RedeApoioEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -660,8 +673,10 @@ fun AmparaNavHost(
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                usuarioViewModel.carregarUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                }
             }
 
             ProfileScreen(
@@ -711,8 +726,10 @@ fun AmparaNavHost(
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                usuarioViewModel.carregarUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                }
             }
 
             DadosPessoaisScreen(
@@ -736,10 +753,15 @@ fun AmparaNavHost(
         composable(AmparaRotas.ACESSIBILIDADE_PERFIL) {
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
+            val operacaoStatus by usuarioViewModel.operacaoState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                usuarioViewModel.carregarUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                }
             }
+
+            val perfilEnum = com.example.ampara.model.enums.PerfilAcessibilidade.deStringBanco(usuario?.perfilAcessibilidade)
 
             val configInicial = ConfiguracoesAcessibilidade(
                 tamanhoFonte = when (usuario?.tamanhoFonte) {
@@ -749,22 +771,45 @@ fun AmparaNavHost(
                     else -> TamanhoFonteOpcao.MEDIO
                 },
                 altoContraste = usuario?.altoContraste ?: false,
-                perfil = when (usuario?.perfilAcessibilidade) {
-                    "deficiencia_auditiva" -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_AUDITIVO
-                    "deficiencia_visual" -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_VISUAL
+                perfil = when (perfilEnum) {
+                    com.example.ampara.model.enums.PerfilAcessibilidade.VISUAL -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_VISUAL
+                    com.example.ampara.model.enums.PerfilAcessibilidade.AUDITION -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_AUDITIVO
                     else -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_MOTOR
                 }
             )
 
             AcessibilidadeScreen(
                 configuracoesIniciais = configInicial,
-                onBack = { navController.popBackStack() },
+                usuarioCarregado = usuarioAtualId.isNotBlank(),
+                operacaoStatus = operacaoStatus,
+                onBack = {
+                    usuarioViewModel.limparStatus()
+                    navController.popBackStack()
+                },
                 onSalvar = { novasConfigs ->
-                    usuario?.let { u ->
-                        val atualizado = u.copy(
+                    val idParaSalvar = usuario?.id ?: usuarioAtualId
+                    if (idParaSalvar.isNotBlank()) {
+                        val base = usuario ?: UsuarioEntity(
+                            id = idParaSalvar,
+                            nome = "Usuário",
+                            sobrenome = "",
+                            telefone = null,
+                            senha = null,
+                            dataNascimento = null,
+                            perfilAcessibilidade = novasConfigs.perfil?.valorBanco ?: "idoso",
                             tamanhoFonte = novasConfigs.tamanhoFonte.name,
                             altoContraste = novasConfigs.altoContraste,
-                            perfilAcessibilidade = novasConfigs.perfil?.valorBanco ?: u.perfilAcessibilidade
+                            biometriaHabilitada = false,
+                            modoAssistidoAtivo = true,
+                            onBoardingConcluido = true,
+                            criadoEm = java.time.Instant.now().toString(),
+                            atualizadoEm = java.time.Instant.now().toString(),
+                            excluidoEm = null
+                        )
+                        val atualizado = base.copy(
+                            tamanhoFonte = novasConfigs.tamanhoFonte.name,
+                            altoContraste = novasConfigs.altoContraste,
+                            perfilAcessibilidade = novasConfigs.perfil?.valorBanco ?: base.perfilAcessibilidade
                         )
                         usuarioViewModel.atualizarUsuario(atualizado)
                     }
@@ -776,13 +821,15 @@ fun AmparaNavHost(
             val configuracaoViewModel: ConfiguracaoViewModel = hiltViewModel()
             val configSaudacao by configuracaoViewModel.configuracaoState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                configuracaoViewModel.carregarConfiguracao(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    configuracaoViewModel.carregarConfiguracao(usuarioAtualId)
+                }
             }
 
             val vozInicial = ConfiguracoesVoz(
                 saudacaoAutomatica = configSaudacao?.saudacaoAtiva ?: true,
-                respostasEmVoz = true,
+                respostasEmVoz = configSaudacao?.respostasEmVoz ?: true,
                 volume = configSaudacao?.volumeVoz ?: 80,
                 velocidadeFala = configSaudacao?.velocidadeFala?.toFloat() ?: 1f,
                 lerMedicamentos = configSaudacao?.lerMedicamentos ?: true,
@@ -795,11 +842,12 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onSalvar = { novasVozConfigs ->
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val entity = ConfiguracaoSaudacaoEntity(
                         id = configSaudacao?.id ?: UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
                         saudacaoAtiva = novasVozConfigs.saudacaoAutomatica,
+                        respostasEmVoz = novasVozConfigs.respostasEmVoz,
                         formato = "TEXTO_E_AUDIO",
                         timbreVoz = "PADRAO",
                         volumeVoz = novasVozConfigs.volume,
@@ -819,8 +867,10 @@ fun AmparaNavHost(
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
 
-            if (usuarioAtualId.isNotBlank()) {
-                usuarioViewModel.carregarUsuario(usuarioAtualId)
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                }
             }
 
             ExcluirContaScreen(
@@ -828,7 +878,7 @@ fun AmparaNavHost(
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onConfirmarExclusao = {
                     usuario?.let { u ->
-                        val agora = "2026-03-30T10:00:00Z"
+                        val agora = java.time.Instant.now().toString()
                         val excluido = u.copy(excluidoEm = agora)
                         usuarioViewModel.atualizarUsuario(excluido)
                     }
@@ -849,7 +899,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onAcceptTerms = {
-                    val agora = "2026-03-30T10:00:00Z"
+                    val agora = java.time.Instant.now().toString()
                     val consentimento = ConsentimentoEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,

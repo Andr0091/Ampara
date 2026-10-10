@@ -2,6 +2,8 @@ package com.example.ampara.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.ampara.data.local.dao.CheckinLembreteDao
 import com.example.ampara.data.local.dao.ConfiguracaoSaudacaoDao
 import com.example.ampara.data.local.dao.ConsentimentoDao
@@ -19,6 +21,46 @@ import com.example.ampara.data.local.entity.NotificacaoSegurancaEntity
 import com.example.ampara.data.local.entity.RedeApoioEntity
 import com.example.ampara.data.local.entity.UsuarioEntity
 
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE usuarios ADD COLUMN senha TEXT DEFAULT NULL")
+    }
+}
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE configuracoes_saudacao ADD COLUMN respostasEmVoz INTEGER NOT NULL DEFAULT 1")
+        
+        db.execSQL("""
+            DELETE FROM configuracoes_saudacao 
+            WHERE rowid NOT IN (
+                SELECT MAX(rowid) FROM configuracoes_saudacao GROUP BY usuarioId
+            )
+        """.trimIndent())
+
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_configuracoes_saudacao_usuarioId ON configuracoes_saudacao(usuarioId)")
+    }
+}
+
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        try {
+            db.execSQL("ALTER TABLE configuracoes_saudacao ADD COLUMN respostasEmVoz INTEGER NOT NULL DEFAULT 1")
+        } catch (e: Exception) {
+            // Coluna ja existente se criado em versao v3 intermediaria
+        }
+
+        db.execSQL("""
+            DELETE FROM configuracoes_saudacao 
+            WHERE rowid NOT IN (
+                SELECT MAX(rowid) FROM configuracoes_saudacao GROUP BY usuarioId
+            )
+        """.trimIndent())
+
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_configuracoes_saudacao_usuarioId ON configuracoes_saudacao(usuarioId)")
+    }
+}
+
 @Database(
     entities = [
         CheckinLembreteEntity::class,
@@ -30,10 +72,9 @@ import com.example.ampara.data.local.entity.UsuarioEntity
         RedeApoioEntity::class,
         UsuarioEntity::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
-
 abstract class AmparaDatabase : RoomDatabase() {
     abstract fun checkinLembreteDao(): CheckinLembreteDao
     abstract fun configuracaoSaudacaoDao(): ConfiguracaoSaudacaoDao

@@ -3,6 +3,9 @@ package com.example.ampara.di
 import android.content.Context
 import androidx.room.Room
 import com.example.ampara.data.local.AmparaDatabase
+import com.example.ampara.data.local.MIGRATION_1_2
+import com.example.ampara.data.local.MIGRATION_2_3
+import com.example.ampara.data.local.MIGRATION_3_4
 import com.example.ampara.data.local.dao.CheckinLembreteDao
 import com.example.ampara.data.local.dao.ConfiguracaoSaudacaoDao
 import com.example.ampara.data.local.dao.ConsentimentoDao
@@ -32,7 +35,7 @@ object DatabaseModule {
             AmparaDatabase::class.java,
             "ampara_database"
         )
-        .fallbackToDestructiveMigration(true)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .build()
     }
 
