@@ -21,8 +21,8 @@ class UsuarioRepository @Inject constructor(
         usuarioDao.inserir(usuario)
     }
 
-    suspend fun atualizarUsuarioLocal(usuario: UsuarioEntity) {
-        usuarioDao.atualizar(usuario)
+    suspend fun atualizarUsuarioLocal(usuario: UsuarioEntity): Int {
+        return usuarioDao.atualizar(usuario)
     }
 
     suspend fun excluirUsuarioLocal(usuario: UsuarioEntity) {

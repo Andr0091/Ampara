@@ -6,51 +6,112 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
     primary = primaryLight,
     onPrimary = onPrimaryLight,
+    primaryContainer = primaryContainerLight,
+    onPrimaryContainer = textPrimaryLight,
     background = backgroundLight,
     onBackground = textPrimaryLight,
     surface = surfaceLight,
     onSurface = textPrimaryLight,
+    surfaceVariant = surfaceLight,
+    onSurfaceVariant = textSecondaryLight,
+    outline = borderLight,
+    outlineVariant = dividerLight,
     error = dangerLight,
-    onError = onPrimaryLight
+    onError = onPrimaryLight,
+    errorContainer = dangerContainerLight,
+    onErrorContainer = dangerLight
 )
 
 private val DarkColorScheme = darkColorScheme(
     primary = primaryDark,
     onPrimary = onPrimaryDark,
+    primaryContainer = primaryContainerDark,
+    onPrimaryContainer = textPrimaryDark,
     background = backgroundDark,
     onBackground = textPrimaryDark,
     surface = surfaceDark,
     onSurface = textPrimaryDark,
+    surfaceVariant = surfaceDark,
+    onSurfaceVariant = textSecondaryDark,
+    outline = borderDark,
+    outlineVariant = dividerDark,
     error = dangerDark,
-    onError = onDangerDark
+    onError = onDangerDark,
+    errorContainer = dangerContainerDark,
+    onErrorContainer = dangerDark
+)
+
+private val HighContrastLightColorScheme = lightColorScheme(
+    primary = Color(0xFF003B70),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD0E4FF),
+    onPrimaryContainer = Color.Black,
+    background = Color.White,
+    onBackground = Color.Black,
+    surface = Color.White,
+    onSurface = Color.Black,
+    surfaceVariant = Color(0xFFF0F0F0),
+    onSurfaceVariant = Color(0xFF1F1F1F),
+    outline = Color.Black,
+    outlineVariant = Color(0xFF404040),
+    error = Color(0xFFB00020),
+    onError = Color.White,
+    errorContainer = Color(0xFFFCD8DF),
+    onErrorContainer = Color(0xFFB00020)
+)
+
+private val HighContrastDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF9DD5FF),
+    onPrimary = Color.Black,
+    primaryContainer = Color(0xFF004987),
+    onPrimaryContainer = Color.White,
+    background = Color.Black,
+    onBackground = Color.White,
+    surface = Color.Black,
+    onSurface = Color.White,
+    surfaceVariant = Color(0xFF262626),
+    onSurfaceVariant = Color(0xFFE0E0E0),
+    outline = Color.White,
+    outlineVariant = Color(0xFFC0C0C0),
+    error = Color(0xFFFFB4AB),
+    onError = Color.Black,
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6)
 )
 
 @Composable
 fun textFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = textPrimaryLight,
-    unfocusedTextColor = textPrimaryLight,
-    focusedBorderColor = primaryLight,
-    unfocusedBorderColor = borderLight,
-    focusedLabelColor = primaryLight,
-    unfocusedLabelColor = textPrimaryLight,
-    focusedPlaceholderColor = textSecondaryLight,
-    unfocusedPlaceholderColor = textSecondaryLight,
-    focusedContainerColor = surfaceLight,
-    unfocusedContainerColor = surfaceLight,
-    cursorColor = primaryLight
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+    focusedLabelColor = MaterialTheme.colorScheme.primary,
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
+    focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+    cursorColor = MaterialTheme.colorScheme.primary
 )
 
 @Composable
 fun AmparaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     fontScale: FontScale = FontScale.MEDIO,
+    altoContraste: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val colorScheme = when {
+        altoContraste && darkTheme -> HighContrastDarkColorScheme
+        altoContraste -> HighContrastLightColorScheme
+        darkTheme -> DarkColorScheme
+        else -> LightColorScheme
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

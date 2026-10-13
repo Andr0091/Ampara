@@ -9,13 +9,14 @@ enum class PerfilAcessibilidade(val perfil: String, val label: String) {
 
     companion object {
         fun deStringBanco(valor: String?): PerfilAcessibilidade {
-            if (valor.isNullOrBlank()) return ELDER
+            if (valor.isNullOrBlank()) return PADRAO
             return when (valor.lowercase().trim()) {
                 "foco_visual", "deficiencia_visual", "visual", "cego" -> VISUAL
                 "foco_auditivo", "deficiencia_auditiva", "auditiva", "surdo" -> AUDITION
                 "foco_motor", "deficiencia_motora", "motora" -> MOTORA
                 "padrao", "default" -> PADRAO
-                else -> ELDER
+                "idoso" -> ELDER
+                else -> PADRAO
             }
         }
     }

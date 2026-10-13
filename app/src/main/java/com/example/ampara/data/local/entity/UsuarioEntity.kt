@@ -11,6 +11,7 @@ data class UsuarioEntity(
     val sobrenome: String,
     val dataNascimento: String?,
     val telefone: String?,
+    val email: String? = null,
     val senha: String? = null,
     val perfilAcessibilidade: String,
     val tamanhoFonte: String,

@@ -233,7 +233,9 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             OutlinedButton(
-                onClick = { onLoginGoogle() },
+                onClick = {
+                    mensagemErro = "O login com Google ainda não está disponível. Entre com e-mail e senha ou crie uma conta."
+                },
                 border = BorderStroke(1.5.dp, borderLight),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = textPrimaryLight

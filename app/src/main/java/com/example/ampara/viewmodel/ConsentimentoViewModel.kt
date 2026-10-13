@@ -25,10 +25,20 @@ class ConsentimentoViewModel @Inject constructor(
         }
     }
 
-    fun salvarConsentimento(consentimento: ConsentimentoEntity) {
+    fun salvarConsentimento(consentimento: ConsentimentoEntity, onConcluido: ((Boolean, String?) -> Unit)? = null) {
         viewModelScope.launch {
-            consentimentoRepository.salvarConsentimento(consentimento)
-            carregarConsentimentosPorUsuario(consentimento.usuarioId)
+            try {
+                consentimentoRepository.salvarConsentimento(consentimento)
+                val verificado = consentimentoRepository.buscarPorId(consentimento.id)
+                if (verificado == consentimento) {
+                    _consentimentosState.value = consentimentoRepository.listarConsentimentosPorUsuario(consentimento.usuarioId)
+                    onConcluido?.invoke(true, null)
+                } else {
+                    onConcluido?.invoke(false, "Falha ao verificar registro de consentimento no banco.")
+                }
+            } catch (e: Exception) {
+                onConcluido?.invoke(false, e.localizedMessage)
+            }
         }
     }
 

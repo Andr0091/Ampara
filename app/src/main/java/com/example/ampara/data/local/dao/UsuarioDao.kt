@@ -17,12 +17,11 @@ interface UsuarioDao {
     @Query("SELECT * FROM usuarios WHERE id = :id")
     suspend fun buscarPorId(id: String): UsuarioEntity?
 
-    @Query("SELECT * FROM usuarios WHERE telefone = :emailOuTelefone OR id = :emailOuTelefone LIMIT 1")
+    @Query("SELECT * FROM usuarios WHERE email = :emailOuTelefone OR telefone = :emailOuTelefone OR id = :emailOuTelefone LIMIT 1")
     suspend fun buscarPorEmailOuTelefone(emailOuTelefone: String): UsuarioEntity?
 
     @Update
-    suspend fun atualizar(usuario: UsuarioEntity)
-
+    suspend fun atualizar(usuario: UsuarioEntity): Int
     @Delete
     suspend fun excluir(usuario: UsuarioEntity)
 }

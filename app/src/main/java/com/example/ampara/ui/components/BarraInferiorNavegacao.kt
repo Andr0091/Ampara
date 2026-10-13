@@ -2,6 +2,7 @@ package com.example.ampara.ui.components
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -10,10 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ampara.R
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textSecondaryLight
 
 enum class MainDestination { HOME, PLANNER, ARA, SETTINGS }
 
@@ -22,7 +19,7 @@ fun BottomNavBar(
     currentDestination: MainDestination,
     onNavigate: (MainDestination) -> Unit,
 ) {
-    NavigationBar(containerColor = surfaceLight) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
 
         ItemNav(
             label = "Home",
@@ -74,11 +71,11 @@ private fun RowScope.ItemNav(
         },
         label = { Text(label) },
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = onPrimaryLight,
-            selectedTextColor = primaryLight,
-            indicatorColor = primaryLight,
-            unselectedIconColor = textSecondaryLight,
-            unselectedTextColor = textSecondaryLight
+            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primary,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     )
 }

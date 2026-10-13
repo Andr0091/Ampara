@@ -49,15 +49,7 @@ import com.example.ampara.R
 import com.example.ampara.ui.components.CardConfiguration
 import com.example.ampara.ui.theme.AcessibilidadeFeedbackUtils
 import com.example.ampara.ui.theme.FontScale
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.successLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
 import com.example.ampara.viewmodel.OperacaoStatus
 
 enum class TamanhoFonteOpcao(val rotulo: String, val scale: FontScale) {
@@ -114,27 +106,42 @@ fun AcessibilidadeScreen(
     configuracoesIniciais: ConfiguracoesAcessibilidade = ConfiguracoesAcessibilidade(),
     usuarioCarregado: Boolean = true,
     operacaoStatus: OperacaoStatus = OperacaoStatus.Idle,
+    onPreviewFonte: (FontScale) -> Unit = {},
+    onPreviewContraste: (Boolean) -> Unit = {},
     onBack: () -> Unit,
     onSalvar: (ConfiguracoesAcessibilidade) -> Unit
 ) {
     var tamanhoFonte by remember { mutableStateOf(configuracoesIniciais.tamanhoFonte) }
     var altoContraste by remember { mutableStateOf(configuracoesIniciais.altoContraste) }
     var perfilSelecionado by remember { mutableStateOf(configuracoesIniciais.perfil) }
-    var carregadoInicialmente by remember { mutableStateOf(false) }
+    var dadosInicializados by remember { mutableStateOf(false) }
 
-    LaunchedEffect(configuracoesIniciais) {
-        if (!carregadoInicialmente && configuracoesIniciais != ConfiguracoesAcessibilidade()) {
+    LaunchedEffect(usuarioCarregado) {
+        if (usuarioCarregado && !dadosInicializados) {
             tamanhoFonte = configuracoesIniciais.tamanhoFonte
             altoContraste = configuracoesIniciais.altoContraste
             perfilSelecionado = configuracoesIniciais.perfil
-            carregadoInicialmente = true
+
+            dadosInicializados = true
+        }
+    }
+
+    LaunchedEffect(tamanhoFonte, usuarioCarregado, dadosInicializados) {
+        if (usuarioCarregado && dadosInicializados) {
+            onPreviewFonte(tamanhoFonte.scale)
+        }
+    }
+
+    LaunchedEffect(altoContraste, usuarioCarregado, dadosInicializados) {
+        if (usuarioCarregado && dadosInicializados) {
+            onPreviewContraste(altoContraste)
         }
     }
 
     val context = LocalContext.current
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -143,7 +150,7 @@ fun AcessibilidadeScreen(
                             text = "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -151,13 +158,13 @@ fun AcessibilidadeScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
             }
         }
     ) { paddingValues ->
@@ -173,7 +180,7 @@ fun AcessibilidadeScreen(
                 text = "Acessibilidade",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             when (operacaoStatus) {
@@ -181,7 +188,7 @@ fun AcessibilidadeScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(primaryContainerLight, RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
                             .border(1.dp, successLight, RoundedCornerShape(12.dp))
                             .padding(12.dp),
                         contentAlignment = Alignment.Center
@@ -220,7 +227,7 @@ fun AcessibilidadeScreen(
                 Text(
                     text = "Para usar o leitor de tela do sistema, acesse as Configurações do Android -> Acessibilidade -> TalkBack e ative a opção. O Ampara é totalmente compatível com descrições auditivas e navegação por gestos.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -228,7 +235,7 @@ fun AcessibilidadeScreen(
                 Text(
                     text = "Ajuste o tamanho dos textos no aplicativo.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
@@ -244,12 +251,12 @@ fun AcessibilidadeScreen(
                                     tamanhoFonte = opcao
                                 }
                                 .background(
-                                    if (ativo) primaryContainerLight else surfaceLight,
+                                    if (ativo) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                     RoundedCornerShape(12.dp)
                                 )
                                 .border(
                                     width = if (ativo) 2.dp else 1.dp,
-                                    color = if (ativo) primaryLight else borderLight,
+                                    color = if (ativo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .padding(vertical = 14.dp),
@@ -259,7 +266,7 @@ fun AcessibilidadeScreen(
                                 text = opcao.rotulo,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = if (ativo) primaryLight else textPrimaryLight
+                                color = if (ativo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -275,7 +282,7 @@ fun AcessibilidadeScreen(
                     Text(
                         text = "Aumenta o contraste das cores para facilitar a leitura.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -285,11 +292,11 @@ fun AcessibilidadeScreen(
                             altoContraste = it
                         },
                         colors = SwitchDefaults.colors(
-                            checkedTrackColor = primaryLight,
-                            checkedThumbColor = onPrimaryLight,
-                            uncheckedTrackColor = surfaceLight,
-                            uncheckedThumbColor = borderLight,
-                            uncheckedBorderColor = borderLight
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                 }
@@ -299,7 +306,7 @@ fun AcessibilidadeScreen(
                 Text(
                     text = "Otimizações pré-configuradas para diferentes necessidades.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -319,7 +326,7 @@ fun AcessibilidadeScreen(
                                         altoContraste = true
                                     }
                                     PerfilAcessibilidade.FOCO_MOTOR -> {
-                                        tamanhoFonte = "GRANDE".let { TamanhoFonteOpcao.GRANDE }
+                                        tamanhoFonte = TamanhoFonteOpcao.GRANDE
                                         altoContraste = false
                                     }
                                 }
@@ -344,10 +351,10 @@ fun AcessibilidadeScreen(
                 enabled = usuarioCarregado && operacaoStatus !is OperacaoStatus.Carregando,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight,
-                    disabledContainerColor = borderLight,
-                    disabledContentColor = surfaceLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.outline,
+                    disabledContentColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -356,7 +363,7 @@ fun AcessibilidadeScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.save),
                     contentDescription = null,
-                    tint = onPrimaryLight,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -379,10 +386,10 @@ private fun CardPerfilAcessibilidade(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .background(surfaceLight, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
             .border(
                 width = if (selecionado) 2.dp else 1.dp,
-                color = if (selecionado) primaryLight else borderLight,
+                color = if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(14.dp)
             )
             .padding(12.dp),
@@ -392,12 +399,12 @@ private fun CardPerfilAcessibilidade(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(40.dp)
-                .background(primaryContainerLight, CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
         ) {
             Icon(
                 painter = painterResource(id = perfil.iconeId),
                 contentDescription = null,
-                tint = primaryLight,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -407,12 +414,12 @@ private fun CardPerfilAcessibilidade(
                 text = perfil.titulo,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = perfil.descricao,
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
@@ -420,14 +427,14 @@ private fun CardPerfilAcessibilidade(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(22.dp)
-                .background(if (selecionado) primaryLight else surfaceLight, CircleShape)
-                .border(1.5.dp, if (selecionado) primaryLight else borderLight, CircleShape)
+                .background(if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, CircleShape)
+                .border(1.5.dp, if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
         ) {
             if (selecionado) {
                 Box(
                     modifier = Modifier
                         .size(9.dp)
-                        .background(onPrimaryLight, CircleShape)
+                        .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
                 )
             }
         }

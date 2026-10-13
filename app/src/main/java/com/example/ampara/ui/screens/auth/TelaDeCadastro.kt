@@ -46,7 +46,7 @@ import com.example.ampara.ui.theme.textSecondaryLight
 fun RegisterScreen(
     onBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
-    onCriarConta: (nome: String, sobrenome: String, email: String, senha: String) -> Unit = { _, _, _, _ -> }
+    onCriarConta: (nome: String, sobrenome: String, email: String, senha: String, onErro: (String) -> Unit) -> Unit = { _, _, _, _, _ -> }
 ) {
     var nome by remember { mutableStateOf("") }
     var sobrenome by remember { mutableStateOf("") }
@@ -203,7 +203,9 @@ fun RegisterScreen(
                         mensagemErro = "As senhas não coincidem."
                     } else {
                         mensagemErro = null
-                        onCriarConta(nome.trim(), sobrenome.trim(), emailLimpo, senha)
+                        onCriarConta(nome.trim(), sobrenome.trim(), emailLimpo, senha) { erro ->
+                            mensagemErro = erro
+                        }
                     }
                 },
                 enabled = aceitouTermos && nome.isNotBlank(),

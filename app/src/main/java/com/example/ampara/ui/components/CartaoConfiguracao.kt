@@ -20,10 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
 
 @Composable
 fun CardConfiguration(
@@ -34,8 +30,8 @@ fun CardConfiguration(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(surfaceLight, RoundedCornerShape(16.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         if (titulo != null) {
@@ -44,7 +40,7 @@ fun CardConfiguration(
                     Icon(
                         painter = painterResource(id = iconeId),
                         contentDescription = null,
-                        tint = primaryLight,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.width(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -53,7 +49,7 @@ fun CardConfiguration(
                     text = titulo,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
-                    color = textPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
@@ -61,4 +57,3 @@ fun CardConfiguration(
         content()
     }
 }
-

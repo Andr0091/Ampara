@@ -1,5 +1,7 @@
 package com.example.ampara
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,6 +27,12 @@ class MainActivity : ComponentActivity() {
             val sessaoManager = remember { SessaoManager(context) }
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuarioState by usuarioViewModel.usuarioState.collectAsState()
+            var fonteTemporaria by remember {
+                mutableStateOf<FontScale?>(null)
+            }
+            var contrasteTemporario by remember {
+                mutableStateOf<Boolean?>(null)
+            }
 
             LaunchedEffect(sessaoManager.usuarioIdAtual) {
                 val id = sessaoManager.usuarioIdAtual
@@ -40,8 +48,43 @@ class MainActivity : ComponentActivity() {
                 else -> FontScale.MEDIO
             }
 
-            AmparaTheme(fontScale = fontScale) {
-                AmparaNavHost()
+            AmparaTheme(
+                fontScale = fonteTemporaria ?: fontScale,
+                altoContraste = contrasteTemporario
+                    ?: (usuarioState?.altoContraste ?: false),
+            ) {
+                AmparaNavHost(
+                    onPreviewFonte = { novaFonte ->
+                        fonteTemporaria = novaFonte
+                    },
+                    onFonteSalva = {
+                        sessaoManager.usuarioIdAtual?.let { id ->
+                            usuarioViewModel.carregarUsuario(id)
+                        }
+                    },
+                    onPreviewContraste = { novoContraste ->
+                        contrasteTemporario = novoContraste
+                    },
+
+                )
+            }
+            LaunchedEffect(usuarioState?.tamanhoFonte, fonteTemporaria) {
+                if (
+                    fonteTemporaria != null &&
+                    usuarioState?.tamanhoFonte == fonteTemporaria?.name
+                ) {
+                    fonteTemporaria = null
+                }
+            }
+
+            LaunchedEffect(usuarioState?.altoContraste, contrasteTemporario) {
+                if (
+                    contrasteTemporario != null &&
+                    usuarioState != null &&
+                    usuarioState?.altoContraste == contrasteTemporario
+                ) {
+                    contrasteTemporario = null
+                }
             }
         }
     }

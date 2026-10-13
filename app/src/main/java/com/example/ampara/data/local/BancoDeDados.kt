@@ -30,7 +30,7 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE configuracoes_saudacao ADD COLUMN respostasEmVoz INTEGER NOT NULL DEFAULT 1")
-        
+
         db.execSQL("""
             DELETE FROM configuracoes_saudacao 
             WHERE rowid NOT IN (
@@ -46,8 +46,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
         try {
             db.execSQL("ALTER TABLE configuracoes_saudacao ADD COLUMN respostasEmVoz INTEGER NOT NULL DEFAULT 1")
-        } catch (e: Exception) {
-            // Coluna ja existente se criado em versao v3 intermediaria
+        } catch (_: Exception) {
         }
 
         db.execSQL("""
@@ -61,6 +60,22 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+val MIGRATION_4_5 = object : Migration(4, 5) {
+
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE usuarios ADD COLUMN email TEXT")
+
+        db.execSQL(
+            """
+        UPDATE usuarios
+        SET email = telefone, telefone = NULL
+        WHERE telefone LIKE '%@%' AND email IS NULL
+        """.trimIndent()
+        )
+    }
+
+}
+
 @Database(
     entities = [
         CheckinLembreteEntity::class,
@@ -72,7 +87,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         RedeApoioEntity::class,
         UsuarioEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AmparaDatabase : RoomDatabase() {

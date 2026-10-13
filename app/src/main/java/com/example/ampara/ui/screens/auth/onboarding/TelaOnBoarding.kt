@@ -69,8 +69,8 @@ data class OnboardingDados(
 @Composable
 fun OnboardingScreen(
     onNavigateToLogin: () -> Unit,
-    onConcluirUsuarioPrincipal: (dados: OnboardingDados) -> Unit,
-    onConcluirApoiador: (dados: OnboardingDados) -> Unit
+    onConcluirUsuarioPrincipal: (dados: OnboardingDados, onErro: (String) -> Unit) -> Unit,
+    onConcluirApoiador: (dados: OnboardingDados, onErro: (String) -> Unit) -> Unit
 ) {
     var step by remember { mutableIntStateOf(1) }
 
@@ -110,7 +110,7 @@ fun OnboardingScreen(
                 color = textSecondaryLight
             )
             Text(
-                text = "Já tenho uma conta",
+                text = "Entrar ou criar conta",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = linkLight,
@@ -283,8 +283,10 @@ fun OnboardingScreen(
 
                         Button(
                             onClick = {
-                                mostrarAjudaEmail = false
                                 email = ""
+                                mostrarAjudaEmail = false
+                                mensagemErro = null
+                                step = 5
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryLight,
@@ -521,7 +523,9 @@ fun OnboardingScreen(
                                     ehApoiador = false,
                                     codigoPareamento = null
                                 )
-                                onConcluirUsuarioPrincipal(dadosFinais)
+                                onConcluirUsuarioPrincipal(dadosFinais) { erro ->
+                                    mensagemErro = erro
+                                }
                             } else {
                                 step++
                                 mensagemErro = null
@@ -541,9 +545,13 @@ fun OnboardingScreen(
                             )
 
                             if (dadosFinais.ehApoiador) {
-                                onConcluirApoiador(dadosFinais)
+                                onConcluirApoiador(dadosFinais) { erro ->
+                                    mensagemErro = erro
+                                }
                             } else {
-                                onConcluirUsuarioPrincipal(dadosFinais)
+                                onConcluirUsuarioPrincipal(dadosFinais) { erro ->
+                                    mensagemErro = erro
+                                }
                             }
                         }
                     }
@@ -615,7 +623,7 @@ private fun CardOpcao(
 private fun OnboardingScreenPreview() {
     OnboardingScreen(
         onNavigateToLogin = {},
-        onConcluirUsuarioPrincipal = {},
-        onConcluirApoiador = {}
+        onConcluirUsuarioPrincipal = { _, _ -> },
+        onConcluirApoiador = { _, _ -> }
     )
 }

@@ -3,6 +3,7 @@ package com.example.ampara.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,13 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
 
 @Composable
 fun SelectCard(
@@ -40,12 +34,12 @@ fun SelectCard(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .background(
-                if (selecionado) primaryContainerLight else surfaceLight,
+                if (selecionado) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 RoundedCornerShape(14.dp)
             )
             .border(
                 width = if (selecionado) 2.dp else 1.dp,
-                color = if (selecionado) primaryLight else borderLight,
+                color = if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(14.dp)
             )
             .padding(14.dp),
@@ -58,13 +52,13 @@ fun SelectCard(
                 text = titulo,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = descricao,
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -72,18 +66,18 @@ fun SelectCard(
 
 @Composable
 private fun IndicadorCircular(selecionado: Boolean) {
-    androidx.compose.foundation.layout.Box(
+    Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(22.dp)
-            .background(if (selecionado) primaryLight else surfaceLight, CircleShape)
-            .border(1.5.dp, if (selecionado) primaryLight else borderLight, CircleShape)
+            .background(if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, CircleShape)
+            .border(1.5.dp, if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
     ) {
         if (selecionado) {
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier
                     .size(9.dp)
-                    .background(onPrimaryLight, CircleShape)
+                    .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
             )
         }
     }

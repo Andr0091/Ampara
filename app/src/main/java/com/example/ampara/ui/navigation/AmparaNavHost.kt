@@ -1,5 +1,7 @@
 package com.example.ampara.ui.navigation
 
+import android.util.Log
+import java.time.Instant
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -65,7 +67,13 @@ import com.example.ampara.viewmodel.LembreteViewModel
 import com.example.ampara.viewmodel.RedeApoioViewModel
 import com.example.ampara.viewmodel.TokenPareamentoViewModel
 import com.example.ampara.viewmodel.UsuarioViewModel
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import java.util.UUID
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.example.ampara.ui.theme.FontScale
 
 object AmparaRotas {
     const val SPLASH = "splash"
@@ -103,30 +111,53 @@ private fun NavHostController.navegarParaDestinoPrincipal(rota: String) {
 @Composable
 fun AmparaNavHost(
     navController: NavHostController = rememberNavController(),
-    startDestination: String = AmparaRotas.SPLASH
+    startDestination: String = AmparaRotas.SPLASH,
+    onPreviewFonte: (FontScale?) -> Unit = {},
+    onFonteSalva: () -> Unit = {},
+    onPreviewContraste: (Boolean?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val sessaoManager = remember { SessaoManager(context) }
     var usuarioAtualId by remember { mutableStateOf(sessaoManager.usuarioIdAtual ?: "") }
+    var personalizacaoInicial by remember { mutableStateOf(false) }
+    LaunchedEffect(usuarioAtualId) {
+        Log.d(
+            "AMPARA_SESSAO",
+            "estadoId=$usuarioAtualId | idPersistido=${sessaoManager.usuarioIdAtual}"
+        )
+    }
 
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
         composable(AmparaRotas.SPLASH) {
+            val usuarioViewModel: UsuarioViewModel = hiltViewModel()
+
             SplashScreen(
                 navController = navController,
                 onSplashFinished = {
                     val idSalvo = sessaoManager.usuarioIdAtual
                     if (!idSalvo.isNullOrBlank()) {
-                        usuarioAtualId = idSalvo
-                        if (sessaoManager.modoApoiadorAtivo) {
-                            navController.navigate(AmparaRotas.HOME_APOIO) {
-                                popUpTo(AmparaRotas.SPLASH) { inclusive = true }
-                            }
-                        } else {
-                            navController.navigate(AmparaRotas.HOME) {
-                                popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                        MainScope().launch {
+                            val usuarioValido = usuarioViewModel.buscarUsuarioAtivo(idSalvo)
+                            if (usuarioValido != null) {
+                                usuarioAtualId = idSalvo
+                                if (sessaoManager.modoApoiadorAtivo) {
+                                    navController.navigate(AmparaRotas.HOME_APOIO) {
+                                        popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                                    }
+                                } else {
+                                    navController.navigate(AmparaRotas.HOME) {
+                                        popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                                    }
+                                }
+                            } else {
+                                sessaoManager.encerarSessao()
+                                usuarioAtualId = ""
+                                navController.navigate(AmparaRotas.ONBOARDING) {
+                                    popUpTo(AmparaRotas.SPLASH) { inclusive = true }
+                                }
                             }
                         }
                     } else {
@@ -172,53 +203,102 @@ fun AmparaNavHost(
         composable(AmparaRotas.CADASTRO) {
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val consentimentoViewModel: ConsentimentoViewModel = hiltViewModel()
+            var cadastroUsuarioId by remember { mutableStateOf<String?>(null) }
+            var mostrarPersonalizacao by remember { mutableStateOf(false) }
 
             RegisterScreen(
                 onBack = { navController.popBackStack() },
                 onNavigateToLogin = { navController.navigate(AmparaRotas.LOGIN) },
-                onCriarConta = { nome, sobrenome, email, senha ->
-                    val novoId = UUID.randomUUID().toString()
-                    usuarioAtualId = novoId
-                    sessaoManager.usuarioIdAtual = novoId
-                    sessaoManager.modoApoiadorAtivo = false
-
-                    val agora = java.time.Instant.now().toString()
+                onCriarConta = { nome, sobrenome, email, senha, onErro ->
+                    val novoId = cadastroUsuarioId
+                        ?: UUID.randomUUID().toString().also { cadastroUsuarioId = it }
+                    val agora = Instant.now().toString()
                     val usuario = UsuarioEntity(
                         id = novoId,
                         nome = nome,
                         sobrenome = sobrenome,
-                        telefone = email,
+                        telefone = null,
+                        email = email,
                         senha = senha,
                         dataNascimento = null,
-                        perfilAcessibilidade = PerfilAcessibilidade.ELDER.perfil,
+                        perfilAcessibilidade = PerfilAcessibilidade.PADRAO.perfil,
                         tamanhoFonte = "MEDIO",
                         altoContraste = false,
                         biometriaHabilitada = false,
                         modoAssistidoAtivo = true,
-                        onBoardingConcluido = false,
+                        onBoardingConcluido = true,
                         criadoEm = agora,
                         atualizadoEm = agora,
                         excluidoEm = null
                     )
-                    usuarioViewModel.salvarUsuario(usuario)
 
-                    val consentimento = ConsentimentoEntity(
-                        id = UUID.randomUUID().toString(),
-                        usuarioId = novoId,
-                        tipo = "TERMOS_E_PRIVACIDADE",
-                        versaoTermo = "1.0",
-                        aceito = true,
-                        aceitoEm = agora,
-                        revogadoEm = null,
-                        criadoEm = agora
-                    )
-                    consentimentoViewModel.salvarConsentimento(consentimento)
-
-                    navController.navigate(AmparaRotas.ONBOARDING) {
-                        popUpTo(AmparaRotas.CADASTRO) { inclusive = true }
+                    usuarioViewModel.salvarUsuario(usuario) { sucessoUsuario, erroUsuario ->
+                        if (sucessoUsuario) {
+                            val consentimento = ConsentimentoEntity(
+                                id = UUID.randomUUID().toString(),
+                                usuarioId = novoId,
+                                tipo = "TERMOS_E_PRIVACIDADE",
+                                versaoTermo = "1.0",
+                                aceito = true,
+                                aceitoEm = agora,
+                                revogadoEm = null,
+                                criadoEm = agora
+                            )
+                            consentimentoViewModel.salvarConsentimento(consentimento) { sucessoConsentimento, erroConsentimento ->
+                                if (sucessoConsentimento) {
+                                    usuarioAtualId = usuario.id
+                                    sessaoManager.usuarioIdAtual = usuario.id
+                                    sessaoManager.modoApoiadorAtivo = false
+                                    mostrarPersonalizacao = true
+                                } else {
+                                    onErro(erroConsentimento ?: "Falha ao gravar consentimento no banco.")
+                                }
+                            }
+                        } else {
+                            onErro(erroUsuario ?: "Falha ao gravar conta no banco.")
+                        }
                     }
                 }
             )
+
+            if (mostrarPersonalizacao) {
+                AlertDialog(
+                    onDismissRequest = {},
+                    title = { Text("Personalize sua experiência") },
+                    text = {
+                        Text(
+                            "Deseja ajustar o tamanho da fonte, o contraste e a acessibilidade agora? " +
+                                    "Você também pode fazer isso mais tarde nas Configurações."
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            mostrarPersonalizacao = false
+                            personalizacaoInicial = true
+                            // Coloca a Home atrás da tela de acessibilidade para o botão Voltar funcionar.
+                            navController.navigate(AmparaRotas.HOME) {
+                                popUpTo(AmparaRotas.CADASTRO) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                            navController.navigate(AmparaRotas.ACESSIBILIDADE_PERFIL)
+                        }) {
+                            Text("Personalizar")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            mostrarPersonalizacao = false
+                            personalizacaoInicial = false
+                            navController.navigate(AmparaRotas.HOME) {
+                                popUpTo(AmparaRotas.CADASTRO) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }) {
+                            Text("Agora não")
+                        }
+                    }
+                )
+            }
         }
 
         composable(AmparaRotas.RECUPERAR_SENHA) {
@@ -231,20 +311,34 @@ fun AmparaNavHost(
         composable(AmparaRotas.ONBOARDING) {
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
 
+            LaunchedEffect(usuarioAtualId) {
+                if (usuarioAtualId.isNotBlank()) {
+                    usuarioViewModel.carregarUsuario(usuarioAtualId)
+                }
+            }
+
             OnboardingScreen(
                 onNavigateToLogin = { navController.navigate(AmparaRotas.LOGIN) },
-                onConcluirUsuarioPrincipal = { dados ->
-                    val novoId = UUID.randomUUID().toString()
-                    usuarioAtualId = novoId
-                    sessaoManager.usuarioIdAtual = novoId
-                    sessaoManager.modoApoiadorAtivo = false
+                onConcluirUsuarioPrincipal = { dados, onErro ->
+                    val agora = Instant.now().toString()
+                    val idExistente = if (usuarioAtualId.isNotBlank()) usuarioAtualId else UUID.randomUUID().toString()
+                    val usuarioExistente = usuarioViewModel.usuarioState.value
 
-                    val agora = java.time.Instant.now().toString()
-                    val usuario = UsuarioEntity(
-                        id = novoId,
-                        nome = dados.nome,
+                    val usuarioFinal = usuarioExistente?.copy(
+                        nome = if (dados.nome.isNotBlank()) dados.nome else usuarioExistente.nome,
+                        telefone = if (!dados.telefone.isNullOrBlank()) dados.telefone else usuarioExistente.telefone,
+                        email = if (!dados.email.isNullOrBlank()) dados.email else usuarioExistente.email,
+                        perfilAcessibilidade = dados.perfil.perfil,
+                        tamanhoFonte = dados.tamanhoFonte,
+                        altoContraste = dados.altoContraste,
+                        onBoardingConcluido = true,
+                        atualizadoEm = agora
+                    ) ?: UsuarioEntity(
+                        id = idExistente,
+                        nome = dados.nome.ifBlank { "Usuário Ampara" },
                         sobrenome = "",
-                        telefone = dados.telefone,
+                        telefone = dados.telefone.ifBlank { null },
+                        email = dados.email?.ifBlank { null },
                         senha = null,
                         dataNascimento = null,
                         perfilAcessibilidade = dados.perfil.perfil,
@@ -257,22 +351,39 @@ fun AmparaNavHost(
                         atualizadoEm = agora,
                         excluidoEm = null
                     )
-                    usuarioViewModel.salvarUsuario(usuario)
 
-                    navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                    usuarioViewModel.salvarUsuario(usuarioFinal) { sucesso, erro ->
+                        if (sucesso) {
+                            usuarioAtualId = usuarioFinal.id
+                            sessaoManager.usuarioIdAtual = usuarioFinal.id
+                            sessaoManager.modoApoiadorAtivo = false
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+                        } else {
+                            onErro(erro ?: "Falha ao concluir onboarding no banco.")
+                        }
+                    }
                 },
-                onConcluirApoiador = { dados ->
-                    val novoId = UUID.randomUUID().toString()
-                    usuarioAtualId = novoId
-                    sessaoManager.usuarioIdAtual = novoId
-                    sessaoManager.modoApoiadorAtivo = true
+                onConcluirApoiador = { dados, onErro ->
+                    val agora = Instant.now().toString()
+                    val idExistente = if (usuarioAtualId.isNotBlank()) usuarioAtualId else UUID.randomUUID().toString()
+                    val usuarioExistente = usuarioViewModel.usuarioState.value
 
-                    val agora = java.time.Instant.now().toString()
-                    val usuarioApoiador = UsuarioEntity(
-                        id = novoId,
-                        nome = dados.nome,
+                    val usuarioApoiador = usuarioExistente?.copy(
+                        nome = if (dados.nome.isNotBlank()) dados.nome else usuarioExistente.nome,
                         sobrenome = "(Apoiador)",
-                        telefone = dados.telefone,
+                        telefone = if (!dados.telefone.isNullOrBlank()) dados.telefone else usuarioExistente.telefone,
+                        email = if (!dados.email.isNullOrBlank()) dados.email else usuarioExistente.email,
+                        perfilAcessibilidade = dados.perfil.perfil,
+                        tamanhoFonte = dados.tamanhoFonte,
+                        altoContraste = dados.altoContraste,
+                        onBoardingConcluido = true,
+                        atualizadoEm = agora
+                    ) ?: UsuarioEntity(
+                        id = idExistente,
+                        nome = dados.nome.ifBlank { "Apoiador" },
+                        sobrenome = "(Apoiador)",
+                        telefone = dados.telefone.ifBlank { null },
+                        email = dados.email?.ifBlank { null },
                         senha = null,
                         dataNascimento = null,
                         perfilAcessibilidade = dados.perfil.perfil,
@@ -285,9 +396,17 @@ fun AmparaNavHost(
                         atualizadoEm = agora,
                         excluidoEm = null
                     )
-                    usuarioViewModel.salvarUsuario(usuarioApoiador)
 
-                    navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                    usuarioViewModel.salvarUsuario(usuarioApoiador) { sucesso, erro ->
+                        if (sucesso) {
+                            usuarioAtualId = usuarioApoiador.id
+                            sessaoManager.usuarioIdAtual = usuarioApoiador.id
+                            sessaoManager.modoApoiadorAtivo = true
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME_APOIO)
+                        } else {
+                            onErro(erro ?: "Falha ao concluir onboarding de apoiador no banco.")
+                        }
+                    }
                 }
             )
         }
@@ -359,7 +478,7 @@ fun AmparaNavHost(
                     reminder = lembrete,
                     onDismiss = { lembreteParaConfirmar = null },
                     onConfirm = {
-                        val agora = java.time.Instant.now().toString()
+                        val agora = Instant.now().toString()
                         val checkin = CheckinLembreteEntity(
                             id = UUID.randomUUID().toString(),
                             lembreteId = lembrete.id,
@@ -449,7 +568,7 @@ fun AmparaNavHost(
                 onCriarLembrete = { navController.navigate(AmparaRotas.CRIAR_LEMBRETE) },
                 onAbrirLembrete = { },
                 onConfirmarLembrete = { item ->
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val checkin = CheckinLembreteEntity(
                         id = UUID.randomUUID().toString(),
                         lembreteId = item.id,
@@ -487,7 +606,7 @@ fun AmparaNavHost(
             CreateReminderScreen(
                 onBack = { navController.popBackStack() },
                 onSaveLembrete = { nome, tipo, dosagem, horario ->
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val novoLembrete = LembreteEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -570,7 +689,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 historicoLocal = historico,
                 onEnviarMensagem = { mensagemTexto ->
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val conversa = ConversaAraEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -629,7 +748,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onSendInvite = { contato, nivel ->
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val novoMembro = RedeApoioEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -653,7 +772,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onConfirmar = { codigo ->
                     tokenPareamentoViewModel.gerarToken(usuarioAtualId)
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val novoMembro = RedeApoioEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -681,7 +800,7 @@ fun AmparaNavHost(
 
             ProfileScreen(
                 name = usuario?.nome ?: "Usuário Ampara",
-                email = usuario?.telefone ?: "usuario@ampara.com",
+                email = usuario?.email ?: usuario?.telefone ?: "usuario@ampara.com",
                 isApoiador = sessaoManager.modoApoiadorAtivo,
                 onBack = {
                     val popped = navController.popBackStack()
@@ -735,14 +854,14 @@ fun AmparaNavHost(
             DadosPessoaisScreen(
                 nomeInicial = usuario?.nome ?: "",
                 sobrenomeInicial = usuario?.sobrenome ?: "",
-                emailInicial = usuario?.telefone ?: "",
+                emailInicial = usuario?.email ?: usuario?.telefone ?: "",
                 onBack = { navController.popBackStack() },
                 onSalvar = { nome, sobrenome, email ->
                     usuario?.let { u ->
                         val atualizado = u.copy(
                             nome = nome,
                             sobrenome = sobrenome,
-                            telefone = email
+                            email = email
                         )
                         usuarioViewModel.atualizarUsuario(atualizado)
                     }
@@ -753,6 +872,14 @@ fun AmparaNavHost(
         composable(AmparaRotas.ACESSIBILIDADE_PERFIL) {
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
+            LaunchedEffect(usuario) {
+                Log.d(
+                    "AMPARA_DEBUG",
+                    "usuarioAtualId=$usuarioAtualId | " +
+                            "usuarioEncontrado=${usuario != null} | " +
+                            "excluido=${usuario?.excluidoEm != null}"
+                )
+            }
             val operacaoStatus by usuarioViewModel.operacaoState.collectAsState()
 
             LaunchedEffect(usuarioAtualId) {
@@ -761,7 +888,7 @@ fun AmparaNavHost(
                 }
             }
 
-            val perfilEnum = com.example.ampara.model.enums.PerfilAcessibilidade.deStringBanco(usuario?.perfilAcessibilidade)
+            val perfilEnum = PerfilAcessibilidade.deStringBanco(usuario?.perfilAcessibilidade)
 
             val configInicial = ConfiguracoesAcessibilidade(
                 tamanhoFonte = when (usuario?.tamanhoFonte) {
@@ -772,48 +899,55 @@ fun AmparaNavHost(
                 },
                 altoContraste = usuario?.altoContraste ?: false,
                 perfil = when (perfilEnum) {
-                    com.example.ampara.model.enums.PerfilAcessibilidade.VISUAL -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_VISUAL
-                    com.example.ampara.model.enums.PerfilAcessibilidade.AUDITION -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_AUDITIVO
-                    else -> com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_MOTOR
+                    PerfilAcessibilidade.VISUAL ->
+                        com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_VISUAL
+
+                    PerfilAcessibilidade.AUDITION ->
+                        com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_AUDITIVO
+
+                    else ->
+                        com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_MOTOR
                 }
             )
 
             AcessibilidadeScreen(
+                onPreviewFonte = onPreviewFonte,
+                onPreviewContraste = onPreviewContraste,
                 configuracoesIniciais = configInicial,
-                usuarioCarregado = usuarioAtualId.isNotBlank(),
+                usuarioCarregado = usuario != null && usuario?.excluidoEm == null,
                 operacaoStatus = operacaoStatus,
                 onBack = {
+                    onPreviewContraste(null)
+                    onPreviewFonte(null)
                     usuarioViewModel.limparStatus()
+                    personalizacaoInicial = false
                     navController.popBackStack()
                 },
+
                 onSalvar = { novasConfigs ->
-                    val idParaSalvar = usuario?.id ?: usuarioAtualId
-                    if (idParaSalvar.isNotBlank()) {
-                        val base = usuario ?: UsuarioEntity(
-                            id = idParaSalvar,
-                            nome = "Usuário",
-                            sobrenome = "",
-                            telefone = null,
-                            senha = null,
-                            dataNascimento = null,
-                            perfilAcessibilidade = novasConfigs.perfil?.valorBanco ?: "idoso",
+                    usuario?.let { usuarioAtual ->
+                        val atualizado = usuarioAtual.copy(
                             tamanhoFonte = novasConfigs.tamanhoFonte.name,
                             altoContraste = novasConfigs.altoContraste,
-                            biometriaHabilitada = false,
-                            modoAssistidoAtivo = true,
-                            onBoardingConcluido = true,
-                            criadoEm = java.time.Instant.now().toString(),
-                            atualizadoEm = java.time.Instant.now().toString(),
-                            excluidoEm = null
+                            perfilAcessibilidade = novasConfigs.perfil?.valorBanco
+                                ?: usuarioAtual.perfilAcessibilidade
                         )
-                        val atualizado = base.copy(
-                            tamanhoFonte = novasConfigs.tamanhoFonte.name,
-                            altoContraste = novasConfigs.altoContraste,
-                            perfilAcessibilidade = novasConfigs.perfil?.valorBanco ?: base.perfilAcessibilidade
-                        )
-                        usuarioViewModel.atualizarUsuario(atualizado)
+
+                        usuarioViewModel.atualizarUsuario(atualizado) { sucesso, _ ->
+                            if (sucesso) {
+                                onFonteSalva()
+
+                                if (personalizacaoInicial) {
+                                    personalizacaoInicial = false
+                                    usuarioViewModel.limparStatus()
+                                    navController.popBackStack()
+                                }
+                            }
+
+                        }
                     }
                 }
+
             )
         }
 
@@ -842,7 +976,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onSalvar = { novasVozConfigs ->
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val entity = ConfiguracaoSaudacaoEntity(
                         id = configSaudacao?.id ?: UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
@@ -878,7 +1012,7 @@ fun AmparaNavHost(
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onConfirmarExclusao = {
                     usuario?.let { u ->
-                        val agora = java.time.Instant.now().toString()
+                        val agora = Instant.now().toString()
                         val excluido = u.copy(excluidoEm = agora)
                         usuarioViewModel.atualizarUsuario(excluido)
                     }
@@ -899,7 +1033,7 @@ fun AmparaNavHost(
                 onBack = { navController.popBackStack() },
                 onProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onAcceptTerms = {
-                    val agora = java.time.Instant.now().toString()
+                    val agora = Instant.now().toString()
                     val consentimento = ConsentimentoEntity(
                         id = UUID.randomUUID().toString(),
                         usuarioId = usuarioAtualId,
