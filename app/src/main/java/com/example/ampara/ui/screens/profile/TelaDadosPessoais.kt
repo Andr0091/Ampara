@@ -40,17 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.successLight
-import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DadosPessoaisScreen(
@@ -66,7 +56,7 @@ fun DadosPessoaisScreen(
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -75,7 +65,7 @@ fun DadosPessoaisScreen(
                             text = "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -83,13 +73,13 @@ fun DadosPessoaisScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         }
     ) { paddingValues ->
@@ -105,22 +95,22 @@ fun DadosPessoaisScreen(
                 text = "Dados Pessoais",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             if (mensagemSucesso != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(primaryContainerLight, RoundedCornerShape(12.dp))
-                        .border(1.dp, successLight, RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(12.dp))
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = mensagemSucesso!!,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = successLight,
+                        color = MaterialTheme.colorScheme.tertiary,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -130,13 +120,13 @@ fun DadosPessoaisScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(surfaceLight, RoundedCornerShape(16.dp))
-                    .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Column {
-                    Text(text = "Nome", style = MaterialTheme.typography.labelLarge, color = textPrimaryLight)
+                    Text(text = "Nome", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = nome,
@@ -151,7 +141,7 @@ fun DadosPessoaisScreen(
                 }
 
                 Column {
-                    Text(text = "Sobrenome", style = MaterialTheme.typography.labelLarge, color = textPrimaryLight)
+                    Text(text = "Sobrenome", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = sobrenome,
@@ -166,7 +156,7 @@ fun DadosPessoaisScreen(
                 }
 
                 Column {
-                    Text(text = "E-mail / Telefone", style = MaterialTheme.typography.labelLarge, color = textPrimaryLight)
+                    Text(text = "E-mail / Telefone", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = email,
@@ -191,8 +181,8 @@ fun DadosPessoaisScreen(
                 enabled = nome.isNotBlank(),
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -201,7 +191,7 @@ fun DadosPessoaisScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.save),
                     contentDescription = null,
-                    tint = onPrimaryLight,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))

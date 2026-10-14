@@ -39,16 +39,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.dangerContainerLight
-import com.example.ampara.ui.theme.dangerLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExcluirContaScreen(
@@ -57,8 +47,10 @@ fun ExcluirContaScreen(
     onConfirmarExclusao: () -> Unit,
     onCancelar: () -> Unit
 ) {
+    val corTextoPrincipal = MaterialTheme.colorScheme.onSurface
+
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -67,7 +59,7 @@ fun ExcluirContaScreen(
                             text = "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -75,7 +67,7 @@ fun ExcluirContaScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
@@ -84,13 +76,13 @@ fun ExcluirContaScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.account_circle),
                                 contentDescription = "Perfil",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         }
     ) { paddingValues ->
@@ -105,8 +97,8 @@ fun ExcluirContaScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(surfaceLight, RoundedCornerShape(20.dp))
-                    .border(1.dp, borderLight, RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -114,12 +106,12 @@ fun ExcluirContaScreen(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(88.dp)
-                        .background(dangerContainerLight, CircleShape)
+                        .background(MaterialTheme.colorScheme.errorContainer, CircleShape)
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.warning),
                         contentDescription = null,
-                        tint = dangerLight,
+                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(40.dp)
                     )
                 }
@@ -130,7 +122,7 @@ fun ExcluirContaScreen(
                     text = "Excluir conta?",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = textPrimaryLight,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
@@ -139,13 +131,13 @@ fun ExcluirContaScreen(
                 Text(
                     text = buildAnnotatedString {
                         append("Você está prestes a excluir sua conta permanentemente. ")
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = textPrimaryLight)) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = corTextoPrincipal)) {
                             append("Todos os seus dados, histórico e configurações serão perdidos")
                         }
                         append(" e esta ação não poderá ser desfeita. Tem certeza de que deseja continuar?")
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = textSecondaryLight,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
 
@@ -156,8 +148,8 @@ fun ExcluirContaScreen(
                     onClick = onCancelar,
                     shape = RoundedCornerShape(percent = 50),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryLight,
-                        contentColor = onPrimaryLight
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -176,9 +168,9 @@ fun ExcluirContaScreen(
                         // encerrar a sessão e navegar de volta pro Login
                         onConfirmarExclusao()
                     },
-                    border = BorderStroke(1.5.dp, dangerLight),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
                     shape = RoundedCornerShape(percent = 50),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = dangerLight),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
@@ -186,11 +178,11 @@ fun ExcluirContaScreen(
                     Icon(
                         painter = painterResource(id = R.drawable.delete_forever),
                         contentDescription = null,
-                        tint = dangerLight,
+                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Confirmar exclusão", style = MaterialTheme.typography.labelLarge, color = dangerLight)
+                    Text(text = "Confirmar exclusão", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
                 }
             }
         }

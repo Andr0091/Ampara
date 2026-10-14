@@ -35,14 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.ui.components.TopBackButtonBar
-import com.example.ampara.ui.theme.backgroundLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.linkLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @Composable
 fun RecoverPasswordScreen(
     onNavigateToLogin: () -> Unit,
@@ -54,7 +47,7 @@ fun RecoverPasswordScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundLight)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         TopBackButtonBar { onBack() }
 
@@ -95,7 +88,7 @@ private fun FormRecover(
         Text(
             text = "Recuperar senha",
             style = MaterialTheme.typography.displaySmall,
-            color = textPrimaryLight
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -103,7 +96,7 @@ private fun FormRecover(
         Text(
             text = "Digite o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.",
             style = MaterialTheme.typography.bodyLarge,
-            color = textSecondaryLight
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -124,8 +117,8 @@ private fun FormRecover(
             onClick = onSend,
             enabled = email.isNotBlank(),
             colors = ButtonDefaults.buttonColors(
-                containerColor = primaryLight,
-                contentColor = onPrimaryLight
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -152,12 +145,12 @@ private fun ConfirmShipping(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(64.dp)
-                .background(primaryLight, CircleShape)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
         ) {
             Icon(
                 painter = painterResource(R.drawable.check_circle),
                 contentDescription = null,
-                tint = onPrimaryLight,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -167,7 +160,7 @@ private fun ConfirmShipping(
         Text(
             text = "E-mail enviado",
             style = MaterialTheme.typography.titleLarge,
-            color = textPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
 
@@ -176,7 +169,7 @@ private fun ConfirmShipping(
         Text(
             text = "Enviamos um link para $email. Verifique sua caixa de entrada.",
             style = MaterialTheme.typography.bodyLarge,
-            color = textSecondaryLight,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
@@ -185,8 +178,8 @@ private fun ConfirmShipping(
         Button(
             onClick = onBackToLogin,
             colors = ButtonDefaults.buttonColors(
-                containerColor = primaryLight,
-                contentColor = onPrimaryLight
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -200,7 +193,7 @@ private fun ConfirmShipping(
         Text(
             text = "Não recebeu? Reenviar",
             style = MaterialTheme.typography.labelLarge,
-            color = linkLight,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clickable(onClick = onResend)
         )
     }

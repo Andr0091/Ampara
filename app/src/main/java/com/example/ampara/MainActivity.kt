@@ -1,14 +1,15 @@
 package com.example.ampara
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ampara.data.local.SessaoManager
@@ -33,6 +34,9 @@ class MainActivity : ComponentActivity() {
             var contrasteTemporario by remember {
                 mutableStateOf<Boolean?>(null)
             }
+            var modoEscuroTemporario by remember {
+                mutableStateOf<Boolean?>(null)
+            }
 
             LaunchedEffect(sessaoManager.usuarioIdAtual) {
                 val id = sessaoManager.usuarioIdAtual
@@ -48,7 +52,24 @@ class MainActivity : ComponentActivity() {
                 else -> FontScale.MEDIO
             }
 
+            LaunchedEffect(
+                contrasteTemporario,
+                usuarioState?.altoContraste,
+                modoEscuroTemporario,
+                usuarioState?.modoEscuro
+            ) {
+                Log.d(
+                    "AMPARA_TEMA",
+                    "previewContraste=$contrasteTemporario | " +
+                            "salvoContraste=${usuarioState?.altoContraste} | " +
+                            "previewModoEscuro=$modoEscuroTemporario | " +
+                            "salvoModoEscuro=${usuarioState?.modoEscuro}"
+                )
+            }
+
             AmparaTheme(
+                darkTheme = modoEscuroTemporario
+                    ?: (usuarioState?.modoEscuro ?: false),
                 fontScale = fonteTemporaria ?: fontScale,
                 altoContraste = contrasteTemporario
                     ?: (usuarioState?.altoContraste ?: false),
@@ -65,9 +86,12 @@ class MainActivity : ComponentActivity() {
                     onPreviewContraste = { novoContraste ->
                         contrasteTemporario = novoContraste
                     },
-
+                    onPreviewModoEscuro = { novoModoEscuro ->
+                        modoEscuroTemporario = novoModoEscuro
+                    }
                 )
             }
+
             LaunchedEffect(usuarioState?.tamanhoFonte, fonteTemporaria) {
                 if (
                     fonteTemporaria != null &&
@@ -84,6 +108,16 @@ class MainActivity : ComponentActivity() {
                     usuarioState?.altoContraste == contrasteTemporario
                 ) {
                     contrasteTemporario = null
+                }
+            }
+
+            LaunchedEffect(usuarioState?.modoEscuro, modoEscuroTemporario) {
+                if (
+                    modoEscuroTemporario != null &&
+                    usuarioState != null &&
+                    usuarioState?.modoEscuro == modoEscuroTemporario
+                ) {
+                    modoEscuroTemporario = null
                 }
             }
         }

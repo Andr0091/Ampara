@@ -33,15 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.ui.components.TopBackButtonBar
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.linkLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @Composable
 fun RegisterScreen(
     onBack: () -> Unit,
@@ -59,7 +51,7 @@ fun RegisterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundLight)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         TopBackButtonBar { onBack() }
         Column(
@@ -72,13 +64,13 @@ fun RegisterScreen(
             Text(
                 text = "Criar conta",
                 style = MaterialTheme.typography.displaySmall,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Fale mais sobre você...",
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -175,15 +167,15 @@ fun RegisterScreen(
                     checked = aceitouTermos,
                     onCheckedChange = { aceitouTermos = it },
                     colors = CheckboxDefaults.colors(
-                        checkedColor = primaryLight,
-                        uncheckedColor = borderLight,
-                        checkmarkColor = onPrimaryLight
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.outline,
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
                 Text(
                     text = "Li e aceito os Termos de Uso e a Política de Privacidade",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = textPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -210,8 +202,8 @@ fun RegisterScreen(
                 },
                 enabled = aceitouTermos && nome.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -235,12 +227,12 @@ fun RegisterScreen(
             Text(
                 text = "Já tem uma conta? ",
                 style = MaterialTheme.typography.bodyLarge,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "Entrar",
                 style = MaterialTheme.typography.bodyLarge,
-                color = linkLight,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(onClick = onNavigateToLogin)
             )
         }

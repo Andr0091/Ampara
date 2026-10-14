@@ -42,17 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ampara.model.enums.PerfilAcessibilidade
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.linkLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 data class OnboardingDados(
     val perfil: PerfilAcessibilidade = PerfilAcessibilidade.ELDER,
     val nome: String = "",
@@ -96,7 +86,7 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundLight)
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp)
     ) {
         Row(
@@ -107,13 +97,13 @@ fun OnboardingScreen(
             Text(
                 text = "Etapa $step de $totalSteps",
                 style = MaterialTheme.typography.labelSmall,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "Entrar ou criar conta",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = linkLight,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(onClick = onNavigateToLogin)
             )
         }
@@ -121,8 +111,8 @@ fun OnboardingScreen(
         Spacer(modifier = Modifier.height(6.dp))
         LinearProgressIndicator(
             progress = { step / totalSteps.toFloat() },
-            color = primaryLight,
-            trackColor = borderLight,
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.outline,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
@@ -141,13 +131,13 @@ fun OnboardingScreen(
                         text = "Qual desses perfis combina mais com você?",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "As configurações de acessibilidade serão aplicadas automaticamente.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -190,13 +180,13 @@ fun OnboardingScreen(
                         text = "Como devemos te chamar?",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Informe o seu nome ou como prefere ser identificado pelo aplicativo.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -218,13 +208,13 @@ fun OnboardingScreen(
                         text = "Qual é o seu telefone de contato?",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "O telefone ajuda na identificação local do seu cadastro.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -248,15 +238,15 @@ fun OnboardingScreen(
                             text = "Orientação para cadastro de e-mail",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = textPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(10.dp))
 
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(primaryContainerLight, RoundedCornerShape(16.dp))
-                                .border(1.dp, primaryLight, RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp))
+                                .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                                 .padding(16.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -264,17 +254,17 @@ fun OnboardingScreen(
                                     text = "Preciso de ajuda?",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = primaryLight
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "Você pode pedir auxílio a um familiar, cuidador ou pessoa de confiança para ajudar a cadastrar ou criar um e-mail.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = textPrimaryLight
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Não se preocupe: o Ampara funciona perfeitamente offline e permite usar o aplicativo sem e-mail.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = textSecondaryLight
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -289,8 +279,8 @@ fun OnboardingScreen(
                                 step = 5
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = primaryLight,
-                                contentColor = onPrimaryLight
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -303,13 +293,13 @@ fun OnboardingScreen(
                             text = "Qual é o seu e-mail?",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = textPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "O e-mail é opcional. Se você não souber, pode continuar sem e-mail.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = textSecondaryLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(20.dp))
 
@@ -332,7 +322,7 @@ fun OnboardingScreen(
                             onClick = {
                                 mostrarAjudaEmail = true
                             },
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryLight),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp)
@@ -347,13 +337,13 @@ fun OnboardingScreen(
                         text = "É você que vai usar o aplicativo?",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = textPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Confirme se você é o usuário principal ou se está auxiliando na configuração.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -381,7 +371,7 @@ fun OnboardingScreen(
                         Text(
                             text = "Escolha como deseja continuar:",
                             style = MaterialTheme.typography.labelLarge,
-                            color = textPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -407,13 +397,13 @@ fun OnboardingScreen(
                             text = "Rede de Apoio — Código de Confirmação",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = textPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Você já possui um código de confirmação para vincular a conta?",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = textSecondaryLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(20.dp))
 
@@ -470,7 +460,7 @@ fun OnboardingScreen(
                         step--
                         mensagemErro = null
                     },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryLight),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp)
@@ -557,8 +547,8 @@ fun OnboardingScreen(
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -583,12 +573,12 @@ private fun CardOpcao(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .background(
-                if (selecionado) primaryContainerLight else surfaceLight,
+                if (selecionado) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 RoundedCornerShape(14.dp)
             )
             .border(
                 width = if (selecionado) 2.dp else 1.dp,
-                color = if (selecionado) primaryLight else borderLight,
+                color = if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
@@ -597,14 +587,14 @@ private fun CardOpcao(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(20.dp)
-                .background(if (selecionado) primaryLight else surfaceLight, CircleShape)
-                .border(1.5.dp, if (selecionado) primaryLight else borderLight, CircleShape)
+                .background(if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, CircleShape)
+                .border(1.5.dp, if (selecionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
         ) {
             if (selecionado) {
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .background(onPrimaryLight, CircleShape)
+                        .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
                 )
             }
         }
@@ -613,7 +603,7 @@ private fun CardOpcao(
             text = titulo,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (selecionado) FontWeight.Bold else FontWeight.Normal,
-            color = textPrimaryLight
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

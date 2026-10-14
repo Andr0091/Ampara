@@ -48,14 +48,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.model.enums.TipoLembrete
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
 import java.util.Calendar
 
 enum class RecurrenceOption(val label: String) {
@@ -111,7 +104,7 @@ fun CreateReminderScreen(
     }
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -120,7 +113,7 @@ fun CreateReminderScreen(
                             text = "Criar Lembrete",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -128,13 +121,13 @@ fun CreateReminderScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         }
     ) { paddingValues ->
@@ -148,8 +141,8 @@ fun CreateReminderScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(surfaceLight, RoundedCornerShape(16.dp))
-                    .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
@@ -210,7 +203,7 @@ fun CreateReminderScreen(
                                     Icon(
                                         painter = painterResource(id = R.drawable.calendar_month),
                                         contentDescription = "Selecionar data no calendário",
-                                        tint = primaryLight
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             },
@@ -237,7 +230,7 @@ fun CreateReminderScreen(
                                     Icon(
                                         painter = painterResource(id = R.drawable.schedule),
                                         contentDescription = "Selecionar horário",
-                                        tint = primaryLight
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             },
@@ -269,7 +262,7 @@ fun CreateReminderScreen(
                                 Icon(
                                     painter = painterResource(id = R.drawable.info),
                                     contentDescription = null,
-                                    tint = textSecondaryLight
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             colors = textFieldColors(),
@@ -309,10 +302,10 @@ fun CreateReminderScreen(
                 enabled = name.isNotBlank() && time.isNotBlank() && timeErrorMessage == null,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight,
-                    disabledContainerColor = borderLight,
-                    disabledContentColor = surfaceLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.outline,
+                    disabledContentColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -321,7 +314,7 @@ fun CreateReminderScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.save),
                     contentDescription = null,
-                    tint = onPrimaryLight,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -362,7 +355,7 @@ private fun formatarDataInput(raw: String): String {
 @Composable
 private fun LabeledField(label: String, field: @Composable () -> Unit) {
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelLarge, color = textPrimaryLight)
+        Text(text = label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         Spacer(modifier = Modifier.height(6.dp))
         field()
     }
@@ -381,21 +374,21 @@ private fun TypeToggleButton(
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .clickable(onClick = onClick)
-            .background(if (isSelected) primaryLight else surfaceLight, RoundedCornerShape(12.dp))
-            .border(1.dp, if (isSelected) primaryLight else borderLight, RoundedCornerShape(12.dp))
+            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+            .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
             .padding(vertical = 14.dp)
     ) {
         Icon(
             painter = painterResource(id = iconId),
             contentDescription = null,
-            tint = if (isSelected) onPrimaryLight else textSecondaryLight,
+            tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = if (isSelected) onPrimaryLight else textPrimaryLight
+            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
         )
     }
 }

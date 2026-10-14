@@ -41,15 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 private const val TAMANHO_CODIGO = 6
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +52,7 @@ fun CodigoPareamentoScreen(
     var codigo by remember { mutableStateOf("") }
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
@@ -69,7 +60,7 @@ fun CodigoPareamentoScreen(
                         text = "Código de pareamento",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = onPrimaryLight
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 },
                 navigationIcon = {
@@ -77,11 +68,11 @@ fun CodigoPareamentoScreen(
                         Icon(
                             painter = painterResource(id = R.drawable.arrow_back),
                             contentDescription = "Voltar",
-                            tint = onPrimaryLight
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = primaryLight)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         }
     ) { paddingValues ->
@@ -96,12 +87,12 @@ fun CodigoPareamentoScreen(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(88.dp)
-                    .background(primaryContainerLight, CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.qr_code),
                     contentDescription = null,
-                    tint = primaryLight,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(40.dp)
                 )
             }
@@ -111,7 +102,7 @@ fun CodigoPareamentoScreen(
             Text(
                 text = "Digite o código de 6 dígitos gerado no aparelho do cuidador principal para vincular as contas.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = textSecondaryLight,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
 
@@ -120,7 +111,7 @@ fun CodigoPareamentoScreen(
             Text(
                 text = "Código de 6 dígitos",
                 style = MaterialTheme.typography.labelLarge,
-                color = textPrimaryLight,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -135,7 +126,7 @@ fun CodigoPareamentoScreen(
             Text(
                 text = "${codigo.length}/$TAMANHO_CODIGO dígitos",
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -149,10 +140,10 @@ fun CodigoPareamentoScreen(
                 },
                 enabled = codigo.length == TAMANHO_CODIGO,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight,
-                    disabledContainerColor = borderLight,
-                    disabledContentColor = surfaceLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.outline,
+                    disabledContentColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -188,8 +179,8 @@ private fun CampoCodigoPareamento(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .background(surfaceLight, RoundedCornerShape(12.dp))
-                    .border(1.5.dp, borderLight, RoundedCornerShape(12.dp)),
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -202,7 +193,7 @@ private fun CampoCodigoPareamento(
                         Text(
                             text = digito ?: "0",
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (digito != null) textPrimaryLight else borderLight
+                            color = if (digito != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
                         )
                     }
                     if (indice < TAMANHO_CODIGO - 1) {
@@ -210,7 +201,7 @@ private fun CampoCodigoPareamento(
                             modifier = Modifier
                                 .width(1.dp)
                                 .height(28.dp)
-                                .background(borderLight)
+                                .background(MaterialTheme.colorScheme.outline)
                         )
                     }
                 }

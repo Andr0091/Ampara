@@ -37,14 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenApoio(
@@ -56,7 +48,7 @@ fun HomeScreenApoio(
     onNavigate: (MainDestination) -> Unit
 ) {
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -65,7 +57,7 @@ fun HomeScreenApoio(
                             text = "Ampara — Rede de Apoio",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     actions = {
@@ -73,13 +65,13 @@ fun HomeScreenApoio(
                             Icon(
                                 painter = painterResource(id = R.drawable.account_circle),
                                 contentDescription = "Perfil / Configurações",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         },
         bottomBar = {
@@ -100,12 +92,12 @@ fun HomeScreenApoio(
             Text(
                 text = "Olá, $nomeApoiador",
                 style = MaterialTheme.typography.displaySmall,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "Modo Apoiador ativado. Acompanhe a rotina de quem você cuida.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -114,8 +106,8 @@ fun HomeScreenApoio(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(surfaceLight, RoundedCornerShape(16.dp))
-                    .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -123,12 +115,12 @@ fun HomeScreenApoio(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(48.dp)
-                            .background(primaryContainerLight, CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.group),
                             contentDescription = null,
-                            tint = primaryLight,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(26.dp)
                         )
                     }
@@ -138,13 +130,13 @@ fun HomeScreenApoio(
                             text = if (!nomePessoaApoiada.isNullOrBlank()) "Pessoa Apoiada: $nomePessoaApoiada" else "Nenhuma pessoa vinculada ainda",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = textPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = if (!nomePessoaApoiada.isNullOrBlank()) "Vínculo ativo localmente." else "Adicione um vínculo ou utilize um código de pareamento.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = textSecondaryLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -156,7 +148,7 @@ fun HomeScreenApoio(
                 text = "O que deseja fazer?",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             // Opção 1: Ver Histórico
@@ -197,8 +189,8 @@ private fun CardOpcaoApoio(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .background(surfaceLight, RoundedCornerShape(16.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -206,12 +198,12 @@ private fun CardOpcaoApoio(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .background(primaryContainerLight, CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
         ) {
             Icon(
                 painter = painterResource(id = iconeId),
                 contentDescription = null,
-                tint = primaryLight,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -221,19 +213,19 @@ private fun CardOpcaoApoio(
                 text = titulo,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = descricao,
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Icon(
             painter = painterResource(id = R.drawable.chevron_right),
             contentDescription = null,
-            tint = borderLight
+            tint = MaterialTheme.colorScheme.outline
         )
     }
 }

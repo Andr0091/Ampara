@@ -24,10 +24,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -53,7 +49,7 @@ fun SplashScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = backgroundLight)
+            .background(color = MaterialTheme.colorScheme.background)
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -61,7 +57,7 @@ fun SplashScreen(
         Text(
             style = MaterialTheme.typography.displayLarge,
             text = "Ampara",
-            color = textPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -71,8 +67,8 @@ fun SplashScreen(
             modifier = Modifier
                 .fillMaxWidth(0.5f)
                 .height(12.dp),
-            color = primaryLight,
-            trackColor = primaryLight.copy(alpha = 0.2f),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
             strokeCap = StrokeCap.Round
         )
 
@@ -81,7 +77,7 @@ fun SplashScreen(
         Text(
             style = MaterialTheme.typography.labelLarge,
             text = "Carregando...",
-            color = textSecondaryLight
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

@@ -16,10 +16,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ampara.ui.theme.onPrimaryLight
+import androidx.compose.ui.graphics.luminance
 
 @Composable
 fun BadgeStatus(texto: String, cor: Color, iconeId: Int? = null) {
+    val corConteudo = if (cor.luminance() > 0.179f) Color.Black else Color.White
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -30,7 +31,7 @@ fun BadgeStatus(texto: String, cor: Color, iconeId: Int? = null) {
             Icon(
                 painter = painterResource(id = iconeId),
                 contentDescription = null,
-                tint = onPrimaryLight,
+                tint = corConteudo,
                 modifier = Modifier.width(14.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
@@ -39,7 +40,7 @@ fun BadgeStatus(texto: String, cor: Color, iconeId: Int? = null) {
             text = texto,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Medium,
-            color = onPrimaryLight
+            color = corConteudo
         )
     }
 }

@@ -40,14 +40,6 @@ import com.example.ampara.R
 import com.example.ampara.model.enums.NivelPermissao
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 data class MembroRedeItem(
     val id: String,
     val nome: String,
@@ -65,7 +57,7 @@ fun SupportNetworkScreen(
     onNavigate: (MainDestination) -> Unit
 ) {
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -74,7 +66,7 @@ fun SupportNetworkScreen(
                             text = "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -82,7 +74,7 @@ fun SupportNetworkScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
@@ -91,13 +83,13 @@ fun SupportNetworkScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.account_circle),
                                 contentDescription = "Perfil",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         },
         bottomBar = {
@@ -109,8 +101,8 @@ fun SupportNetworkScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onInviteMember,
-                containerColor = primaryLight,
-                contentColor = onPrimaryLight
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.add),
@@ -125,13 +117,13 @@ fun SupportNetworkScreen(
                     text = "Rede de Apoio",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = textPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Gerencie quem tem acesso às suas informações e pode ajudar nos cuidados.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -160,8 +152,8 @@ private fun NetworkMemberCard(member: MembroRedeItem, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .background(surfaceLight, RoundedCornerShape(14.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -169,18 +161,18 @@ private fun NetworkMemberCard(member: MembroRedeItem, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .background(primaryLight, CircleShape)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
         ) {
             Text(
                 text = member.nome.firstOrNull()?.uppercase() ?: "?",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = onPrimaryLight
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = member.nome, style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
+            Text(text = member.nome, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -191,14 +183,14 @@ private fun NetworkMemberCard(member: MembroRedeItem, onClick: () -> Unit) {
                 Text(
                     text = member.nivel.label,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         Icon(
             painter = painterResource(id = R.drawable.chevron_right),
             contentDescription = null,
-            tint = borderLight
+            tint = MaterialTheme.colorScheme.outline
         )
     }
 }
@@ -215,21 +207,21 @@ private fun EmptyNetworkState() {
         Icon(
             painter = painterResource(id = R.drawable.group),
             contentDescription = null,
-            tint = borderLight,
+            tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(56.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "Você ainda não tem ninguém na sua rede de apoio.",
             style = MaterialTheme.typography.titleMedium,
-            color = textPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = "Toque no botão + para convidar alguém de confiança.",
             style = MaterialTheme.typography.bodyMedium,
-            color = textSecondaryLight
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

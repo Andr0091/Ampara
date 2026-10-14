@@ -30,14 +30,6 @@ import com.example.ampara.R
 import com.example.ampara.model.Lembrete
 import com.example.ampara.model.enums.CriadoVia
 import com.example.ampara.model.enums.TipoLembrete
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.successLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmReminderScreen(
@@ -48,7 +40,7 @@ fun ConfirmReminderScreen(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = surfaceLight
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         ConfirmReminderContent(
             reminder = reminder,
@@ -81,14 +73,14 @@ private fun ConfirmReminderContent(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(72.dp)
-                .background(primaryLight, CircleShape)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
         ) {
             Icon(
                 painter = painterResource(
                     id = if (reminder.tipo == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
                 ),
                 contentDescription = null,
-                tint = onPrimaryLight,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -99,7 +91,7 @@ private fun ConfirmReminderContent(
             text = if (reminder.tipo == TipoLembrete.MEDICAMENTO) "Hora do Remédio" else "Hora do Compromisso",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = textPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
 
@@ -108,7 +100,7 @@ private fun ConfirmReminderContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(primaryContainerLight, RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(10.dp))
                 .padding(vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -121,7 +113,7 @@ private fun ConfirmReminderContent(
                 text = infoText,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
-                color = primaryLight
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -131,13 +123,13 @@ private fun ConfirmReminderContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(130.dp)
-                .background(primaryContainerLight, RoundedCornerShape(14.dp)),
+                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.info),
                 contentDescription = null,
-                tint = borderLight,
+                tint = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(36.dp)
             )
         }
@@ -148,8 +140,8 @@ private fun ConfirmReminderContent(
             onClick = onConfirm,
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = successLight,
-                contentColor = onPrimaryLight
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -158,7 +150,7 @@ private fun ConfirmReminderContent(
             Icon(
                 painter = painterResource(id = R.drawable.check_circle),
                 contentDescription = null,
-                tint = onPrimaryLight,
+                tint = MaterialTheme.colorScheme.onTertiary,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -174,8 +166,8 @@ private fun ConfirmReminderContent(
             onClick = onRemindLater,
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = primaryContainerLight,
-                contentColor = primaryLight
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.primary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -184,7 +176,7 @@ private fun ConfirmReminderContent(
             Icon(
                 painter = painterResource(id = R.drawable.alarm),
                 contentDescription = null,
-                tint = primaryLight,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))

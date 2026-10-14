@@ -61,7 +61,6 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
 }
 
 val MIGRATION_4_5 = object : Migration(4, 5) {
-
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE usuarios ADD COLUMN email TEXT")
 
@@ -73,7 +72,15 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         """.trimIndent()
         )
     }
+}
 
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        try {
+            db.execSQL("ALTER TABLE usuarios ADD COLUMN modoEscuro INTEGER NOT NULL DEFAULT 0")
+        } catch (_: Exception) {
+        }
+    }
 }
 
 @Database(
@@ -87,7 +94,7 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         RedeApoioEntity::class,
         UsuarioEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class AmparaDatabase : RoomDatabase() {

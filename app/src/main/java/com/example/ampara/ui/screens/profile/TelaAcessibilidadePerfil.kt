@@ -49,7 +49,6 @@ import com.example.ampara.R
 import com.example.ampara.ui.components.CardConfiguration
 import com.example.ampara.ui.theme.AcessibilidadeFeedbackUtils
 import com.example.ampara.ui.theme.FontScale
-import com.example.ampara.ui.theme.successLight
 import com.example.ampara.viewmodel.OperacaoStatus
 
 enum class TamanhoFonteOpcao(val rotulo: String, val scale: FontScale) {
@@ -97,7 +96,8 @@ enum class PerfilAcessibilidade(
 data class ConfiguracoesAcessibilidade(
     val tamanhoFonte: TamanhoFonteOpcao = TamanhoFonteOpcao.MEDIO,
     val altoContraste: Boolean = false,
-    val perfil: PerfilAcessibilidade? = null
+    val perfil: PerfilAcessibilidade? = null,
+    val modoEscuro: Boolean = false
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,12 +108,14 @@ fun AcessibilidadeScreen(
     operacaoStatus: OperacaoStatus = OperacaoStatus.Idle,
     onPreviewFonte: (FontScale) -> Unit = {},
     onPreviewContraste: (Boolean) -> Unit = {},
+    onPreviewModoEscuro: (Boolean?) -> Unit = {},
     onBack: () -> Unit,
     onSalvar: (ConfiguracoesAcessibilidade) -> Unit
 ) {
     var tamanhoFonte by remember { mutableStateOf(configuracoesIniciais.tamanhoFonte) }
     var altoContraste by remember { mutableStateOf(configuracoesIniciais.altoContraste) }
     var perfilSelecionado by remember { mutableStateOf(configuracoesIniciais.perfil) }
+    var modoEscuro by remember { mutableStateOf(configuracoesIniciais.modoEscuro) }
     var dadosInicializados by remember { mutableStateOf(false) }
 
     LaunchedEffect(usuarioCarregado) {
@@ -121,6 +123,7 @@ fun AcessibilidadeScreen(
             tamanhoFonte = configuracoesIniciais.tamanhoFonte
             altoContraste = configuracoesIniciais.altoContraste
             perfilSelecionado = configuracoesIniciais.perfil
+            modoEscuro = configuracoesIniciais.modoEscuro
 
             dadosInicializados = true
         }
@@ -135,6 +138,12 @@ fun AcessibilidadeScreen(
     LaunchedEffect(altoContraste, usuarioCarregado, dadosInicializados) {
         if (usuarioCarregado && dadosInicializados) {
             onPreviewContraste(altoContraste)
+        }
+    }
+
+    LaunchedEffect(modoEscuro, usuarioCarregado, dadosInicializados) {
+        if (usuarioCarregado && dadosInicializados) {
+            onPreviewModoEscuro(modoEscuro)
         }
     }
 
@@ -189,14 +198,14 @@ fun AcessibilidadeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
-                            .border(1.dp, successLight, RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(12.dp))
                             .padding(12.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = operacaoStatus.mensagem,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = successLight,
+                            color = MaterialTheme.colorScheme.tertiary,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
@@ -302,6 +311,35 @@ fun AcessibilidadeScreen(
                 }
             }
 
+            CardConfiguration(titulo = "Modo escuro", iconeId = R.drawable.contrast) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Utilizar cores escuras em todo o aplicativo.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Switch(
+                        checked = modoEscuro,
+                        onCheckedChange = {
+                            modoEscuro = it
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.outline
+                        )
+                    )
+                }
+            }
+
             CardConfiguration(titulo = "Perfil de Acessibilidade", iconeId = R.drawable.accessibility_new) {
                 Text(
                     text = "Otimizações pré-configuradas para diferentes necessidades.",
@@ -342,7 +380,8 @@ fun AcessibilidadeScreen(
                         ConfiguracoesAcessibilidade(
                             tamanhoFonte = tamanhoFonte,
                             altoContraste = altoContraste,
-                            perfil = perfilSelecionado
+                            perfil = perfilSelecionado,
+                            modoEscuro = modoEscuro
                         )
                     )
                     val ehCego = perfilSelecionado == PerfilAcessibilidade.FOCO_VISUAL

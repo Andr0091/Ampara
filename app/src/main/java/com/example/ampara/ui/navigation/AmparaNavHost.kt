@@ -114,7 +114,8 @@ fun AmparaNavHost(
     startDestination: String = AmparaRotas.SPLASH,
     onPreviewFonte: (FontScale?) -> Unit = {},
     onFonteSalva: () -> Unit = {},
-    onPreviewContraste: (Boolean?) -> Unit = {}
+    onPreviewContraste: (Boolean?) -> Unit = {},
+    onPreviewModoEscuro: (Boolean?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val sessaoManager = remember { SessaoManager(context) }
@@ -469,6 +470,21 @@ fun AmparaNavHost(
                             criadoEm = lembreteEntity.criadoEm,
                             atualizadoEm = lembreteEntity.atualizadoEm
                         )
+                    }
+                },
+                onNavigate = { destino ->
+                    when (destino) {
+                        MainDestination.HOME ->
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.HOME)
+
+                        MainDestination.PLANNER ->
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.AGENDA)
+
+                        MainDestination.ARA ->
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.CHAT_ARA)
+
+                        MainDestination.SETTINGS ->
+                            navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL)
                     }
                 }
             )
@@ -898,6 +914,7 @@ fun AmparaNavHost(
                     else -> TamanhoFonteOpcao.MEDIO
                 },
                 altoContraste = usuario?.altoContraste ?: false,
+                modoEscuro = usuario?.modoEscuro ?: false,
                 perfil = when (perfilEnum) {
                     PerfilAcessibilidade.VISUAL ->
                         com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_VISUAL
@@ -905,20 +922,25 @@ fun AmparaNavHost(
                     PerfilAcessibilidade.AUDITION ->
                         com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_AUDITIVO
 
-                    else ->
+                    PerfilAcessibilidade.MOTORA ->
                         com.example.ampara.ui.screens.perfil.PerfilAcessibilidade.FOCO_MOTOR
+
+                    PerfilAcessibilidade.PADRAO,
+                    PerfilAcessibilidade.ELDER -> null
                 }
             )
 
             AcessibilidadeScreen(
                 onPreviewFonte = onPreviewFonte,
                 onPreviewContraste = onPreviewContraste,
+                onPreviewModoEscuro = onPreviewModoEscuro,
                 configuracoesIniciais = configInicial,
                 usuarioCarregado = usuario != null && usuario?.excluidoEm == null,
                 operacaoStatus = operacaoStatus,
                 onBack = {
                     onPreviewContraste(null)
                     onPreviewFonte(null)
+                    onPreviewModoEscuro(null)
                     usuarioViewModel.limparStatus()
                     personalizacaoInicial = false
                     navController.popBackStack()
@@ -929,6 +951,7 @@ fun AmparaNavHost(
                         val atualizado = usuarioAtual.copy(
                             tamanhoFonte = novasConfigs.tamanhoFonte.name,
                             altoContraste = novasConfigs.altoContraste,
+                            modoEscuro = novasConfigs.modoEscuro,
                             perfilAcessibilidade = novasConfigs.perfil?.valorBanco
                                 ?: usuarioAtual.perfilAcessibilidade
                         )

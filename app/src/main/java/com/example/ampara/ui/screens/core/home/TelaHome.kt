@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,14 +38,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.model.enums.TipoLembrete
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.successLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
+import com.example.ampara.ui.components.BottomNavBar
+import com.example.ampara.ui.components.MainDestination
+import com.example.ampara.ui.components.MainTopAppBar
 import java.util.Calendar
 
 data class ReminderSummary(
@@ -62,7 +58,8 @@ fun HomeScreen(
     onOpenHistory: () -> Unit,
     onOpenAra: () -> Unit,
     onOpenProfile: () -> Unit,
-    onConfirmReminder: (ReminderSummary) -> Unit
+    onConfirmReminder: (ReminderSummary) -> Unit,
+    onNavigate: (MainDestination) -> Unit
 ) {
     val context = LocalContext.current
     val isTalkBackActive = remember {
@@ -77,25 +74,35 @@ fun HomeScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundLight)
-    ) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            MainTopAppBar(
+                onProfile = onOpenProfile
+            )
+        },
+        bottomBar = {
+            BottomNavBar(
+                currentDestination = MainDestination.HOME,
+                onNavigate = onNavigate
+            )
+        }
+    ) { paddingValues ->
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(MaterialTheme.colorScheme.background)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 Column(
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .semantics(mergeDescendants = true) {
                             contentDescription = getScreenReaderText(greeting, userName, pendingReminders)
                         }
@@ -103,85 +110,77 @@ fun HomeScreen(
                     Text(
                         text = "$greeting, $userName",
                         style = MaterialTheme.typography.titleLarge,
-                        color = textPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = getShortSummaryText(pendingReminders),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(onClick = onOpenProfile) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.account_circle),
-                        contentDescription = "Perfil",
-                        tint = primaryLight,
-                        modifier = Modifier.size(30.dp)
-                    )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                if (pendingReminders.isEmpty()) {
+                    AllSetCard()
+                } else {
+                    pendingReminders.forEach { item ->
+                        ReminderSummaryCard(item = item, onConfirm = { onConfirmReminder(item) })
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-            if (pendingReminders.isEmpty()) {
-                AllSetCard()
-            } else {
-                pendingReminders.forEach { item ->
-                    ReminderSummaryCard(item = item, onConfirm = { onConfirmReminder(item) })
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ShortcutCard(
-                    text = "Agenda",
-                    drawableId = R.drawable.calendar_month,
-                    onClick = onOpenAgenda,
-                    modifier = Modifier.weight(1f)
-                )
-                ShortcutCard(
-                    text = "Histórico",
-                    drawableId = R.drawable.history,
-                    onClick = onOpenHistory,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .background(onPrimaryLight)
-                .clickable(onClick = onOpenAra),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(96.dp)
-                        .background(primaryLight, CircleShape)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.radio_button_checked),
-                        contentDescription = null,
-                        tint = onPrimaryLight,
-                        modifier = Modifier.size(44.dp)
+                    ShortcutCard(
+                        text = "Agenda",
+                        drawableId = R.drawable.calendar_month,
+                        onClick = onOpenAgenda,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ShortcutCard(
+                        text = "Histórico",
+                        drawableId = R.drawable.history,
+                        onClick = onOpenHistory,
+                        modifier = Modifier.weight(1f)
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Toque para falar com a Ara",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = primaryLight
-                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable(onClick = onOpenAra),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(96.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.radio_button_checked),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(44.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "Toque para falar com a Ara",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
     }
@@ -192,8 +191,8 @@ private fun ReminderSummaryCard(item: ReminderSummary, onConfirm: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(surfaceLight, RoundedCornerShape(14.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -202,19 +201,19 @@ private fun ReminderSummaryCard(item: ReminderSummary, onConfirm: () -> Unit) {
                 id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
             ),
             contentDescription = null,
-            tint = primaryLight,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = item.name, style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
-            Text(text = item.time, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            Text(text = item.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = item.time, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = onConfirm) {
             Icon(
                 painter = painterResource(id = R.drawable.check_circle),
                 contentDescription = "Confirmar ${item.name}",
-                tint = successLight
+                tint = MaterialTheme.colorScheme.tertiary
             )
         }
     }
@@ -225,22 +224,22 @@ private fun AllSetCard() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(surfaceLight, RoundedCornerShape(14.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(id = R.drawable.check_circle),
             contentDescription = null,
-            tint = successLight,
+            tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = "Tudo certo por aqui! Nenhuma tarefa pendente no momento.",
             style = MaterialTheme.typography.bodyLarge,
-            color = textPrimaryLight
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -255,19 +254,19 @@ private fun ShortcutCard(
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
-            .background(surfaceLight, RoundedCornerShape(14.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             painter = painterResource(id = drawableId),
             contentDescription = null,
-            tint = primaryLight,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(26.dp)
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = textPrimaryLight)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -306,6 +305,7 @@ private fun HomeScreenPreview() {
         onOpenHistory = {},
         onOpenAra = {},
         onOpenProfile = {},
-        onConfirmReminder = {}
+        onConfirmReminder = {},
+        onNavigate = {}
     )
 }

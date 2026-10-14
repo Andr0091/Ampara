@@ -40,16 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.dangerContainerLight
-import com.example.ampara.ui.theme.dangerLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
@@ -67,7 +57,7 @@ fun ProfileScreen(
     onNavigate: (MainDestination) -> Unit
 ) {
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -76,7 +66,7 @@ fun ProfileScreen(
                             text = if (isApoiador) "Perfil do Apoiador" else "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -84,13 +74,13 @@ fun ProfileScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         },
         bottomBar = {
@@ -110,10 +100,10 @@ fun ProfileScreen(
         ) {
             ProfileAvatar(name = name, photoUrl = photoUrl)
             Spacer(modifier = Modifier.height(12.dp))
-            Text(text = name, style = MaterialTheme.typography.titleLarge, color = textPrimaryLight)
+            Text(text = name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             
             if (!email.isNullOrBlank() && email != "usuario@ampara.com") {
-                Text(text = email, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+                Text(text = email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -160,14 +150,14 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(surfaceLight, RoundedCornerShape(14.dp))
-                        .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
                         .padding(16.dp)
                 ) {
                     Text(
                         text = "Modo Apoiador ativo. As configurações pessoais do usuário assistido são gerenciadas individualmente pelo perfil principal.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -178,8 +168,8 @@ fun ProfileScreen(
                 onClick = onSignOut,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = dangerContainerLight,
-                    contentColor = dangerLight
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.error
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -188,7 +178,7 @@ fun ProfileScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.logout),
                     contentDescription = null,
-                    tint = dangerLight,
+                    tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -204,13 +194,13 @@ private fun ProfileAvatar(name: String, photoUrl: String?, size: Dp = 88.dp) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size)
-            .background(primaryLight, CircleShape)
+            .background(MaterialTheme.colorScheme.primary, CircleShape)
     ) {
         Text(
             text = name.firstOrNull()?.uppercase() ?: "?",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = onPrimaryLight
+            color = MaterialTheme.colorScheme.onPrimary
         )
     }
 }
@@ -226,8 +216,8 @@ private fun ProfileItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .background(surfaceLight, RoundedCornerShape(14.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -235,24 +225,24 @@ private fun ProfileItem(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(40.dp)
-                .background(primaryLight, CircleShape)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
         ) {
             Icon(
                 painter = painterResource(id = iconId),
                 contentDescription = null,
-                tint = onPrimaryLight,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(20.dp)
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
-            Text(text = description, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(
             painter = painterResource(id = R.drawable.chevron_right),
             contentDescription = null,
-            tint = borderLight
+            tint = MaterialTheme.colorScheme.outline
         )
     }
 }

@@ -17,16 +17,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,18 +38,7 @@ import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.components.BadgeStatus
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.dangerLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.successLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-import com.example.ampara.ui.theme.warningLight
-
+import com.example.ampara.ui.components.MainTopAppBar
 data class AgendaItem(
     val id: String,
     val name: String,
@@ -75,42 +61,12 @@ fun PlannerScreen(
     onNavigate: (MainDestination) -> Unit
 ) {
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = "Ampara",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = primaryLight
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.arrow_back),
-                                contentDescription = "Voltar",
-                                tint = primaryLight
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = onPerfil) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.account_circle),
-                                contentDescription = "Perfil",
-                                tint = primaryLight
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = surfaceLight
-                    )
-                )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
-            }
+            MainTopAppBar(
+                onBack = onBack,
+                onProfile = onPerfil
+            )
         },
         bottomBar = {
             BottomNavBar(
@@ -121,8 +77,8 @@ fun PlannerScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onCriarLembrete,
-                containerColor = primaryLight,
-                contentColor = onPrimaryLight
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.add),
@@ -151,7 +107,7 @@ fun PlannerScreen(
                             text = "Pendentes",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
                         )
                     }
@@ -171,7 +127,7 @@ fun PlannerScreen(
                             text = "Concluídos hoje",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = successLight,
+                            color = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
                         )
                     }
@@ -203,12 +159,12 @@ private fun CardItemAgenda(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .background(
-                if (ehConcluido) primaryContainerLight else surfaceLight,
+                if (ehConcluido) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 RoundedCornerShape(14.dp)
             )
             .border(
                 width = if (ehConcluido) 1.5.dp else 1.dp,
-                color = if (ehConcluido) successLight else borderLight,
+                color = if (ehConcluido) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(14.dp)
             )
             .padding(14.dp),
@@ -219,7 +175,7 @@ private fun CardItemAgenda(
                 id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
             ),
             contentDescription = null,
-            tint = if (ehConcluido) successLight else primaryLight,
+            tint = if (ehConcluido) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -228,10 +184,10 @@ private fun CardItemAgenda(
                 text = item.name,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (ehConcluido) FontWeight.Bold else FontWeight.Normal,
-                color = textPrimaryLight
+                color = if (ehConcluido) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
             )
             val subtext = if (!item.dosagem.isNullOrBlank()) "${item.time} - ${item.dosagem}" else item.time
-            Text(text = subtext, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            Text(text = subtext, style = MaterialTheme.typography.bodyMedium, color = if (ehConcluido) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         when (item.status) {
@@ -240,20 +196,20 @@ private fun CardItemAgenda(
                     Icon(
                         painter = painterResource(id = R.drawable.check_circle),
                         contentDescription = "Confirmar ${item.name}",
-                        tint = borderLight
+                        tint = MaterialTheme.colorScheme.outline
                     )
                 }
             }
-            StatusLembrete.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = successLight, iconeId = R.drawable.check_circle)
-            StatusLembrete.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = warningLight, iconeId = R.drawable.schedule)
-            StatusLembrete.PERDIDO -> BadgeStatus(texto = "Perdido", cor = dangerLight, iconeId = R.drawable.cancel)
+            StatusLembrete.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = MaterialTheme.colorScheme.tertiary, iconeId = R.drawable.check_circle)
+            StatusLembrete.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = MaterialTheme.colorScheme.secondary, iconeId = R.drawable.schedule)
+            StatusLembrete.PERDIDO -> BadgeStatus(texto = "Perdido", cor = MaterialTheme.colorScheme.error, iconeId = R.drawable.cancel)
         }
 
         IconButton(onClick = onExcluir) {
             Icon(
                 painter = painterResource(id = R.drawable.delete_forever),
                 contentDescription = "Excluir ${item.name}",
-                tint = dangerLight,
+                tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -272,21 +228,21 @@ private fun EstadoVazioAgenda(modifier: Modifier = Modifier) {
         Icon(
             painter = painterResource(id = R.drawable.calendar_month),
             contentDescription = null,
-            tint = borderLight,
+            tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(56.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "Nenhum lembrete cadastrado ainda",
             style = MaterialTheme.typography.titleMedium,
-            color = textPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = "Toque no botão + para criar o primeiro lembrete.",
             style = MaterialTheme.typography.bodyMedium,
-            color = textSecondaryLight,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }

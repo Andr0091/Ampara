@@ -35,15 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.model.enums.NivelPermissao
 import com.example.ampara.ui.components.SelectCard
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InviteMemberScreen(
@@ -55,7 +47,7 @@ fun InviteMemberScreen(
     var selectedLevel by remember { mutableStateOf(NivelPermissao.NIVEL_1) }
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -64,7 +56,7 @@ fun InviteMemberScreen(
                             text = "Convidar Membro Secundário",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -72,7 +64,7 @@ fun InviteMemberScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
@@ -81,13 +73,13 @@ fun InviteMemberScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.account_circle),
                                 contentDescription = "Perfil",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         }
     ) { paddingValues ->
@@ -100,7 +92,7 @@ fun InviteMemberScreen(
             Text(
                 text = "Adicione alguém de confiança para receber alertas ou acompanhar a rotina.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -108,7 +100,7 @@ fun InviteMemberScreen(
             Text(
                 text = "Contato (E-mail ou Telefone)",
                 style = MaterialTheme.typography.labelLarge,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
@@ -119,7 +111,7 @@ fun InviteMemberScreen(
                     Icon(
                         painter = painterResource(id = R.drawable.person),
                         contentDescription = null,
-                        tint = textSecondaryLight
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 singleLine = true,
@@ -132,7 +124,7 @@ fun InviteMemberScreen(
             Text(
                 text = "Nível de Permissão",
                 style = MaterialTheme.typography.labelLarge,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -158,10 +150,10 @@ fun InviteMemberScreen(
                 enabled = contact.isNotBlank(),
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight,
-                    disabledContainerColor = borderLight,
-                    disabledContentColor = surfaceLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.outline,
+                    disabledContentColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -170,7 +162,7 @@ fun InviteMemberScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.send),
                     contentDescription = null,
-                    tint = onPrimaryLight,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))

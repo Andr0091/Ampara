@@ -21,5 +21,6 @@ data class UsuarioEntity(
     val onBoardingConcluido: Boolean,
     val criadoEm: String,
     val atualizadoEm: String,
-    val excluidoEm: String?
+    val excluidoEm: String?,
+    val modoEscuro: Boolean = false
 )

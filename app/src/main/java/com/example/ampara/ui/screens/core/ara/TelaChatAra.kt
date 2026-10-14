@@ -57,16 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ampara.R
 import com.example.ampara.data.local.entity.ConversaAraEntity
 import com.example.ampara.ui.theme.AcessibilidadeFeedbackUtils
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.surfaceLight
 import com.example.ampara.ui.theme.textFieldColors
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
-
 data class MensagemChat(
     val texto: String,
     val deUsuario: Boolean
@@ -181,14 +172,14 @@ fun ConversaAraScreen(
     }
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AvatarAra(corFundo = onPrimaryLight, corTexto = primaryLight, tamanho = 28.dp)
+                        AvatarAra(corFundo = MaterialTheme.colorScheme.onPrimary, corTexto = MaterialTheme.colorScheme.primary, tamanho = 28.dp)
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text(text = "Ara", color = onPrimaryLight)
+                        Text(text = "Ara", color = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 navigationIcon = {
@@ -196,30 +187,30 @@ fun ConversaAraScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = onPrimaryLight
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = primaryLight)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
             )
         },
         bottomBar = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(surfaceLight)
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
                 if (mensagemStatusVoz != null) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(primaryContainerLight)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(vertical = 6.dp, horizontal = 16.dp)
                     ) {
                         Text(
                             text = mensagemStatusVoz!!,
                             style = MaterialTheme.typography.bodySmall,
-                            color = primaryLight,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
@@ -253,14 +244,14 @@ fun ConversaAraScreen(
                         },
                         modifier = Modifier
                             .size(52.dp)
-                            .background(primaryLight, CircleShape)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
                     ) {
                         Icon(
                             painter = painterResource(
                                 id = if (textoDigitado.isNotBlank()) R.drawable.send else R.drawable.mic
                             ),
                             contentDescription = if (textoDigitado.isNotBlank()) "Enviar" else "Falar com a Ara",
-                            tint = onPrimaryLight
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -298,12 +289,12 @@ private fun BolhaChat(mensagem: MensagemChat) {
             modifier = Modifier
                 .widthIn(max = 260.dp)
                 .background(
-                    color = if (mensagem.deUsuario) primaryLight else surfaceLight,
+                    color = if (mensagem.deUsuario) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(16.dp)
                 )
                 .then(
                     if (!mensagem.deUsuario)
-                        Modifier.border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                        Modifier.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                     else Modifier
                 )
                 .padding(horizontal = 14.dp, vertical = 10.dp)
@@ -311,7 +302,7 @@ private fun BolhaChat(mensagem: MensagemChat) {
             Text(
                 text = mensagem.texto,
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (mensagem.deUsuario) onPrimaryLight else textPrimaryLight
+                color = if (mensagem.deUsuario) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -324,14 +315,14 @@ private fun BolhaPensando() {
         Spacer(modifier = Modifier.width(8.dp))
         Box(
             modifier = Modifier
-                .background(surfaceLight, RoundedCornerShape(16.dp))
-                .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                 .padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
             Text(
                 text = "Ara está pensando...",
                 style = MaterialTheme.typography.bodyMedium,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -339,17 +330,19 @@ private fun BolhaPensando() {
 
 @Composable
 private fun AvatarAra(
-    corFundo: Color = primaryLight,
-    corTexto: Color = onPrimaryLight,
+    corFundo: Color? = null,
+    corTexto: Color? = null,
     tamanho: Dp = 32.dp
 ) {
+    val corFundoEfetiva = corFundo ?: MaterialTheme.colorScheme.primary
+    val corTextoEfetiva = corTexto ?: MaterialTheme.colorScheme.onPrimary
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(tamanho)
-            .background(corFundo, CircleShape)
+            .background(corFundoEfetiva, CircleShape)
     ) {
-        Text(text = "A", color = corTexto, style = MaterialTheme.typography.labelLarge)
+        Text(text = "A", color = corTextoEfetiva, style = MaterialTheme.typography.labelLarge)
     }
 }
 

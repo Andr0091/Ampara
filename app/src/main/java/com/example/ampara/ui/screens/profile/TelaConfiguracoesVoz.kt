@@ -51,15 +51,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ampara.R
-import com.example.ampara.ui.theme.backgroundLight
-import com.example.ampara.ui.theme.borderLight
-import com.example.ampara.ui.theme.onPrimaryLight
-import com.example.ampara.ui.theme.primaryContainerLight
-import com.example.ampara.ui.theme.primaryLight
-import com.example.ampara.ui.theme.successLight
-import com.example.ampara.ui.theme.surfaceLight
-import com.example.ampara.ui.theme.textPrimaryLight
-import com.example.ampara.ui.theme.textSecondaryLight
 import kotlin.math.roundToInt
 
 data class ConfiguracoesVoz(
@@ -93,7 +84,7 @@ fun ConfiguracoesVozScreen(
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
 
     Scaffold(
-        containerColor = backgroundLight,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
@@ -102,7 +93,7 @@ fun ConfiguracoesVozScreen(
                             text = "Ampara",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = primaryLight
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -110,7 +101,7 @@ fun ConfiguracoesVozScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
@@ -119,13 +110,13 @@ fun ConfiguracoesVozScreen(
                             Icon(
                                 painter = painterResource(id = R.drawable.account_circle),
                                 contentDescription = "Perfil",
-                                tint = primaryLight
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = surfaceLight)
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
                 )
-                HorizontalDivider(color = borderLight, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
             }
         }
     ) { paddingValues ->
@@ -141,22 +132,22 @@ fun ConfiguracoesVozScreen(
                 text = "Configurações de Voz",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = textPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             if (mensagemSucesso != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(primaryContainerLight, RoundedCornerShape(12.dp))
-                        .border(1.dp, successLight, RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(12.dp))
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = mensagemSucesso!!,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = successLight,
+                        color = MaterialTheme.colorScheme.tertiary,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -173,7 +164,7 @@ fun ConfiguracoesVozScreen(
                         mensagemSucesso = null
                     }
                 )
-                HorizontalDivider(color = borderLight, modifier = Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
                 LinhaComSwitch(
                     titulo = "Respostas em voz",
                     descricao = "Ara falará as respostas em voz alta.",
@@ -194,12 +185,12 @@ fun ConfiguracoesVozScreen(
                     Text(
                         text = "Volume da Mídia: ${volume.roundToInt()}%",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = textPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Icon(
                         painter = painterResource(id = R.drawable.volume_up),
                         contentDescription = null,
-                        tint = primaryLight
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Slider(
@@ -215,18 +206,18 @@ fun ConfiguracoesVozScreen(
                     },
                     valueRange = 0f..100f,
                     colors = SliderDefaults.colors(
-                        thumbColor = primaryLight,
-                        activeTrackColor = primaryLight,
-                        inactiveTrackColor = borderLight
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.outline
                     )
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Text(text = "Velocidade da fala", style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
+                Text(text = "Velocidade da fala", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = "Lento", style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+                    Text(text = "Lento", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Slider(
                         value = velocidadeFala,
                         onValueChange = {
@@ -236,12 +227,12 @@ fun ConfiguracoesVozScreen(
                         valueRange = 0.5f..2f,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                         colors = SliderDefaults.colors(
-                            thumbColor = primaryLight,
-                            activeTrackColor = primaryLight,
-                            inactiveTrackColor = borderLight
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
+                            inactiveTrackColor = MaterialTheme.colorScheme.outline
                         )
                     )
-                    Text(text = "Rápido", style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+                    Text(text = "Rápido", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -250,7 +241,7 @@ fun ConfiguracoesVozScreen(
                     text = "O que ler em voz alta automaticamente?",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
-                    color = textPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 LinhaComCheckbox(
@@ -296,8 +287,8 @@ fun ConfiguracoesVozScreen(
                 },
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryLight,
-                    contentColor = onPrimaryLight
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -306,7 +297,7 @@ fun ConfiguracoesVozScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.save),
                     contentDescription = null,
-                    tint = onPrimaryLight,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -324,15 +315,15 @@ private fun CardConfiguracao(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(surfaceLight, RoundedCornerShape(16.dp))
-            .border(1.dp, borderLight, RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         if (titulo != null) {
             Text(
                 text = titulo,
                 style = MaterialTheme.typography.labelLarge,
-                color = textSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(10.dp))
         }
@@ -353,8 +344,8 @@ private fun LinhaComSwitch(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = titulo, style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
-            Text(text = descricao, style = MaterialTheme.typography.bodyMedium, color = textSecondaryLight)
+            Text(text = titulo, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = descricao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
@@ -365,18 +356,18 @@ private fun LinhaComSwitch(
                     Icon(
                         painter = painterResource(id = R.drawable.check),
                         contentDescription = null,
-                        tint = primaryLight,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(SwitchDefaults.IconSize)
                     )
                 }
             } else null,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = primaryLight,
-                checkedThumbColor = onPrimaryLight,
-                checkedIconColor = primaryLight,
-                uncheckedTrackColor = surfaceLight,
-                uncheckedThumbColor = borderLight,
-                uncheckedBorderColor = borderLight
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedIconColor = MaterialTheme.colorScheme.primary,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outline
             )
         )
     }
@@ -399,13 +390,13 @@ private fun LinhaComCheckbox(
             checked = marcado,
             onCheckedChange = onMarcadoChange,
             colors = CheckboxDefaults.colors(
-                checkedColor = primaryLight,
-                uncheckedColor = borderLight,
-                checkmarkColor = onPrimaryLight
+                checkedColor = MaterialTheme.colorScheme.primary,
+                uncheckedColor = MaterialTheme.colorScheme.outline,
+                checkmarkColor = MaterialTheme.colorScheme.onPrimary
             )
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = texto, style = MaterialTheme.typography.bodyLarge, color = textPrimaryLight)
+        Text(text = texto, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
