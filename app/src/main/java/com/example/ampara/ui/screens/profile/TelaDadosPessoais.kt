@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -48,12 +49,15 @@ fun DadosPessoaisScreen(
     sobrenomeInicial: String = "",
     emailInicial: String = "",
     onBack: () -> Unit,
-    onSalvar: (nome: String, sobrenome: String, email: String) -> Unit
+    onSalvar: (nome: String, sobrenome: String, email: String, onResultado: (Boolean, String?) -> Unit) -> Unit
 ) {
-    var nome by remember(nomeInicial) { mutableStateOf(nomeInicial) }
-    var sobrenome by remember(sobrenomeInicial) { mutableStateOf(sobrenomeInicial) }
-    var email by remember(emailInicial) { mutableStateOf(emailInicial) }
+    var nome by remember { mutableStateOf(nomeInicial) }
+    var sobrenome by remember { mutableStateOf(sobrenomeInicial) }
+    var email by remember { mutableStateOf(emailInicial) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
+
+    var salvando by remember { mutableStateOf(false) }
+    var mensagemErro by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -98,7 +102,7 @@ fun DadosPessoaisScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (mensagemSucesso != null) {
+            if (mensagemSucesso != null || mensagemErro != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -108,9 +112,9 @@ fun DadosPessoaisScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = mensagemSucesso!!,
+                        text = mensagemSucesso ?: mensagemErro.orEmpty(),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = if (mensagemErro != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -133,7 +137,9 @@ fun DadosPessoaisScreen(
                         onValueChange = {
                             nome = it
                             mensagemSucesso = null
+                            mensagemErro = null
                         },
+                        enabled = !salvando,
                         singleLine = true,
                         colors = textFieldColors(),
                         modifier = Modifier.fillMaxWidth()
@@ -148,7 +154,9 @@ fun DadosPessoaisScreen(
                         onValueChange = {
                             sobrenome = it
                             mensagemSucesso = null
+                            mensagemErro = null
                         },
+                        enabled = !salvando,
                         singleLine = true,
                         colors = textFieldColors(),
                         modifier = Modifier.fillMaxWidth()
@@ -163,7 +171,9 @@ fun DadosPessoaisScreen(
                         onValueChange = {
                             email = it
                             mensagemSucesso = null
+                            mensagemErro = null
                         },
+                        enabled = !salvando,
                         singleLine = true,
                         colors = textFieldColors(),
                         modifier = Modifier.fillMaxWidth()
@@ -175,10 +185,21 @@ fun DadosPessoaisScreen(
 
             Button(
                 onClick = {
-                    onSalvar(nome, sobrenome, email)
-                    mensagemSucesso = "Dados pessoais atualizados com sucesso."
+                    if (!salvando) {
+                        salvando = true
+                        mensagemSucesso = null
+                        mensagemErro = null
+                        onSalvar(nome, sobrenome, email) { sucesso, erro ->
+                            salvando = false
+                            if (sucesso) {
+                                mensagemSucesso = "Dados pessoais atualizados com sucesso."
+                            } else {
+                                mensagemErro = erro ?: "Não foi possível salvar os dados pessoais."
+                            }
+                        }
+                    }
                 },
-                enabled = nome.isNotBlank(),
+                enabled = nome.isNotBlank() && !salvando,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -188,14 +209,16 @@ fun DadosPessoaisScreen(
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Icon(
+                if (salvando) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else Icon(
                     painter = painterResource(id = R.drawable.save),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Salvar Dados", style = MaterialTheme.typography.labelLarge)
+                Text(text = if (salvando) "Salvando..." else "Salvar Dados", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -204,5 +227,5 @@ fun DadosPessoaisScreen(
 @Composable
 @Preview
 private fun DadosPessoaisPreview() {
-    DadosPessoaisScreen(onBack = {}, onSalvar = { _, _, _ -> })
+    DadosPessoaisScreen(onBack = {}, onSalvar = { _, _, _, resultado -> resultado(true, null) })
 }

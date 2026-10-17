@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -69,16 +70,19 @@ fun ConfiguracoesVozScreen(
     configuracoesIniciais: ConfiguracoesVoz = ConfiguracoesVoz(),
     onBack: () -> Unit,
     onPerfil: () -> Unit,
-    onSalvar: (ConfiguracoesVoz) -> Unit
+    onSalvar: (ConfiguracoesVoz, onResultado: (Boolean, String?) -> Unit) -> Unit
 ) {
-    var saudacaoAutomatica by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.saudacaoAutomatica) }
-    var respostasEmVoz by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.respostasEmVoz) }
-    var volume by remember(configuracoesIniciais) { mutableFloatStateOf(configuracoesIniciais.volume.toFloat()) }
-    var velocidadeFala by remember(configuracoesIniciais) { mutableFloatStateOf(configuracoesIniciais.velocidadeFala) }
-    var lerMedicamentos by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.lerMedicamentos) }
-    var lerAlertasEmergencia by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.lerAlertasEmergencia) }
-    var lerCompromissos by remember(configuracoesIniciais) { mutableStateOf(configuracoesIniciais.lerCompromissos) }
+    var saudacaoAutomatica by remember { mutableStateOf(configuracoesIniciais.saudacaoAutomatica) }
+    var respostasEmVoz by remember { mutableStateOf(configuracoesIniciais.respostasEmVoz) }
+    var volume by remember { mutableFloatStateOf(configuracoesIniciais.volume.toFloat()) }
+    var velocidadeFala by remember { mutableFloatStateOf(configuracoesIniciais.velocidadeFala) }
+    var lerMedicamentos by remember { mutableStateOf(configuracoesIniciais.lerMedicamentos) }
+    var lerAlertasEmergencia by remember { mutableStateOf(configuracoesIniciais.lerAlertasEmergencia) }
+    var lerCompromissos by remember { mutableStateOf(configuracoesIniciais.lerCompromissos) }
     var mensagemSucesso by remember { mutableStateOf<String?>(null) }
+
+    var salvando by remember { mutableStateOf(false) }
+    var mensagemErro by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
@@ -135,7 +139,7 @@ fun ConfiguracoesVozScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (mensagemSucesso != null) {
+            if (mensagemSucesso != null || mensagemErro != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -145,9 +149,9 @@ fun ConfiguracoesVozScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = mensagemSucesso!!,
+                        text = mensagemSucesso ?: mensagemErro.orEmpty(),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = if (mensagemErro != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -158,20 +162,24 @@ fun ConfiguracoesVozScreen(
                 LinhaComSwitch(
                     titulo = "Saudação automática",
                     descricao = "Ara dirá \"Olá\" ao abrir o aplicativo.",
+                    enabled = !salvando,
                     marcado = saudacaoAutomatica,
                     onMarcadoChange = {
                         saudacaoAutomatica = it
                         mensagemSucesso = null
+                        mensagemErro = null
                     }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
                 LinhaComSwitch(
                     titulo = "Respostas em voz",
                     descricao = "Ara falará as respostas em voz alta.",
+                    enabled = !salvando,
                     marcado = respostasEmVoz,
                     onMarcadoChange = {
                         respostasEmVoz = it
                         mensagemSucesso = null
+                        mensagemErro = null
                     }
                 )
             }
@@ -194,10 +202,12 @@ fun ConfiguracoesVozScreen(
                     )
                 }
                 Slider(
+                    enabled = !salvando,
                     value = volume,
                     onValueChange = { novoVolume ->
                         volume = novoVolume
                         mensagemSucesso = null
+                        mensagemErro = null
                         audioManager?.let { am ->
                             val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                             val targetVol = ((novoVolume / 100f) * maxVol).roundToInt()
@@ -219,10 +229,12 @@ fun ConfiguracoesVozScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = "Lento", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Slider(
+                        enabled = !salvando,
                         value = velocidadeFala,
                         onValueChange = {
                             velocidadeFala = it
                             mensagemSucesso = null
+                            mensagemErro = null
                         },
                         valueRange = 0.5f..2f,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
@@ -246,45 +258,63 @@ fun ConfiguracoesVozScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 LinhaComCheckbox(
                     texto = "Lembretes de Medicamentos",
+                    enabled = !salvando,
                     marcado = lerMedicamentos,
                     onMarcadoChange = {
                         lerMedicamentos = it
                         mensagemSucesso = null
+                        mensagemErro = null
                     }
                 )
                 LinhaComCheckbox(
                     texto = "Alertas de Saúde",
+                    enabled = !salvando,
                     marcado = lerAlertasEmergencia,
                     onMarcadoChange = {
                         lerAlertasEmergencia = it
                         mensagemSucesso = null
+                        mensagemErro = null
                     }
                 )
                 LinhaComCheckbox(
                     texto = "Eventos da Agenda",
+                    enabled = !salvando,
                     marcado = lerCompromissos,
                     onMarcadoChange = {
                         lerCompromissos = it
                         mensagemSucesso = null
+                        mensagemErro = null
                     }
                 )
             }
 
             Button(
                 onClick = {
-                    onSalvar(
-                        ConfiguracoesVoz(
-                            saudacaoAutomatica = saudacaoAutomatica,
-                            respostasEmVoz = respostasEmVoz,
-                            volume = volume.roundToInt(),
-                            velocidadeFala = velocidadeFala,
-                            lerMedicamentos = lerMedicamentos,
-                            lerAlertasEmergencia = lerAlertasEmergencia,
-                            lerCompromissos = lerCompromissos
-                        )
-                    )
-                    mensagemSucesso = "Configurações de voz salvas com sucesso."
+                    if (!salvando) {
+                        salvando = true
+                        mensagemSucesso = null
+                        mensagemErro = null
+                        onSalvar(
+                            ConfiguracoesVoz(
+                                saudacaoAutomatica = saudacaoAutomatica,
+                                respostasEmVoz = respostasEmVoz,
+                                volume = volume.roundToInt(),
+                                velocidadeFala = velocidadeFala,
+                                lerMedicamentos = lerMedicamentos,
+                                lerAlertasEmergencia = lerAlertasEmergencia,
+                                lerCompromissos = lerCompromissos
+                            )
+                        ) { sucesso, erro ->
+                            salvando = false
+                            if (sucesso) {
+                                mensagemSucesso = "Configurações de voz salvas com sucesso."
+                            } else {
+                                mensagemErro = erro ?: "Não foi possível salvar as configurações de voz."
+                            }
+                        }
+                    }
                 },
+                enabled = !salvando,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -294,14 +324,16 @@ fun ConfiguracoesVozScreen(
                     .fillMaxWidth()
                     .height(56.dp)
             ) {
-                Icon(
+                if (salvando) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else Icon(
                     painter = painterResource(id = R.drawable.save),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Salvar Preferências", style = MaterialTheme.typography.labelLarge)
+                Text(text = if (salvando) "Salvando..." else "Salvar Preferências", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -335,6 +367,7 @@ private fun CardConfiguracao(
 private fun LinhaComSwitch(
     titulo: String,
     descricao: String,
+    enabled: Boolean = true,
     marcado: Boolean,
     onMarcadoChange: (Boolean) -> Unit
 ) {
@@ -349,6 +382,7 @@ private fun LinhaComSwitch(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
+            enabled = enabled,
             checked = marcado,
             onCheckedChange = onMarcadoChange,
             thumbContent = if (marcado) {
@@ -376,17 +410,19 @@ private fun LinhaComSwitch(
 @Composable
 private fun LinhaComCheckbox(
     texto: String,
+    enabled: Boolean = true,
     marcado: Boolean,
     onMarcadoChange: (Boolean) -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onMarcadoChange(!marcado) }
+            .clickable(enabled = enabled) { onMarcadoChange(!marcado) }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(
+            enabled = enabled,
             checked = marcado,
             onCheckedChange = onMarcadoChange,
             colors = CheckboxDefaults.colors(
@@ -403,5 +439,5 @@ private fun LinhaComCheckbox(
 @Composable
 @Preview
 private fun ConfiguracoesVozPreview() {
-    ConfiguracoesVozScreen(onBack = {}, onPerfil = {}, onSalvar = {})
+    ConfiguracoesVozScreen(onBack = {}, onPerfil = {}, onSalvar = { _, resultado -> resultado(true, null) })
 }

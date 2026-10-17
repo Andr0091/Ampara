@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -87,15 +89,18 @@ fun OnboardingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Etapa $step de $totalSteps",
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -104,7 +109,7 @@ fun OnboardingScreen(
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onNavigateToLogin)
+                modifier = Modifier.weight(1f).clickable(onClick = onNavigateToLogin)
             )
         }
 
@@ -120,11 +125,7 @@ fun OnboardingScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
+        Column {
             when (step) {
                 1 -> {
                     Text(
@@ -284,7 +285,7 @@ fun OnboardingScreen(
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
+                                .heightIn(min = 52.dp)
                         ) {
                             Text("Continuar cadastro sem e-mail")
                         }
@@ -325,7 +326,7 @@ fun OnboardingScreen(
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
+                                .heightIn(min = 52.dp)
                         ) {
                             Text("Não sei meu e-mail")
                         }
@@ -463,7 +464,7 @@ fun OnboardingScreen(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                 ) {
                     Text("Voltar", fontSize = 16.sp)
                 }
@@ -552,7 +553,7 @@ fun OnboardingScreen(
                 ),
                 modifier = Modifier
                     .weight(1f)
-                    .height(52.dp)
+                    .heightIn(min = 52.dp)
             ) {
                 val isUltimo = (step == totalSteps) || (step == 5 && eParaMesmoUsuario) || (step == 5 && opcaoOutraPessoa == "CONFIGURAR_OUTRO")
                 Text(if (isUltimo) "Concluir" else "Próximo", fontSize = 16.sp)

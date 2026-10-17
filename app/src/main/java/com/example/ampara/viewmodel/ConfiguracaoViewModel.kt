@@ -22,12 +22,17 @@ class ConfiguracaoViewModel @Inject constructor(
     private val _operacaoState = MutableStateFlow<OperacaoStatus>(OperacaoStatus.Idle)
     val operacaoState: StateFlow<OperacaoStatus> = _operacaoState.asStateFlow()
 
+    private val _carregamentoConcluido = MutableStateFlow(false)
+    val carregamentoConcluido: StateFlow<Boolean> = _carregamentoConcluido.asStateFlow()
+
     fun carregarConfiguracao(usuarioId: String) {
         viewModelScope.launch {
+            _carregamentoConcluido.value = false
             _operacaoState.value = OperacaoStatus.Carregando
             try {
                 val config = configuracaoRepository.buscarPorUsuario(usuarioId)
                 _configuracaoState.value = config
+                _carregamentoConcluido.value = true
                 _operacaoState.value = OperacaoStatus.Idle
             } catch (e: Exception) {
                 _operacaoState.value = OperacaoStatus.Erro("Falha ao carregar configurações de voz: ${e.localizedMessage}")
@@ -35,7 +40,10 @@ class ConfiguracaoViewModel @Inject constructor(
         }
     }
 
-    fun salvarConfiguracao(configuracao: ConfiguracaoSaudacaoEntity) {
+    fun salvarConfiguracao(
+        configuracao: ConfiguracaoSaudacaoEntity,
+        onConcluido: ((Boolean, String?) -> Unit)? = null
+    ) {
         viewModelScope.launch {
             _operacaoState.value = OperacaoStatus.Carregando
             try {
@@ -47,10 +55,20 @@ class ConfiguracaoViewModel @Inject constructor(
                 }
 
                 configuracaoRepository.salvarConfiguracaoSaudacao(entityParaSalvar)
-                _configuracaoState.value = entityParaSalvar
-                _operacaoState.value = OperacaoStatus.Sucesso("Configurações de voz salvas com sucesso.")
+                val verificado = configuracaoRepository.buscarPorUsuario(entityParaSalvar.usuarioId)
+                if (verificado == entityParaSalvar) {
+                    _configuracaoState.value = verificado
+                    _operacaoState.value = OperacaoStatus.Sucesso("Configurações de voz salvas com sucesso.")
+                    onConcluido?.invoke(true, null)
+                } else {
+                    val erro = "Não foi possível confirmar o salvamento no banco."
+                    _operacaoState.value = OperacaoStatus.Erro(erro)
+                    onConcluido?.invoke(false, erro)
+                }
             } catch (e: Exception) {
-                _operacaoState.value = OperacaoStatus.Erro("Erro ao salvar configurações no banco: ${e.localizedMessage}")
+                val erro = "Erro ao salvar configurações no banco: ${e.localizedMessage}"
+                _operacaoState.value = OperacaoStatus.Erro(erro)
+                onConcluido?.invoke(false, erro)
             }
         }
     }

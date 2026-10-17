@@ -1,6 +1,9 @@
 package com.example.ampara.ui.navigation
 
 import android.util.Log
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.CircularProgressIndicator
+import com.example.ampara.viewmodel.OperacaoStatus
 import java.time.Instant
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -860,6 +863,7 @@ fun AmparaNavHost(
         composable(AmparaRotas.DADOS_PESSOAIS) {
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuario by usuarioViewModel.usuarioState.collectAsState()
+            val operacao by usuarioViewModel.operacaoState.collectAsState()
 
             LaunchedEffect(usuarioAtualId) {
                 if (usuarioAtualId.isNotBlank()) {
@@ -867,19 +871,31 @@ fun AmparaNavHost(
                 }
             }
 
-            DadosPessoaisScreen(
+            if (usuario?.id != usuarioAtualId || usuario == null || usuario?.excluidoEm != null) {
+                Column {
+                    Text((operacao as? OperacaoStatus.Erro)?.mensagem
+                        ?: "Aguardando dados do usuário. Se não carregarem, volte e tente novamente.")
+                    if (operacao is OperacaoStatus.Carregando) CircularProgressIndicator()
+                    TextButton(onClick = { navController.popBackStack() }) { Text("Voltar") }
+                }
+            } else DadosPessoaisScreen(
                 nomeInicial = usuario?.nome ?: "",
                 sobrenomeInicial = usuario?.sobrenome ?: "",
                 emailInicial = usuario?.email ?: usuario?.telefone ?: "",
                 onBack = { navController.popBackStack() },
-                onSalvar = { nome, sobrenome, email ->
-                    usuario?.let { u ->
+                onSalvar = { nome, sobrenome, email, onResultado ->
+                    val u = usuario
+                    if (u == null || u.id != usuarioAtualId || u.excluidoEm != null) {
+                        onResultado(false, "Usuário não carregado ou indisponível para atualização.")
+                    } else {
                         val atualizado = u.copy(
                             nome = nome,
                             sobrenome = sobrenome,
                             email = email
                         )
-                        usuarioViewModel.atualizarUsuario(atualizado)
+                        usuarioViewModel.atualizarUsuario(atualizado) { sucesso, erro ->
+                            onResultado(sucesso, erro)
+                        }
                     }
                 }
             )
@@ -976,10 +992,18 @@ fun AmparaNavHost(
 
         composable(AmparaRotas.CONFIGURACOES_VOZ) {
             val configuracaoViewModel: ConfiguracaoViewModel = hiltViewModel()
+            val usuarioViewModel: UsuarioViewModel = hiltViewModel()
+            var usuarioValidado by remember(usuarioAtualId) { mutableStateOf(false) }
+            var validacaoConcluida by remember(usuarioAtualId) { mutableStateOf(false) }
+            val carregamentoConcluido by configuracaoViewModel.carregamentoConcluido.collectAsState()
+            val operacao by configuracaoViewModel.operacaoState.collectAsState()
             val configSaudacao by configuracaoViewModel.configuracaoState.collectAsState()
 
             LaunchedEffect(usuarioAtualId) {
-                if (usuarioAtualId.isNotBlank()) {
+                usuarioValidado = usuarioAtualId.isNotBlank() &&
+                    usuarioViewModel.buscarUsuarioAtivo(usuarioAtualId) != null
+                validacaoConcluida = true
+                if (usuarioValidado) {
                     configuracaoViewModel.carregarConfiguracao(usuarioAtualId)
                 }
             }
@@ -994,11 +1018,25 @@ fun AmparaNavHost(
                 lerCompromissos = configSaudacao?.lerCompromissos ?: false
             )
 
-            ConfiguracoesVozScreen(
+            if (!usuarioValidado || !carregamentoConcluido) {
+                Column {
+                    Text(when {
+                        validacaoConcluida && !usuarioValidado -> "Usuário indisponível. Volte e tente novamente."
+                        operacao is OperacaoStatus.Erro -> (operacao as OperacaoStatus.Erro).mensagem
+                        else -> "Carregando configurações de voz..."
+                    })
+                    if (!validacaoConcluida || operacao is OperacaoStatus.Carregando) CircularProgressIndicator()
+                    TextButton(onClick = { navController.popBackStack() }) { Text("Voltar") }
+                }
+            } else ConfiguracoesVozScreen(
                 configuracoesIniciais = vozInicial,
                 onBack = { navController.popBackStack() },
                 onPerfil = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
-                onSalvar = { novasVozConfigs ->
+                onSalvar = salvar@{ novasVozConfigs, onResultado ->
+                    if (!usuarioValidado || !carregamentoConcluido || usuarioAtualId.isBlank()) {
+                        onResultado(false, "Usuário ou configurações ainda não carregados.")
+                        return@salvar
+                    }
                     val agora = Instant.now().toString()
                     val entity = ConfiguracaoSaudacaoEntity(
                         id = configSaudacao?.id ?: UUID.randomUUID().toString(),
@@ -1015,7 +1053,9 @@ fun AmparaNavHost(
                         gatilhoAcelerometroAtivo = false,
                         atualizadoEm = agora
                     )
-                    configuracaoViewModel.salvarConfiguracao(entity)
+                    configuracaoViewModel.salvarConfiguracao(entity) { sucesso, erro ->
+                        onResultado(sucesso, erro)
+                    }
                 }
             )
         }
