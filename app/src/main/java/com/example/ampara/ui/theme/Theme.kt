@@ -6,6 +6,14 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.example.ampara.model.enums.PerfilAcessibilidade
 import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
@@ -120,18 +128,38 @@ fun AmparaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     fontScale: FontScale = FontScale.MEDIO,
     altoContraste: Boolean = false,
+    perfil: PerfilAcessibilidade = PerfilAcessibilidade.PADRAO,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        altoContraste && darkTheme -> HighContrastDarkColorScheme
-        altoContraste -> HighContrastLightColorScheme
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val colorScheme = coresAmpara(darkTheme, altoContraste)
+    val toque = tamanhoMinimoToque(perfil)
+    val configuracaoSistema = LocalViewConfiguration.current
+    val configuracaoToque = remember(configuracaoSistema, toque) {
+        object : ViewConfiguration by configuracaoSistema {
+            override val minimumTouchTargetSize = DpSize(
+                maxOf(toque, configuracaoSistema.minimumTouchTargetSize.width),
+                maxOf(toque, configuracaoSistema.minimumTouchTargetSize.height)
+            )
+        }
     }
-
+    CompositionLocalProvider(
+        LocalMinimumInteractiveComponentSize provides toque,
+        LocalViewConfiguration provides configuracaoToque
+    ) {
     MaterialTheme(
         colorScheme = colorScheme,
         typography = amparaTypography(fontScale),
         content = content
     )
+    }
+}
+
+internal fun tamanhoMinimoToque(perfil: PerfilAcessibilidade) =
+    if (perfil == PerfilAcessibilidade.MOTORA) 64.dp else 48.dp
+
+internal fun coresAmpara(darkTheme: Boolean, altoContraste: Boolean) = when {
+    altoContraste && darkTheme -> HighContrastDarkColorScheme
+    altoContraste -> HighContrastLightColorScheme
+    darkTheme -> DarkColorScheme
+    else -> LightColorScheme
 }

@@ -43,7 +43,9 @@ import androidx.core.net.toUri
 fun PrivacyPolicyScreen(
     onBack: () -> Unit,
     onProfile: () -> Unit,
-    onAcceptTerms: () -> Unit
+    onAcceptTerms: () -> Unit,
+    salvando: Boolean = false,
+    erro: String? = null
 ) {
     val context = LocalContext.current
 
@@ -60,7 +62,7 @@ fun PrivacyPolicyScreen(
                         )
                     },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
+                        IconButton(onClick = onBack, enabled = !salvando) {
                             Icon(
                                 painter = painterResource(id = R.drawable.arrow_back),
                                 contentDescription = "Voltar",
@@ -69,7 +71,7 @@ fun PrivacyPolicyScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = onProfile) {
+                        IconButton(onClick = onProfile, enabled = !salvando) {
                             Icon(
                                 modifier = Modifier.size(34.dp),
                                 painter = painterResource(id = R.drawable.account_circle),
@@ -97,6 +99,8 @@ fun PrivacyPolicyScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
+            if (erro != null) Text(erro, color = MaterialTheme.colorScheme.error)
+            if (salvando) Text("Salvando aceite...")
             Column {
                 Text(
                     text = "Termos de Uso",
@@ -135,7 +139,7 @@ fun PrivacyPolicyScreen(
                         text = "A sua privacidade é uma prioridade para nós. Coletamos e processamos suas informações pessoais de acordo com nossa Política de Privacidade."
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    HighlightedNotice("Seus dados de saúde e agendamentos são criptografados de ponta a ponta, garantindo total confidencialidade.")
+                    HighlightedNotice("O aplicativo mantém seus dados no dispositivo. A identidade online é opcional; o compartilhamento remoto sensível permanece indisponível.")
                 }
 
                 Column {
@@ -200,6 +204,7 @@ fun PrivacyPolicyScreen(
             ) {
                 Button(
                     onClick = onAcceptTerms,
+                    enabled = !salvando,
                     shape = RoundedCornerShape(percent = 50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,

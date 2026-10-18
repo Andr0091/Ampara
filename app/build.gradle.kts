@@ -1,3 +1,18 @@
+import java.util.Properties
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+
+val supabaseUrl = localProperties.getProperty("SUPABASE_URL")?.trim()?.removeSurrounding("\"") ?: ""
+val supabaseKey = (localProperties.getProperty("SUPABASE_PUBLISHABLE_KEY")
+    ?: localProperties.getProperty("SUPABASE_KEY"))?.trim()?.removeSurrounding("\"")
+    ?.takeIf { it.startsWith("sb_publishable_") } ?: ""
+fun buildConfigString(value: String) = "\"" + value.replace("\\", "\\\\")
+    .replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r") + "\""
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,11 +23,7 @@ plugins {
 
 android {
     namespace = "com.example.ampara"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.ampara"
@@ -22,6 +33,9 @@ android {
         versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "SUPABASE_URL", buildConfigString(supabaseUrl))
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", buildConfigString(supabaseKey))
     }
 
     buildTypes {
@@ -37,6 +51,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

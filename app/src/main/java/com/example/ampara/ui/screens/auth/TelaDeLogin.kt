@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,10 +53,11 @@ fun LoginScreen(
     onForgotPassword: () -> Unit,
     onLoginSuccess: () -> Unit,
     onLoginGoogle: () -> Unit,
-    onAutenticar: (email: String, senha: String, onResultado: (Boolean, String?) -> Unit) -> Unit = { _, _, cb -> cb(true, null) }
+    onAutenticar: (email: String, senha: String, onResultado: (Boolean, String?) -> Unit) -> Unit = { _, _, cb -> cb(false, "Autenticação indisponível.") }
 ) {
     var email by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
+    var autenticando by remember { mutableStateOf(false) }
     var mensagemErro by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -144,21 +147,24 @@ fun LoginScreen(
                     text = "Esqueci minha senha",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.clickable { onForgotPassword() }
+                    modifier = Modifier.minimumInteractiveComponentSize().clickable(enabled = !autenticando, role = Role.Button) { onForgotPassword() }
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
+                enabled = !autenticando,
                 onClick = {
-                    val domainRegex = Regex("^[a-zA-Z0-9._%+-]+@(gmail\\.com|outlook\\.com|hotmail\\.com)$")
+                    if (autenticando) return@Button
                     if (email.isBlank() || senha.isBlank()) {
                         mensagemErro = "Preencha o e-mail e a senha para entrar."
-                    } else if (!domainRegex.matches(email.trim().lowercase())) {
-                        mensagemErro = "Informe um e-mail válido (@gmail.com, @outlook.com ou @hotmail.com)."
+                    } else if (!com.example.ampara.seguranca.CredenciaisLocais.emailValido(email)) {
+                        mensagemErro = "Informe um e-mail válido."
                     } else {
+                        autenticando = true
                         onAutenticar(email, senha) { sucesso, erro ->
+                            autenticando = false
                             if (sucesso) {
                                 mensagemErro = null
                                 onLoginSuccess()
@@ -177,7 +183,7 @@ fun LoginScreen(
                     .heightIn(min = 56.dp)
             ) {
                 Text(
-                    text = "Entrar",
+                    text = if (autenticando) "Entrando…" else "Entrar",
                     style = MaterialTheme.typography.labelLarge
                 )
 
@@ -193,6 +199,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             OutlinedButton(
+                enabled = !autenticando,
                 onClick = { onRegisterAccount() },
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 colors = ButtonDefaults.outlinedButtonColors(

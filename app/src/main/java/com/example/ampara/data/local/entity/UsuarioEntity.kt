@@ -22,5 +22,10 @@ data class UsuarioEntity(
     val criadoEm: String,
     val atualizadoEm: String,
     val excluidoEm: String?,
-    val modoEscuro: Boolean = false
-)
+    val modoEscuro: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "NULL") val papelLocal: String? = null
+) {
+    // O texto de apresentação e o modo global nunca concedem um papel.
+    val cuidadorLocal: Boolean get() = papelLocal == "CUIDADOR"
+    override fun toString(): String = "UsuarioEntity(dados privados)"
+}

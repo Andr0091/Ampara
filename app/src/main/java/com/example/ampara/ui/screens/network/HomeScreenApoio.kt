@@ -41,7 +41,6 @@ import com.example.ampara.ui.components.MainDestination
 @Composable
 fun HomeScreenApoio(
     nomeApoiador: String,
-    nomePessoaApoiada: String? = null,
     onVerHistorico: () -> Unit,
     onAdicionarApoio: () -> Unit,
     onAbrirConfiguracoes: () -> Unit,
@@ -54,7 +53,7 @@ fun HomeScreenApoio(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            text = "Ampara — Rede de Apoio",
+                            text = "Ampara — Cuidador",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -77,6 +76,7 @@ fun HomeScreenApoio(
         bottomBar = {
             BottomNavBar(
                 currentDestination = MainDestination.HOME,
+                isApoiador = true,
                 onNavigate = onNavigate
             )
         }
@@ -95,7 +95,7 @@ fun HomeScreenApoio(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "Modo Apoiador ativado. Acompanhe a rotina de quem você cuida.",
+                text = "Gerencie seu cadastro e suas preferências neste aparelho.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -127,14 +127,14 @@ fun HomeScreenApoio(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = if (!nomePessoaApoiada.isNullOrBlank()) "Pessoa Apoiada: $nomePessoaApoiada" else "Nenhuma pessoa vinculada ainda",
+                            text = "Consulta de vínculos indisponível",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (!nomePessoaApoiada.isNullOrBlank()) "Vínculo ativo localmente." else "Adicione um vínculo ou utilize um código de pareamento.",
+                            text = com.example.ampara.model.ContencaoRedeApoio.mensagem,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -153,23 +153,23 @@ fun HomeScreenApoio(
 
             // Opção 1: Ver Histórico
             CardOpcaoApoio(
-                titulo = "1. Ver histórico da pessoa apoiada",
-                descricao = "Consulte os medicamentos tomados, horários e confirmações recentes.",
+                titulo = "Consultar acompanhamento",
+                descricao = "Saiba por que o acompanhamento remoto está indisponível.",
                 iconeId = R.drawable.history,
                 onClick = onVerHistorico
             )
 
             // Opção 2: Adicionar novo apoio
             CardOpcaoApoio(
-                titulo = "2. Adicionar novo apoio",
-                descricao = "Vincule uma nova pessoa ou digite um código de pareamento.",
+                titulo = "Rede de Apoio",
+                descricao = "Consulte as condições para vínculos e permissões futuras.",
                 iconeId = R.drawable.group,
                 onClick = onAdicionarApoio
             )
 
             // Opção 3: Configurações
             CardOpcaoApoio(
-                titulo = "3. Configurações",
+                titulo = "Minhas configurações",
                 descricao = "Ajuste suas preferências do aplicativo e gerencie sua conta.",
                 iconeId = R.drawable.settings,
                 onClick = onAbrirConfiguracoes
@@ -188,7 +188,7 @@ private fun CardOpcaoApoio(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .padding(16.dp),
@@ -235,7 +235,6 @@ private fun CardOpcaoApoio(
 private fun HomeScreenApoioPreview() {
     HomeScreenApoio(
         nomeApoiador = "Carlos Apoiador",
-        nomePessoaApoiada = "Maria Silva",
         onVerHistorico = {},
         onAdicionarApoio = {},
         onAbrirConfiguracoes = {},

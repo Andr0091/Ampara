@@ -10,6 +10,11 @@ import com.example.ampara.data.local.entity.CheckinLembreteEntity
 
 @Dao
 interface CheckinLembreteDao {
+    @Query("SELECT * FROM checkins_lembretes WHERE usuarioId = :usuarioId ORDER BY dataHoraPrevista, id")
+    fun observar(usuarioId: String): kotlinx.coroutines.flow.Flow<List<CheckinLembreteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirNovo(checkin: CheckinLembreteEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun inserir(checkin: CheckinLembreteEntity)

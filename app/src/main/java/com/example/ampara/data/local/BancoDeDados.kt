@@ -83,6 +83,32 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE lembretes ADD COLUMN inicioVersao TEXT DEFAULT NULL")
+        listOf("nomeLembrete", "tipoLembrete", "dosagemLembrete", "observacoesLembrete").forEach {
+            db.execSQL("ALTER TABLE checkins_lembretes ADD COLUMN $it TEXT DEFAULT NULL")
+        }
+    }
+}
+
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE usuarios ADD COLUMN papelLocal TEXT DEFAULT NULL")
+        // Room executa a migração na transação de upgrade: nenhuma conversão parcial.
+        // v7 só armazenava senhas em texto puro; converter todas, mesmo sem login.
+        db.query("SELECT id, senha FROM usuarios WHERE senha IS NOT NULL").use { cursor ->
+            while (cursor.moveToNext()) {
+                val id = cursor.getString(0)
+                val senha = cursor.getString(1)
+                val protegida = if (senha.isBlank()) null else
+                    com.example.ampara.seguranca.CredenciaisLocais.proteger(senha)
+                db.execSQL("UPDATE usuarios SET senha = ? WHERE id = ?", arrayOf(protegida, id))
+            }
+        }
+    }
+}
+
 @Database(
     entities = [
         CheckinLembreteEntity::class,
@@ -94,7 +120,7 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         RedeApoioEntity::class,
         UsuarioEntity::class
     ],
-    version = 6,
+    version = 8,
     exportSchema = false
 )
 abstract class AmparaDatabase : RoomDatabase() {

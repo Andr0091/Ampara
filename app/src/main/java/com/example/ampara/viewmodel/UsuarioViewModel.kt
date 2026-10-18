@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,14 +26,31 @@ class UsuarioViewModel @Inject constructor(
     private val _operacaoState = MutableStateFlow<OperacaoStatus>(OperacaoStatus.Idle)
     val operacaoState: StateFlow<OperacaoStatus> = _operacaoState.asStateFlow()
 
+    private var carregamentoUsuario: Job? = null
+    private var gravacaoIdentidadeEmAndamento = false
+
+    fun limparUsuarioEmMemoria() {
+        carregamentoUsuario?.cancel()
+        carregamentoUsuario = null
+        _usuarioState.value = null
+        _operacaoState.value = OperacaoStatus.Idle
+    }
+
     fun carregarUsuario(usuarioId: String) {
-        viewModelScope.launch {
+        carregamentoUsuario?.cancel()
+        if (_usuarioState.value?.id != usuarioId) _usuarioState.value = null
+        carregamentoUsuario = viewModelScope.launch {
             _operacaoState.value = OperacaoStatus.Carregando
             try {
-                _usuarioState.value = usuarioRepository.buscarUsuario(usuarioId)
+                val usuario = usuarioRepository.buscarUsuario(usuarioId)
+                currentCoroutineContext().ensureActive()
+                _usuarioState.value = usuario?.takeIf { it.excluidoEm == null }
                 _operacaoState.value = OperacaoStatus.Idle
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _operacaoState.value = OperacaoStatus.Erro("Falha ao carregar dados do usuário: ${e.localizedMessage}")
+                currentCoroutineContext().ensureActive()
+                _operacaoState.value = OperacaoStatus.Erro("Não foi possível confirmar a operação. Tente novamente.")
             }
         }
     }
@@ -40,7 +61,7 @@ class UsuarioViewModel @Inject constructor(
                 ?.takeIf { it.excluidoEm == null }
         } catch (e: Exception) {
             _operacaoState.value = OperacaoStatus.Erro(
-                "Erro ao buscar usuário: ${e.localizedMessage}"
+                "Não foi possível confirmar a operação. Tente novamente."
             )
             null
         }
@@ -54,32 +75,19 @@ class UsuarioViewModel @Inject constructor(
         senha: String,
         onResultado: (sucesso: Boolean, erro: String?, usuario: UsuarioEntity?) -> Unit
     ) {
+        if (gravacaoIdentidadeEmAndamento) { onResultado(false, "Aguarde a tentativa atual.", null); return }
+        gravacaoIdentidadeEmAndamento = true
         viewModelScope.launch {
-            val emailLimpo = email.trim().lowercase()
-            if (emailLimpo.isBlank() || senha.isBlank()) {
-                onResultado(false, "Preencha o e-mail e a senha para entrar.", null)
-                return@launch
-            }
-
+            _operacaoState.value = OperacaoStatus.Carregando
             try {
-                val usuarioEncontrado = usuarioRepository.buscarPorEmailOuTelefone(emailLimpo)
-
-                if (usuarioEncontrado != null && usuarioEncontrado.excluidoEm == null) {
-                    val senhaCadastrada = usuarioEncontrado.senha
-                    if (senhaCadastrada.isNullOrBlank()) {
-                        onResultado(false, "Esta conta não possui senha cadastrada. Crie uma conta ou recupere seu acesso.", null)
-                    } else if (senhaCadastrada == senha) {
-                        _usuarioState.value = usuarioEncontrado
-                        onResultado(true, null, usuarioEncontrado)
-                    } else {
-                        onResultado(false, "Senha incorreta. Verifique os dados digitados.", null)
-                    }
-                } else {
-                    onResultado(false, "Usuário não cadastrado no banco local.", null)
-                }
-            } catch (e: Exception) {
-                onResultado(false, "Erro ao autenticar no banco: ${e.localizedMessage}", null)
-            }
+                val usuario = usuarioRepository.autenticar(email, senha)
+                if (usuario != null) {
+                    _usuarioState.value = usuario
+                    onResultado(true, null, usuario)
+                } else onResultado(false, "Não foi possível entrar com os dados informados. Contas apenas locais precisam da sessão já autorizada.", null)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { onResultado(false, "Não foi possível entrar. Tente novamente.", null) }
+            finally { gravacaoIdentidadeEmAndamento = false; _operacaoState.value = OperacaoStatus.Idle }
         }
     }
 
@@ -88,15 +96,18 @@ class UsuarioViewModel @Inject constructor(
         usuario: UsuarioEntity,
         onConcluido: ((Boolean, String?) -> Unit)? = null
     ) {
+        if (gravacaoIdentidadeEmAndamento) {
+            onConcluido?.invoke(false, "Já existe um salvamento em andamento. Aguarde e tente novamente.")
+            return
+        }
+        gravacaoIdentidadeEmAndamento = true
         viewModelScope.launch {
             _operacaoState.value = OperacaoStatus.Carregando
 
             try {
-                usuarioRepository.salvarUsuarioLocal(usuario)
+                val verificado = usuarioRepository.criarUsuarioLocal(usuario)
 
-                val verificado = usuarioRepository.buscarUsuario(usuario.id)
-
-                if (verificado == usuario) {
+                if (verificado.id == usuario.id) {
                     _usuarioState.value = verificado
                     _operacaoState.value =
                         OperacaoStatus.Sucesso("Usuário salvo com sucesso.")
@@ -108,10 +119,48 @@ class UsuarioViewModel @Inject constructor(
                     onConcluido?.invoke(false, mensagem)
                 }
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                val mensagem = "Erro ao salvar no banco: ${e.localizedMessage}"
+                val mensagem = "Não foi possível confirmar a operação. Tente novamente."
                 _operacaoState.value = OperacaoStatus.Erro(mensagem)
                 onConcluido?.invoke(false, mensagem)
+            } finally {
+                gravacaoIdentidadeEmAndamento = false
+            }
+        }
+    }
+
+    fun concluirOnboarding(
+        idEsperado: String?,
+        novoUsuario: UsuarioEntity,
+        aplicarAlteracoes: (UsuarioEntity) -> UsuarioEntity,
+        onConcluido: (Boolean, String?) -> Unit
+    ) {
+        if (gravacaoIdentidadeEmAndamento) {
+            onConcluido(false, "Já existe um salvamento em andamento. Aguarde e tente novamente.")
+            return
+        }
+        gravacaoIdentidadeEmAndamento = true
+        viewModelScope.launch {
+            _operacaoState.value = OperacaoStatus.Carregando
+            try {
+                val verificado = if (idEsperado != null) {
+                    usuarioRepository.atualizarUsuarioNoOnboarding(idEsperado, aplicarAlteracoes)
+                } else {
+                    usuarioRepository.criarUsuarioLocal(novoUsuario)
+                }
+                _usuarioState.value = verificado
+                _operacaoState.value = OperacaoStatus.Sucesso("Onboarding salvo com sucesso.")
+                onConcluido(true, null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val erro = "Não foi possível confirmar a operação. Tente novamente."
+                _operacaoState.value = OperacaoStatus.Erro(erro)
+                onConcluido(false, erro)
+            } finally {
+                gravacaoIdentidadeEmAndamento = false
             }
         }
     }
@@ -137,7 +186,10 @@ class UsuarioViewModel @Inject constructor(
 
                 val verificado = usuarioRepository.buscarUsuario(usuario.id)
 
-                if (verificado == usuario) {
+                if (verificado != null && verificado.id == usuario.id &&
+                    verificado.tamanhoFonte == usuario.tamanhoFonte && verificado.altoContraste == usuario.altoContraste &&
+                    verificado.modoEscuro == usuario.modoEscuro &&
+                    verificado.perfilAcessibilidade == usuario.perfilAcessibilidade) {
                     _usuarioState.value = verificado
                     _operacaoState.value =
                         OperacaoStatus.Sucesso("Configurações salvas com sucesso.")
@@ -150,13 +202,44 @@ class UsuarioViewModel @Inject constructor(
                 }
 
             } catch (e: Exception) {
-                val mensagem = "Erro ao atualizar no banco: ${e.localizedMessage}"
+                val mensagem = "Não foi possível confirmar a operação. Tente novamente."
                 _operacaoState.value = OperacaoStatus.Erro(mensagem)
                 onConcluido?.invoke(false, mensagem)
             }
         }
     }
 
+
+    fun salvarDadosPessoais(
+        id: String, nome: String, sobrenome: String, telefone: String?,
+        sessaoAtual: () -> String?, onResultado: (Boolean, String?) -> Unit
+    ) {
+        if (gravacaoIdentidadeEmAndamento) {
+            onResultado(false, "Já existe um salvamento em andamento. Aguarde.")
+            return
+        }
+        if (sessaoAtual() != id || _usuarioState.value?.id != id) {
+            onResultado(false, "A sessão mudou. Volte e tente novamente.")
+            return
+        }
+        gravacaoIdentidadeEmAndamento = true
+        viewModelScope.launch {
+            try {
+                check(sessaoAtual() == id) { "A sessão mudou." }
+                val confirmado = usuarioRepository.atualizarDadosPessoais(id, nome, sobrenome, telefone)
+                if (sessaoAtual() == id && _usuarioState.value?.id == id) {
+                    _usuarioState.value = confirmado
+                    onResultado(true, null)
+                } else onResultado(false, "A sessão mudou durante o salvamento.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                onResultado(false, "Não foi possível confirmar a gravação. Seus campos foram mantidos; tente novamente.")
+            } finally {
+                gravacaoIdentidadeEmAndamento = false
+            }
+        }
+    }
 
     fun excluirUsuario(usuario: UsuarioEntity) {
         viewModelScope.launch {
@@ -166,7 +249,7 @@ class UsuarioViewModel @Inject constructor(
                 _usuarioState.value = null
                 _operacaoState.value = OperacaoStatus.Idle
             } catch (e: Exception) {
-                _operacaoState.value = OperacaoStatus.Erro("Erro ao excluir usuário: ${e.localizedMessage}")
+                _operacaoState.value = OperacaoStatus.Erro("Não foi possível confirmar a operação. Tente novamente.")
             }
         }
     }

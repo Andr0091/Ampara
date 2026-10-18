@@ -1,5 +1,10 @@
 package com.example.ampara
 
+import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.ampara.alarmes.AlarmesLocais
+import com.example.ampara.model.Ocorrencia
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -10,42 +15,78 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ampara.data.local.SessaoManager
 import com.example.ampara.ui.navigation.AmparaNavHost
 import com.example.ampara.ui.theme.AmparaTheme
 import com.example.ampara.ui.theme.FontScale
 import com.example.ampara.viewmodel.UsuarioViewModel
+import com.example.ampara.viewmodel.IdentidadeOnlineViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var sessaoManager: SessaoManager
+
+    @Inject lateinit var alarmesLocais: AlarmesLocais
+    private var ocorrenciaNotificacao by mutableStateOf<Ocorrencia?>(null)
+
+    private fun receberNotificacao(entrada: Intent) {
+        if (entrada.action != AlarmesLocais.ABRIR) return
+        lifecycleScope.launch {
+            ocorrenciaNotificacao = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                alarmesLocais.abrirValidada(entrada)
+            }?.takeIf { it.usuarioId == sessaoManager.usuarioIdAtual }
+        }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receberNotificacao(intent)
+    }
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { alarmesLocais.reconciliar() } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        receberNotificacao(intent)
         setContent {
-            val context = LocalContext.current
-            val sessaoManager = remember { SessaoManager(context) }
+            val usuarioIdAtual by sessaoManager.usuarioIdState.collectAsState()
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
+            val identidadeOnlineViewModel: IdentidadeOnlineViewModel = hiltViewModel()
             val usuarioState by usuarioViewModel.usuarioState.collectAsState()
-            var fonteTemporaria by remember {
+            var fonteTemporaria by remember(usuarioIdAtual) {
                 mutableStateOf<FontScale?>(null)
             }
-            var contrasteTemporario by remember {
+            var contrasteTemporario by remember(usuarioIdAtual) {
                 mutableStateOf<Boolean?>(null)
             }
-            var modoEscuroTemporario by remember {
+            var modoEscuroTemporario by remember(usuarioIdAtual) {
                 mutableStateOf<Boolean?>(null)
             }
 
-            LaunchedEffect(sessaoManager.usuarioIdAtual) {
-                val id = sessaoManager.usuarioIdAtual
-                if (!id.isNullOrBlank()) {
-                    usuarioViewModel.carregarUsuario(id)
+            LaunchedEffect(usuarioIdAtual) {
+                identidadeOnlineViewModel.verificar(usuarioIdAtual)
+                usuarioViewModel.limparUsuarioEmMemoria()
+                usuarioIdAtual?.takeIf { it.isNotBlank() }?.let {
+                    usuarioViewModel.carregarUsuario(it)
                 }
             }
 
-            val fontScale = when (usuarioState?.tamanhoFonte) {
+            // Não aplicar o usuário anterior enquanto a nova consulta ainda está em andamento.
+            val usuarioTema = usuarioState?.takeIf {
+                !usuarioIdAtual.isNullOrBlank() && it.id == usuarioIdAtual && it.excluidoEm == null
+            }
+
+            LaunchedEffect(usuarioTema?.id, usuarioTema?.papelLocal) {
+                if (usuarioTema != null && sessaoManager.usuarioIdAtual == usuarioTema.id)
+                    sessaoManager.modoApoiadorAtivo = usuarioTema.cuidadorLocal
+            }
+
+            val fontScale = when (usuarioTema?.tamanhoFonte) {
                 "PEQUENO" -> FontScale.PEQUENO
                 "GRANDE" -> FontScale.GRANDE
                 "EXTRA_GRANDE" -> FontScale.EXTRA_GRANDE
@@ -54,27 +95,31 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(
                 contrasteTemporario,
-                usuarioState?.altoContraste,
+                usuarioTema?.altoContraste,
                 modoEscuroTemporario,
-                usuarioState?.modoEscuro
+                usuarioTema?.modoEscuro
             ) {
                 Log.d(
                     "AMPARA_TEMA",
                     "previewContraste=$contrasteTemporario | " +
-                            "salvoContraste=${usuarioState?.altoContraste} | " +
+                            "salvoContraste=${usuarioTema?.altoContraste} | " +
                             "previewModoEscuro=$modoEscuroTemporario | " +
-                            "salvoModoEscuro=${usuarioState?.modoEscuro}"
+                            "salvoModoEscuro=${usuarioTema?.modoEscuro}"
                 )
             }
 
             AmparaTheme(
-                darkTheme = modoEscuroTemporario
-                    ?: (usuarioState?.modoEscuro ?: false),
-                fontScale = fonteTemporaria ?: fontScale,
-                altoContraste = contrasteTemporario
-                    ?: (usuarioState?.altoContraste ?: false),
+                darkTheme = if (usuarioTema != null) modoEscuroTemporario ?: usuarioTema.modoEscuro else false,
+                fontScale = if (usuarioTema != null) fonteTemporaria ?: fontScale else FontScale.MEDIO,
+                altoContraste = if (usuarioTema != null) contrasteTemporario ?: usuarioTema.altoContraste else false,
+                perfil = com.example.ampara.model.enums.PerfilAcessibilidade.deStringBanco(usuarioTema?.perfilAcessibilidade),
             ) {
                 AmparaNavHost(
+                    sessaoManager = sessaoManager,
+                    alarmesLocais = alarmesLocais,
+                    ocorrenciaNotificacao = ocorrenciaNotificacao,
+                    onNotificacaoConsumida = { ocorrenciaNotificacao = null },
+                    identidadeOnlineViewModel = identidadeOnlineViewModel,
                     onPreviewFonte = { novaFonte ->
                         fonteTemporaria = novaFonte
                     },
@@ -92,30 +137,30 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            LaunchedEffect(usuarioState?.tamanhoFonte, fonteTemporaria) {
+            LaunchedEffect(usuarioTema?.tamanhoFonte, fonteTemporaria) {
                 if (
                     fonteTemporaria != null &&
-                    usuarioState?.tamanhoFonte == fonteTemporaria?.name
+                    usuarioTema?.tamanhoFonte == fonteTemporaria?.name
                 ) {
                     fonteTemporaria = null
                 }
             }
 
-            LaunchedEffect(usuarioState?.altoContraste, contrasteTemporario) {
+            LaunchedEffect(usuarioTema?.altoContraste, contrasteTemporario) {
                 if (
                     contrasteTemporario != null &&
-                    usuarioState != null &&
-                    usuarioState?.altoContraste == contrasteTemporario
+                    usuarioTema != null &&
+                    usuarioTema.altoContraste == contrasteTemporario
                 ) {
                     contrasteTemporario = null
                 }
             }
 
-            LaunchedEffect(usuarioState?.modoEscuro, modoEscuroTemporario) {
+            LaunchedEffect(usuarioTema?.modoEscuro, modoEscuroTemporario) {
                 if (
                     modoEscuroTemporario != null &&
-                    usuarioState != null &&
-                    usuarioState?.modoEscuro == modoEscuroTemporario
+                    usuarioTema != null &&
+                    usuarioTema.modoEscuro == modoEscuroTemporario
                 ) {
                     modoEscuroTemporario = null
                 }

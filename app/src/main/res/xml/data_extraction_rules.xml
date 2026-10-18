@@ -5,6 +5,8 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="ampara_alarmes.xml" />
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
         <exclude .../>
@@ -12,8 +14,13 @@
     </cloud-backup>
     <!--
     <device-transfer>
+        <exclude domain="database" path="." />
         <include .../>
         <exclude .../>
     </device-transfer>
     -->
+<device-transfer>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="ampara_alarmes.xml" />
+    </device-transfer>
 </data-extraction-rules>

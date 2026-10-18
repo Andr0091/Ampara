@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -104,7 +106,6 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics(mergeDescendants = true) {
-                            contentDescription = getScreenReaderText(greeting, userName, pendingReminders)
                         }
                 ) {
                     Text(
@@ -157,7 +158,7 @@ fun HomeScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
-                    .clickable(onClick = onOpenAra),
+                    .clickable(role = Role.Button, onClick = onOpenAra).minimumInteractiveComponentSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -253,7 +254,7 @@ private fun ShortcutCard(
 ) {
     Column(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick).minimumInteractiveComponentSize()
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(16.dp),

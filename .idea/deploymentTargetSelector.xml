@@ -59,10 +59,10 @@
       </SelectionState>
       <SelectionState runConfigName="androidTest">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-09-04T23:28:58.526340158Z">
+        <DropdownSelection timestamp="2026-10-17T18:40:06.713297730Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/home/andrr/.android/avd/Medium_Phone.avd" />
+              <DeviceId pluginId="Default" identifier="serial=emulator-5584;connection=bb54ca9e" />
             </handle>
           </Target>
         </DropdownSelection>

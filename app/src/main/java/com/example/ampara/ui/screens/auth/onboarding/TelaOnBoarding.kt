@@ -3,6 +3,9 @@ package com.example.ampara.ui.screens.auth.onboarding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ampara.model.enums.PerfilAcessibilidade
 import com.example.ampara.ui.theme.textFieldColors
+import com.example.ampara.ui.components.OpcoesIdentidadeOnline
 data class OnboardingDados(
     val perfil: PerfilAcessibilidade = PerfilAcessibilidade.ELDER,
     val nome: String = "",
@@ -54,12 +59,14 @@ data class OnboardingDados(
     val altoContraste: Boolean = false,
     val eParaMesmoUsuario: Boolean = true,
     val ehApoiador: Boolean = false,
+    val criarIdentidadeOnline: Boolean = false,
     val codigoPareamento: String? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
+    salvando: Boolean = false,
     onNavigateToLogin: () -> Unit,
     onConcluirUsuarioPrincipal: (dados: OnboardingDados, onErro: (String) -> Unit) -> Unit,
     onConcluirApoiador: (dados: OnboardingDados, onErro: (String) -> Unit) -> Unit
@@ -78,8 +85,9 @@ fun OnboardingScreen(
 
     var eParaMesmoUsuario by remember { mutableStateOf(true) }
     var opcaoOutraPessoa by remember { mutableStateOf<String?>(null) } // "CONFIGURAR_OUTRO" ou "REDE_APOIO"
-    var temCodigoApoio by remember { mutableStateOf<Boolean?>(null) }
-    var codigoPareamento by remember { mutableStateOf("") }
+
+    var identidadeOnline by remember { mutableStateOf(false) }
+    var autorizouOnline by remember { mutableStateOf(false) }
 
     var mensagemErro by remember { mutableStateOf<String?>(null) }
 
@@ -109,7 +117,7 @@ fun OnboardingScreen(
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f).clickable(onClick = onNavigateToLogin)
+                modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onNavigateToLogin).minimumInteractiveComponentSize()
             )
         }
 
@@ -385,7 +393,7 @@ fun OnboardingScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         CardOpcao(
-                            titulo = "Quero fazer parte da rede de apoio (Modo Apoiador)",
+                            titulo = "Quero ser um apoio (cuidador)",
                             selecionado = opcaoOutraPessoa == "REDE_APOIO",
                             onClick = { opcaoOutraPessoa = "REDE_APOIO" }
                         )
@@ -394,49 +402,25 @@ fun OnboardingScreen(
 
                 6 -> {
                     if (!eParaMesmoUsuario && opcaoOutraPessoa == "REDE_APOIO") {
-                        Text(
-                            text = "Rede de Apoio — Código de Confirmação",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Você já possui um código de confirmação para vincular a conta?",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        CardOpcao(
-                            titulo = "Sim, tenho um código",
-                            selecionado = temCodigoApoio == true,
-                            onClick = { temCodigoApoio = true }
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        CardOpcao(
-                            titulo = "Não, ainda não tenho (Modo demonstração)",
-                            selecionado = temCodigoApoio == false,
-                            onClick = { temCodigoApoio = false }
-                        )
-
-                        if (temCodigoApoio == true) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            OutlinedTextField(
-                                value = codigoPareamento,
-                                onValueChange = { codigoPareamento = it },
-                                label = { Text("Digite o código de pareamento") },
-                                singleLine = true,
-                                colors = textFieldColors(),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
+                        Text("Quero ser um apoio", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Seu perfil será salvo como cuidador neste aparelho. Isso não cria vínculo com outra pessoa.")
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(com.example.ampara.model.ContencaoRedeApoio.mensagem)
                     }
                 }
             }
 
+            val etapaFinal = step == totalSteps || (step == 5 && (eParaMesmoUsuario || opcaoOutraPessoa == "CONFIGURAR_OUTRO"))
+            if (etapaFinal) {
+                OpcoesIdentidadeOnline(
+                    online = identidadeOnline,
+                    autorizado = autorizouOnline,
+                    habilitado = !salvando,
+                    onOnline = { identidadeOnline = it; autorizouOnline = false },
+                    onAutorizacao = { autorizouOnline = it }
+                )
+            }
             if (mensagemErro != null) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
@@ -457,6 +441,7 @@ fun OnboardingScreen(
         ) {
             if (step > 1) {
                 OutlinedButton(
+                    enabled = !salvando,
                     onClick = {
                         step--
                         mensagemErro = null
@@ -466,14 +451,20 @@ fun OnboardingScreen(
                         .weight(1f)
                         .heightIn(min = 52.dp)
                 ) {
-                    Text("Voltar", fontSize = 16.sp)
+                    Text("Voltar", style = MaterialTheme.typography.labelLarge)
                 }
             }
 
             Button(
-                onClick = {
+                enabled = !salvando,
+                onClick = conclusao@{
+                    if (salvando) return@conclusao
                     val finalizing = (step == totalSteps) || (step == 5 && eParaMesmoUsuario) || (step == 5 && opcaoOutraPessoa == "CONFIGURAR_OUTRO")
 
+                    if (finalizing && identidadeOnline && !autorizouOnline) {
+                        mensagemErro = "Autorize explicitamente a criação online ou escolha continuar somente neste aparelho."
+                        return@conclusao
+                    }
                     when (step) {
                         1 -> {
                             step++
@@ -512,6 +503,7 @@ fun OnboardingScreen(
                                     altoContraste = altoContraste,
                                     eParaMesmoUsuario = eParaMesmoUsuario,
                                     ehApoiador = false,
+                                    criarIdentidadeOnline = identidadeOnline && autorizouOnline,
                                     codigoPareamento = null
                                 )
                                 onConcluirUsuarioPrincipal(dadosFinais) { erro ->
@@ -532,7 +524,8 @@ fun OnboardingScreen(
                                 altoContraste = altoContraste,
                                 eParaMesmoUsuario = eParaMesmoUsuario,
                                 ehApoiador = !eParaMesmoUsuario && opcaoOutraPessoa == "REDE_APOIO",
-                                codigoPareamento = codigoPareamento.ifBlank { null }
+                                criarIdentidadeOnline = identidadeOnline && autorizouOnline,
+                                codigoPareamento = null
                             )
 
                             if (dadosFinais.ehApoiador) {
@@ -556,7 +549,8 @@ fun OnboardingScreen(
                     .heightIn(min = 52.dp)
             ) {
                 val isUltimo = (step == totalSteps) || (step == 5 && eParaMesmoUsuario) || (step == 5 && opcaoOutraPessoa == "CONFIGURAR_OUTRO")
-                Text(if (isUltimo) "Concluir" else "Próximo", fontSize = 16.sp)
+                if (salvando) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                Text(if (salvando) "Salvando..." else if (isUltimo) "Concluir" else "Próximo", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -572,7 +566,7 @@ private fun CardOpcao(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .selectable(selected = selecionado, role = Role.RadioButton, onClick = onClick).minimumInteractiveComponentSize()
             .background(
                 if (selecionado) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 RoundedCornerShape(14.dp)

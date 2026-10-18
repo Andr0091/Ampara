@@ -3,6 +3,11 @@ package com.example.ampara.ui.screens.core.planner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,19 +44,27 @@ import com.example.ampara.ui.components.BadgeStatus
 import com.example.ampara.ui.components.BottomNavBar
 import com.example.ampara.ui.components.MainDestination
 import com.example.ampara.ui.components.MainTopAppBar
+import androidx.compose.material3.TextButton
 data class AgendaItem(
     val id: String,
     val name: String,
     val time: String,
     val type: TipoLembrete,
     val status: StatusLembrete,
-    val dosagem: String? = null
+    val dosagem: String? = null,
+    val lembreteId: String = id,
+    val prevista: String? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlannerScreen(
     items: List<AgendaItem>,
+    dateText: String? = null,
+    permissoes: @Composable () -> Unit = {},
+    onAnterior: () -> Unit = {}, onProximo: () -> Unit = {}, onHistorico: () -> Unit = {},
+    mensagem: String? = null, ocupado: Boolean = false,
+    orientacao: String? = null, onAmpliar: ((AgendaItem) -> Unit)? = null,
     onBack: () -> Unit,
     onPerfil: () -> Unit,
     onCriarLembrete: () -> Unit,
@@ -87,8 +100,21 @@ fun PlannerScreen(
             }
         }
     ) { paddingValues ->
+        Column(Modifier.padding(paddingValues)) {
+        permissoes()
+        if (dateText != null) {
+            Text(dateText, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Row(Modifier.fillMaxWidth()) {
+                TextButton(onClick = onAnterior, modifier = Modifier.weight(1f)) { Text("Dia anterior") }
+                TextButton(onClick = onProximo, modifier = Modifier.weight(1f)) { Text("Próximo dia") }
+            }
+            TextButton(onClick = onHistorico) { Text("Histórico de ocorrências") }
+        }
+        orientacao?.let { Text(it, Modifier.padding(12.dp)) }
+        if (mensagem != null) Text(mensagem, modifier = Modifier.padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite })
+        if (ocupado) Text("Gravando no aparelho...", modifier = Modifier.padding(12.dp))
         if (items.isEmpty()) {
-            EstadoVazioAgenda(modifier = Modifier.padding(paddingValues))
+            EstadoVazioAgenda()
         } else {
             val pendentes = items.filter { it.status == StatusLembrete.PENDENTE || it.status == StatusLembrete.ATRASADO }
             val concluidos = items.filter { it.status == StatusLembrete.CONCLUIDO || it.status == StatusLembrete.PERDIDO }
@@ -96,7 +122,6 @@ fun PlannerScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
                     .padding(horizontal = 20.dp),
                 contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -112,19 +137,22 @@ fun PlannerScreen(
                         )
                     }
                     items(pendentes) { item ->
+                        Column {
                         CardItemAgenda(
                             item = item,
                             onClick = { onAbrirLembrete(item) },
-                            onConfirmar = { onConfirmarLembrete(item) },
-                            onExcluir = { onExcluirLembrete(item) }
+                            onConfirmar = { if (!ocupado) onConfirmarLembrete(item) },
+                            onExcluir = { if (!ocupado) onExcluirLembrete(item) }
                         )
+                        onAmpliar?.let { ampliar -> TextButton(onClick = { ampliar(item) }) { Text("Ampliar leitura de ${item.name}") } }
+                        }
                     }
                 }
 
                 if (concluidos.isNotEmpty()) {
                     item {
                         Text(
-                            text = "Concluídos hoje",
+                            text = "Registros do dia",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.tertiary,
@@ -132,17 +160,21 @@ fun PlannerScreen(
                         )
                     }
                     items(concluidos) { item ->
+                        Column {
                         CardItemAgenda(
                             item = item,
                             onClick = { onAbrirLembrete(item) },
-                            onConfirmar = { onConfirmarLembrete(item) },
-                            onExcluir = { onExcluirLembrete(item) }
+                            onConfirmar = { if (!ocupado) onConfirmarLembrete(item) },
+                            onExcluir = { if (!ocupado) onExcluirLembrete(item) }
                         )
+                        onAmpliar?.let { ampliar -> TextButton(onClick = { ampliar(item) }) { Text("Ampliar leitura de ${item.name}") } }
+                        }
                     }
                 }
             }
         }
     }
+}
 }
 
 @Composable
@@ -157,7 +189,7 @@ private fun CardItemAgenda(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = "Editar lembrete", onClick = onClick).minimumInteractiveComponentSize()
             .background(
                 if (ehConcluido) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 RoundedCornerShape(14.dp)
@@ -186,13 +218,15 @@ private fun CardItemAgenda(
                 fontWeight = if (ehConcluido) FontWeight.Bold else FontWeight.Normal,
                 color = if (ehConcluido) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
             )
+            if (item.status == StatusLembrete.ATRASADO) Text("Atrasado", color = MaterialTheme.colorScheme.secondary)
+            Text("ID: ${item.lembreteId}", style = MaterialTheme.typography.labelSmall)
             val subtext = if (!item.dosagem.isNullOrBlank()) "${item.time} - ${item.dosagem}" else item.time
             Text(text = subtext, style = MaterialTheme.typography.bodyMedium, color = if (ehConcluido) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         when (item.status) {
-            StatusLembrete.PENDENTE -> {
-                IconButton(onClick = onConfirmar) {
+            StatusLembrete.PENDENTE, StatusLembrete.ATRASADO -> {
+                IconButton(onClick = onConfirmar, enabled = item.prevista != null) {
                     Icon(
                         painter = painterResource(id = R.drawable.check_circle),
                         contentDescription = "Confirmar ${item.name}",
@@ -201,7 +235,6 @@ private fun CardItemAgenda(
                 }
             }
             StatusLembrete.CONCLUIDO -> BadgeStatus(texto = "Concluído", cor = MaterialTheme.colorScheme.tertiary, iconeId = R.drawable.check_circle)
-            StatusLembrete.ATRASADO -> BadgeStatus(texto = "Atrasado", cor = MaterialTheme.colorScheme.secondary, iconeId = R.drawable.schedule)
             StatusLembrete.PERDIDO -> BadgeStatus(texto = "Perdido", cor = MaterialTheme.colorScheme.error, iconeId = R.drawable.cancel)
         }
 
@@ -233,7 +266,7 @@ private fun EstadoVazioAgenda(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Nenhum lembrete cadastrado ainda",
+            text = "Nenhuma ocorrência neste dia",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center

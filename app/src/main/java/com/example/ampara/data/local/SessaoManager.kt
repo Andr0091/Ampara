@@ -1,20 +1,32 @@
 package com.example.ampara.data.local
 
 import android.content.Context
+import android.content.SharedPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SessaoManager @Inject constructor(
-    @ApplicationContext context: Context
+class SessaoManager internal constructor(
+    private val prefs: SharedPreferences
 ) {
-    private val prefs = context.getSharedPreferences("ampara_sessao_prefs", Context.MODE_PRIVATE)
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(
+        context.getSharedPreferences("ampara_sessao_prefs", Context.MODE_PRIVATE)
+    )
+
+    private val _usuarioIdState = MutableStateFlow(prefs.getString("usuario_id_atual", null))
+    val usuarioIdState = _usuarioIdState.asStateFlow()
 
     var usuarioIdAtual: String?
-        get() = prefs.getString("usuario_id_atual", null)
+        get() = _usuarioIdState.value
         set(value) {
-            prefs.edit().putString("usuario_id_atual", value).apply()
+            val edicao = prefs.edit().putString("usuario_id_atual", value)
+            if (value != _usuarioIdState.value) edicao.putBoolean("modo_apoiador_ativo", false)
+            edicao.apply()
+            _usuarioIdState.value = value
         }
 
     var modoApoiadorAtivo: Boolean
@@ -25,5 +37,6 @@ class SessaoManager @Inject constructor(
 
     fun encerarSessao() {
         prefs.edit().clear().apply()
+        _usuarioIdState.value = null
     }
 }

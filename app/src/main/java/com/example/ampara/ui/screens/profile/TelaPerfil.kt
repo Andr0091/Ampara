@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -54,7 +55,8 @@ fun ProfileScreen(
     onSupportNetwork: () -> Unit,
     onTerms: () -> Unit,
     onSignOut: () -> Unit,
-    onNavigate: (MainDestination) -> Unit
+    onNavigate: (MainDestination) -> Unit,
+    onOnlineIdentity: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -86,6 +88,7 @@ fun ProfileScreen(
         bottomBar = {
             BottomNavBar(
                 currentDestination = MainDestination.SETTINGS,
+                isApoiador = isApoiador,
                 onNavigate = onNavigate
             )
         }
@@ -107,62 +110,33 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+            ProfileItem(
+                title = "Identidade online",
+                description = "Conectar ou verificar o vínculo sem alterar seus dados locais",
+                iconId = R.drawable.lock,
+                onClick = onOnlineIdentity
+            )
+            Spacer(modifier = Modifier.height(16.dp))
 
-            if (!isApoiador) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ProfileItem(
-                        title = "Dados Pessoais",
-                        description = "Atualize suas informações de contato",
-                        iconId = R.drawable.person,
-                        onClick = onPersonalData
-                    )
-                    ProfileItem(
-                        title = "Acessibilidade",
-                        description = "Ajuste o tamanho do texto e contraste",
-                        iconId = R.drawable.accessibility_new,
-                        onClick = onAccessibility
-                    )
-                    ProfileItem(
-                        title = "Voz e Saudações",
-                        description = "Configure como a Ara fala com você",
-                        iconId = R.drawable.record_voice_over,
-                        onClick = onVoiceSettings
-                    )
-                    ProfileItem(
-                        title = "Rede de Apoio",
-                        description = "Gerencie seus contatos de emergência",
-                        iconId = R.drawable.group,
-                        onClick = onSupportNetwork
-                    )
-                    ProfileItem(
-                        title = "Termos e Privacidade",
-                        description = "Leia sobre como protegemos seus dados",
-                        iconId = R.drawable.privacy_tip,
-                        onClick = onTerms
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = "Modo Apoiador ativo. As configurações pessoais do usuário assistido são gerenciadas individualmente pelo perfil principal.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
+            ProfileItem(
+                title = "Dados Pessoais",
+                description = "Consulte e atualize seus próprios dados",
+                iconId = R.drawable.person,
+                onClick = onPersonalData
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ProfileItem("Acessibilidade", "Ajuste seu texto, contraste e tema neste aparelho",
+                    R.drawable.accessibility_new, onAccessibility)
+                if (!isApoiador) ProfileItem("Voz e Saudações", "Volume e preferências; leitura em voz alta indisponível",
+                    R.drawable.record_voice_over, onVoiceSettings)
+                ProfileItem("Rede de Apoio", "Vínculos e acompanhamento remoto indisponíveis",
+                    R.drawable.group, onSupportNetwork)
+                ProfileItem("Termos e Privacidade", "Leia sobre como protegemos seus dados",
+                    R.drawable.privacy_tip, onTerms)
+                if (isApoiador) Text("Dados Pessoais e preferências pertencem somente à sua conta local.")
             }
+            Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = onSignOut,
@@ -173,7 +147,7 @@ fun ProfileScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.logout),
@@ -215,7 +189,7 @@ private fun ProfileItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .padding(14.dp),

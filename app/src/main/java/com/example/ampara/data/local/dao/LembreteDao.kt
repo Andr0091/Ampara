@@ -10,6 +10,11 @@ import com.example.ampara.data.local.entity.LembreteEntity
 
 @Dao
 interface LembreteDao {
+    @Query("SELECT * FROM lembretes WHERE usuarioId = :usuarioId ORDER BY criadoEm, id")
+    fun observar(usuarioId: String): kotlinx.coroutines.flow.Flow<List<LembreteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirNovo(lembrete: LembreteEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun inserir(lembrete: LembreteEntity)

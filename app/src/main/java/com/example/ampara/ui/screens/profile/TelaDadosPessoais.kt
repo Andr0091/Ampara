@@ -1,231 +1,131 @@
 package com.example.ampara.ui.screens.profile
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.ampara.R
+import com.example.ampara.data.local.entity.UsuarioEntity
+import com.example.ampara.data.repository.UsuarioRepository
+import com.example.ampara.ui.components.TopBackButtonBar
 import com.example.ampara.ui.theme.textFieldColors
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 fun DadosPessoaisScreen(
-    nomeInicial: String = "",
-    sobrenomeInicial: String = "",
-    emailInicial: String = "",
+    usuario: UsuarioEntity,
     onBack: () -> Unit,
-    onSalvar: (nome: String, sobrenome: String, email: String, onResultado: (Boolean, String?) -> Unit) -> Unit
+    onSalvar: (String, String, String?, (Boolean, String?) -> Unit) -> Unit
 ) {
-    var nome by remember { mutableStateOf(nomeInicial) }
-    var sobrenome by remember { mutableStateOf(sobrenomeInicial) }
-    var email by remember { mutableStateOf(emailInicial) }
-    var mensagemSucesso by remember { mutableStateOf<String?>(null) }
-
+    var nome by rememberSaveable(usuario.id) { mutableStateOf(usuario.nome) }
+    var sobrenome by rememberSaveable(usuario.id) { mutableStateOf(usuario.sobrenome) }
+    var telefone by rememberSaveable(usuario.id) { mutableStateOf(usuario.telefone.orEmpty()) }
+    var mensagem by rememberSaveable(usuario.id) { mutableStateOf<String?>(null) }
+    var erro by rememberSaveable(usuario.id) { mutableStateOf(false) }
     var salvando by remember { mutableStateOf(false) }
-    var mensagemErro by remember { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(enabled = salvando) {}
+    val foco = LocalFocusManager.current
+    val telefoneEditavel = usuario.senha.isNullOrBlank()
+    val telefoneValido = UsuarioRepository.telefoneValido(telefone)
+    val alterado = nome.trim() != usuario.nome || sobrenome.trim() != usuario.sobrenome ||
+        telefone.trim() != usuario.telefone.orEmpty()
+    fun limparMensagem() { mensagem = null }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = "Ampara",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.arrow_back),
-                                contentDescription = "Voltar",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
-            }
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "Dados Pessoais",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            if (mensagemSucesso != null || mensagemErro != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = mensagemSucesso ?: mensagemErro.orEmpty(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (mensagemErro != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Column {
-                    Text(text = "Nome", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = nome,
-                        onValueChange = {
-                            nome = it
-                            mensagemSucesso = null
-                            mensagemErro = null
-                        },
-                        enabled = !salvando,
-                        singleLine = true,
-                        colors = textFieldColors(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Column {
-                    Text(text = "Sobrenome", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = sobrenome,
-                        onValueChange = {
-                            sobrenome = it
-                            mensagemSucesso = null
-                            mensagemErro = null
-                        },
-                        enabled = !salvando,
-                        singleLine = true,
-                        colors = textFieldColors(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Column {
-                    Text(text = "E-mail / Telefone", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = {
-                            email = it
-                            mensagemSucesso = null
-                            mensagemErro = null
-                        },
-                        enabled = !salvando,
-                        singleLine = true,
-                        colors = textFieldColors(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = {
-                    if (!salvando) {
-                        salvando = true
-                        mensagemSucesso = null
-                        mensagemErro = null
-                        onSalvar(nome, sobrenome, email) { sucesso, erro ->
-                            salvando = false
-                            if (sucesso) {
-                                mensagemSucesso = "Dados pessoais atualizados com sucesso."
-                            } else {
-                                mensagemErro = erro ?: "Não foi possível salvar os dados pessoais."
+        modifier = Modifier.imePadding(),
+        topBar = { Column(Modifier.statusBarsPadding()) { TopBackButtonBar { if (!salvando) onBack() } } },
+        bottomBar = {
+            Surface(tonalElevation = 3.dp) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
+                    mensagem?.let {
+                        Text(it, color = if (erro) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(bottom = 8.dp).semantics {
+                                liveRegion = LiveRegionMode.Polite
+                            })
+                    }
+                    Button(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        enabled = !salvando && alterado && nome.isNotBlank() && telefoneValido,
+                        onClick = {
+                            if (!salvando) {
+                                foco.clearFocus()
+                                salvando = true
+                                mensagem = null
+                                onSalvar(nome, sobrenome, telefone.trim().takeIf { it.isNotEmpty() }) { sucesso, falha ->
+                                    salvando = false
+                                    erro = !sucesso
+                                    mensagem = if (sucesso) "Dados pessoais salvos." else falha ?: "Não foi possível salvar. Tente novamente."
+                                }
                             }
                         }
+                    ) {
+                        Text(if (salvando) "Salvando alterações…" else "Salvar alterações")
                     }
+                }
+            }
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)
+                .verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("Dados Pessoais", style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() })
+            Text("Informações pessoais", style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() })
+            OutlinedTextField(
+                value = nome, onValueChange = { nome = it; limparMensagem() },
+                label = { Text("Nome") }, singleLine = true, enabled = !salvando,
+                isError = nome.isBlank(),
+                supportingText = { if (nome.isBlank()) Text("Informe o nome.") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = sobrenome, onValueChange = { sobrenome = it; limparMensagem() },
+                label = { Text("Sobrenome") }, singleLine = true, enabled = !salvando,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = telefone, onValueChange = { telefone = it; limparMensagem() },
+                label = { Text("Telefone") }, singleLine = true, readOnly = !telefoneEditavel,
+                enabled = !salvando, isError = !telefoneValido,
+                supportingText = {
+                    Text(when {
+                        !telefoneValido -> "Informe de 10 a 15 dígitos ou deixe em branco."
+                        !telefoneEditavel -> "Telefone de acesso. Alteração exige verificação de identidade."
+                        else -> "Opcional. Inclua o DDD."
+                    })
                 },
-                enabled = nome.isNotBlank() && !salvando,
-                shape = RoundedCornerShape(percent = 50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            ) {
-                if (salvando) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else Icon(
-                    painter = painterResource(id = R.drawable.save),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(20.dp)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
+                colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
+            )
+            Text("Informações da conta", style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() })
+            if (usuario.email.isNullOrBlank()) {
+                Text("E-mail não informado.")
+            } else {
+                OutlinedTextField(
+                    value = usuario.email, onValueChange = {}, readOnly = true,
+                    label = { Text("E-mail cadastrado") },
+                    supportingText = { Text("Alteração exige verificação de identidade.") },
+                    colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = if (salvando) "Salvando..." else "Salvar Dados", style = MaterialTheme.typography.labelLarge)
+            }
+            usuario.dataNascimento?.takeIf { it.isNotBlank() }?.let {
+                Text("Informações complementares", style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.semantics { heading() })
+                Text("Data de nascimento: $it")
             }
         }
     }
-}
-
-@Composable
-@Preview
-private fun DadosPessoaisPreview() {
-    DadosPessoaisScreen(onBack = {}, onSalvar = { _, _, _, resultado -> resultado(true, null) })
 }

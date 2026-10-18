@@ -1,5 +1,6 @@
 package com.example.ampara.ui.screens.lembretes
 
+import androidx.activity.compose.BackHandler
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.animation.AnimatedVisibility
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +52,11 @@ import com.example.ampara.R
 import com.example.ampara.model.enums.TipoLembrete
 import com.example.ampara.ui.theme.textFieldColors
 import java.util.Calendar
+import com.example.ampara.model.DadosLembrete
+import androidx.compose.runtime.saveable.rememberSaveable
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import androidx.compose.foundation.layout.imePadding
 
 enum class RecurrenceOption(val label: String) {
     ONCE("Apenas uma vez"),
@@ -60,14 +67,19 @@ enum class RecurrenceOption(val label: String) {
 @Composable
 fun CreateReminderScreen(
     onBack: () -> Unit,
-    onSaveLembrete: (nome: String, tipo: TipoLembrete, dosagem: String?, horario: String) -> Unit = { _, _, _, _ -> }
+    inicial: DadosLembrete? = null,
+    salvando: Boolean = false,
+    erro: String? = null,
+    onSaveLembrete: (DadosLembrete) -> Unit = {}
 ) {
-    var name by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf(TipoLembrete.MEDICAMENTO) }
-    var dosage by remember { mutableStateOf("") }
-    var startDate by remember { mutableStateOf("") }
-    var time by remember { mutableStateOf("") }
-    var recurrence by remember { mutableStateOf(RecurrenceOption.ONCE) }
+    BackHandler(enabled = salvando) {}
+    var name by rememberSaveable { mutableStateOf(inicial?.nome ?: "") }
+    var type by rememberSaveable { mutableStateOf(TipoLembrete.valueOf(inicial?.tipo ?: "MEDICAMENTO")) }
+    var dosage by rememberSaveable { mutableStateOf(inicial?.dosagem ?: "") }
+    var observacoes by rememberSaveable { mutableStateOf(inicial?.observacoes ?: "") }
+    var startDate by rememberSaveable { mutableStateOf(inicial?.data ?: LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/uuuu"))) }
+    var time by rememberSaveable { mutableStateOf(inicial?.horario ?: "") }
+    var recurrence by rememberSaveable { mutableStateOf(if (inicial?.diario == true) RecurrenceOption.EVERY_DAY else RecurrenceOption.ONCE) }
     var isDropdownExpanded by remember { mutableStateOf(false) }
     var timeErrorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -110,7 +122,7 @@ fun CreateReminderScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            text = "Criar Lembrete",
+                            text = if (inicial == null) "Criar Lembrete" else "Editar Lembrete",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -135,6 +147,7 @@ fun CreateReminderScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp)
         ) {
@@ -149,6 +162,7 @@ fun CreateReminderScreen(
 
                 LabeledField("Nome do lembrete") {
                     OutlinedTextField(
+                            enabled = !salvando,
                         value = name,
                         onValueChange = { name = it },
                         placeholder = { Text("Ex: Tomar Remédio da Pressão") },
@@ -164,14 +178,14 @@ fun CreateReminderScreen(
                             text = "Medicamento",
                             iconId = R.drawable.medication,
                             isSelected = type == TipoLembrete.MEDICAMENTO,
-                            onClick = { type = TipoLembrete.MEDICAMENTO },
+                            onClick = { if (!salvando) type = TipoLembrete.MEDICAMENTO },
                             modifier = Modifier.weight(1f)
                         )
                         TypeToggleButton(
                             text = "Compromisso",
                             iconId = R.drawable.event,
                             isSelected = type == TipoLembrete.COMPROMISSO,
-                            onClick = { type = TipoLembrete.COMPROMISSO },
+                            onClick = { if (!salvando) type = TipoLembrete.COMPROMISSO },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -180,6 +194,7 @@ fun CreateReminderScreen(
                 AnimatedVisibility(visible = type == TipoLembrete.MEDICAMENTO) {
                     LabeledField("Dosagem (Opcional)") {
                         OutlinedTextField(
+                            enabled = !salvando,
                             value = dosage,
                             onValueChange = { dosage = it },
                             placeholder = { Text("Ex: 1 comprimido") },
@@ -190,16 +205,17 @@ fun CreateReminderScreen(
                     }
                 }
 
-                AnimatedVisibility(visible = recurrence == RecurrenceOption.ONCE) {
+                Column {
                     LabeledField("Data de início") {
                         OutlinedTextField(
+                            enabled = !salvando,
                             value = startDate,
                             onValueChange = { input ->
                                 startDate = formatarDataInput(input)
                             },
                             placeholder = { Text("dd / mm / aaaa") },
                             trailingIcon = {
-                                IconButton(onClick = { datePickerDialog.show() }) {
+                                IconButton(enabled = !salvando, onClick = { datePickerDialog.show() }) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.calendar_month),
                                         contentDescription = "Selecionar data no calendário",
@@ -217,6 +233,7 @@ fun CreateReminderScreen(
                 LabeledField("Horário") {
                     Column {
                         OutlinedTextField(
+                            enabled = !salvando,
                             value = time,
                             onValueChange = { input ->
                                 time = normalizarHorarioInput(input)
@@ -226,7 +243,7 @@ fun CreateReminderScreen(
                             },
                             placeholder = { Text("HH:mm") },
                             trailingIcon = {
-                                IconButton(onClick = { timePickerDialog.show() }) {
+                                IconButton(enabled = !salvando, onClick = { timePickerDialog.show() }) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.schedule),
                                         contentDescription = "Selecionar horário",
@@ -252,9 +269,10 @@ fun CreateReminderScreen(
                 LabeledField("Recorrência") {
                     ExposedDropdownMenuBox(
                         expanded = isDropdownExpanded,
-                        onExpandedChange = { isDropdownExpanded = it }
+                        onExpandedChange = { if (!salvando) isDropdownExpanded = it }
                     ) {
                         OutlinedTextField(
+                            enabled = !salvando,
                             value = recurrence.label,
                             onValueChange = {},
                             readOnly = true,
@@ -288,18 +306,29 @@ fun CreateReminderScreen(
                 }
             }
 
+            if (inicial != null) Text("A edição altera a programação futura. Ocorrências vencidas ou já registradas conservam seus dados.")
+            LabeledField("Observações / descrição (opcional)") {
+                OutlinedTextField(value = observacoes, onValueChange = { observacoes = it },
+                    enabled = !salvando, modifier = Modifier.fillMaxWidth(), colors = textFieldColors())
+            }
+            if (timeErrorMessage != null) Text(timeErrorMessage!!, color = MaterialTheme.colorScheme.error)
+            if (erro != null) Text(erro, color = MaterialTheme.colorScheme.error)
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
                 onClick = {
+                    if (salvando) return@Button
                     val horarioFinal = normalizarHorarioInput(time)
                     if (validarHorario(horarioFinal)) {
-                        onSaveLembrete(name, type, dosage.ifBlank { null }, horarioFinal)
+                        val dados = DadosLembrete(name, type.name, dosage.ifBlank { null }, observacoes.ifBlank { null },
+                            startDate, horarioFinal, recurrence == RecurrenceOption.EVERY_DAY)
+                        try { dados.programacao(); onSaveLembrete(dados) }
+                        catch (e: IllegalArgumentException) { timeErrorMessage = e.message }
                     } else {
                         timeErrorMessage = "Horário inválido (use HH:mm de 00:00 a 23:59)"
                     }
                 },
-                enabled = name.isNotBlank() && time.isNotBlank() && timeErrorMessage == null,
+                enabled = !salvando && name.isNotBlank() && time.isNotBlank(),
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -309,7 +338,7 @@ fun CreateReminderScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.save),
@@ -318,7 +347,7 @@ fun CreateReminderScreen(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Salvar lembrete", style = MaterialTheme.typography.labelLarge)
+                Text(text = if (salvando) "Salvando..." else "Salvar lembrete", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -396,5 +425,5 @@ private fun TypeToggleButton(
 @Composable
 @Preview
 private fun CreateReminderPreview() {
-    CreateReminderScreen(onBack = {}, onSaveLembrete = { _, _, _, _ -> })
+    CreateReminderScreen(onBack = {}, onSaveLembrete = {})
 }

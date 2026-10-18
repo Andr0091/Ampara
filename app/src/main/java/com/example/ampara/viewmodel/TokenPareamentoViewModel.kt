@@ -12,9 +12,6 @@ class TokenPareamentoViewModel @Inject constructor(
     private val repository: TokenPareamentoRepository
 ) : ViewModel() {
 
-    fun gerarToken(usuarioId: String) {
-        viewModelScope.launch {
-            repository.gerarTokenPareamento(usuarioId)
-        }
-    }
+    val indisponibilidade = com.example.ampara.model.ContencaoRedeApoio.mensagem
+    fun gerarToken(usuarioId: String) = Unit // Sem chamada remota durante a contenção.
 }

@@ -45,8 +45,10 @@ data class HistoryItem(
     val id: String,
     val name: String,
     val dateText: String,
-    val type: TipoLembrete,
-    val status: StatusLembrete
+    val type: TipoLembrete?,
+    val status: StatusLembrete?,
+    val lembreteId: String = id,
+    val estadoOriginal: String? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,7 +146,7 @@ private fun CardHistorico(item: HistoryItem) {
         ) {
             Icon(
                 painter = painterResource(
-                    id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else R.drawable.event
+                    id = if (item.type == TipoLembrete.MEDICAMENTO) R.drawable.medication else if (item.type == null) R.drawable.info else R.drawable.event
                 ),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
@@ -154,6 +156,7 @@ private fun CardHistorico(item: HistoryItem) {
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = item.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Lembrete: ${item.lembreteId}\nOcorrência: ${item.id}", style = MaterialTheme.typography.labelSmall)
             Text(text = item.dateText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(modifier = Modifier.width(8.dp))
@@ -161,7 +164,8 @@ private fun CardHistorico(item: HistoryItem) {
             StatusLembrete.CONCLUIDO -> BadgeStatus("Concluído", MaterialTheme.colorScheme.tertiary, R.drawable.check_circle)
             StatusLembrete.ATRASADO -> BadgeStatus("Atrasado", MaterialTheme.colorScheme.secondary, R.drawable.schedule)
             StatusLembrete.PERDIDO -> BadgeStatus("Perdido", MaterialTheme.colorScheme.error, R.drawable.cancel)
-            StatusLembrete.PENDENTE -> Unit
+            StatusLembrete.PENDENTE -> Text("Pendente")
+            null -> Text(item.estadoOriginal ?: "Estado não registrado")
         }
     }
 }

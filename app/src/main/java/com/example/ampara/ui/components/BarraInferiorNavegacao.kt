@@ -31,6 +31,7 @@ enum class MainDestination { HOME, PLANNER, ARA, SETTINGS }
 fun BottomNavBar(
     currentDestination: MainDestination,
     onNavigate: (MainDestination) -> Unit,
+    isApoiador: Boolean = false,
 ) {
     // A grade só é usada quando a fonte interna do Ampara está em EXTRA_GRANDE.
     val tamanhoExtraGrande = amparaTypography(FontScale.EXTRA_GRANDE).labelMedium.fontSize
@@ -39,6 +40,14 @@ fun BottomNavBar(
     val fonteMediaOuGrande = MaterialTheme.typography.labelMedium.fontSize >=
             amparaTypography(FontScale.MEDIO).labelMedium.fontSize
 
+    if (isApoiador) {
+        NavigationBar(modifier = Modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
+            ItemNav("Início", R.drawable.home, MainDestination.HOME, currentDestination, onNavigate)
+            ItemNav("Rede de Apoio", R.drawable.group, MainDestination.ARA, currentDestination, onNavigate, quebrarLabel = true)
+            ItemNav("Configurações", R.drawable.settings, MainDestination.SETTINGS, currentDestination, onNavigate, quebrarLabel = true)
+        }
+        return
+    }
     Box(modifier = Modifier.fillMaxWidth()) {
         if (usarGrade) {
             Column(

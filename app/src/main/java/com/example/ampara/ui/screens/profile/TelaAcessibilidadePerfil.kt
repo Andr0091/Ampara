@@ -3,6 +3,12 @@ package com.example.ampara.ui.screens.perfil
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.*
+import com.example.ampara.model.enums.PerfilAcessibilidade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,46 +57,11 @@ import com.example.ampara.ui.theme.AcessibilidadeFeedbackUtils
 import com.example.ampara.ui.theme.FontScale
 import com.example.ampara.viewmodel.OperacaoStatus
 
-enum class TamanhoFonteOpcao(val rotulo: String, val scale: FontScale) {
-    PEQUENO("P", FontScale.PEQUENO),
-    MEDIO("M", FontScale.MEDIO),
-    GRANDE("G", FontScale.GRANDE),
-    EXTRA_GRANDE("EG", FontScale.EXTRA_GRANDE)
-}
-
-enum class PerfilAcessibilidade(
-    val valorBanco: String,
-    val titulo: String,
-    val descricao: String,
-    val iconeId: Int
-) {
-    FOCO_VISUAL(
-        "foco_visual", "Foco Visual / Cego",
-        "Amplia textos e botões, ativa leitor de tela e suporte a TalkBack.",
-        R.drawable.visibility
-    ),
-    FOCO_AUDITIVO(
-        "foco_auditivo", "Foco Auditivo",
-        "Ativa legendas em todas as mídias, transcrição e alertas visuais.",
-        R.drawable.hearing
-    ),
-    FOCO_MOTOR(
-        "foco_motor", "Foco Motor",
-        "Aumenta o tempo de resposta e áreas de toque.",
-        R.drawable.touch_app
-    );
-
-    companion object {
-        fun deStringBanco(valor: String?): PerfilAcessibilidade {
-            if (valor.isNullOrBlank()) return FOCO_MOTOR
-            return when (valor.lowercase().trim()) {
-                "foco_visual", "deficiencia_visual", "visual", "cego" -> FOCO_VISUAL
-                "foco_auditivo", "deficiencia_auditiva", "auditiva", "surdo" -> FOCO_AUDITIVO
-                "foco_motor", "deficiencia_motora", "motora" -> FOCO_MOTOR
-                else -> FOCO_MOTOR
-            }
-        }
-    }
+enum class TamanhoFonteOpcao(val rotulo: String, val scale: FontScale, val descricao: String) {
+    PEQUENO("P", FontScale.PEQUENO, "Pequeno"),
+    MEDIO("M", FontScale.MEDIO, "Médio"),
+    GRANDE("G", FontScale.GRANDE, "Grande"),
+    EXTRA_GRANDE("EG", FontScale.EXTRA_GRANDE, "Extra grande")
 }
 
 data class ConfiguracoesAcessibilidade(
@@ -105,6 +76,7 @@ data class ConfiguracoesAcessibilidade(
 fun AcessibilidadeScreen(
     configuracoesIniciais: ConfiguracoesAcessibilidade = ConfiguracoesAcessibilidade(),
     usuarioCarregado: Boolean = true,
+    usuarioId: String = "",
     operacaoStatus: OperacaoStatus = OperacaoStatus.Idle,
     onPreviewFonte: (FontScale) -> Unit = {},
     onPreviewContraste: (Boolean) -> Unit = {},
@@ -149,6 +121,15 @@ fun AcessibilidadeScreen(
 
     val context = LocalContext.current
 
+    var feedback by remember(usuarioId) { mutableStateOf(AcessibilidadeFeedbackUtils.ler(context, usuarioId)) }
+    var mensagemFeedback by remember(usuarioId) { mutableStateOf<String?>(null) }
+    fun guardarFeedback(novas: com.example.ampara.ui.theme.PreferenciasFeedback) {
+        if (AcessibilidadeFeedbackUtils.guardar(context, usuarioId, novas)) {
+            feedback = novas
+            mensagemFeedback = "Preferências de feedback salvas para esta conta."
+        } else mensagemFeedback = "Não foi possível salvar o feedback. Tente novamente."
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -192,11 +173,14 @@ fun AcessibilidadeScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            Text("Fonte e cores são uma prévia. Toque em Salvar Configurações para guardar as alterações na sua conta.", style = MaterialTheme.typography.bodyMedium)
+
             when (operacaoStatus) {
                 is OperacaoStatus.Sucesso -> {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .semantics { liveRegion = LiveRegionMode.Polite }
                             .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
                             .border(1.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(12.dp))
                             .padding(12.dp),
@@ -215,6 +199,7 @@ fun AcessibilidadeScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .semantics { liveRegion = LiveRegionMode.Polite }
                             .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
                             .border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(12.dp))
                             .padding(12.dp),
@@ -234,10 +219,27 @@ fun AcessibilidadeScreen(
 
             CardConfiguration(titulo = "Orientação para TalkBack (Leitor de Tela)", iconeId = R.drawable.accessibility_new) {
                 Text(
-                    text = "Para usar o leitor de tela do sistema, acesse as Configurações do Android -> Acessibilidade -> TalkBack e ative a opção. O Ampara é totalmente compatível com descrições auditivas e navegação por gestos.",
+                    text = "Para usar o leitor de tela, abra Configurações do Android → Acessibilidade → TalkBack. A ativação é uma escolha sua; selecionar um perfil no Ampara não ativa o TalkBack.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            CardConfiguration(titulo = "Sinais de interação", iconeId = R.drawable.touch_app) {
+                Text("Estes controles são salvos ao mudar, só para sua conta. Som e vibração dependem do aparelho e respeitam o silêncio, Não Perturbe e os ajustes do Android. Confirmações e erros também aparecem em texto.")
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Vibração de interação", Modifier.weight(1f))
+                    Switch(checked = feedback.tatil, enabled = usuarioCarregado && usuarioId.isNotBlank(),
+                        onCheckedChange = { guardarFeedback(feedback.copy(tatil = it)) },
+                        modifier = Modifier.semantics { contentDescription = "Vibração de interação" })
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sons de interação", Modifier.weight(1f))
+                    Switch(checked = feedback.sonoro, enabled = usuarioCarregado && usuarioId.isNotBlank(),
+                        onCheckedChange = { guardarFeedback(feedback.copy(sonoro = it)) },
+                        modifier = Modifier.semantics { contentDescription = "Sons de interação" })
+                }
+                mensagemFeedback?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             }
 
             CardConfiguration(titulo = "Tamanho da Fonte", iconeId = R.drawable.format_size) {
@@ -248,7 +250,7 @@ fun AcessibilidadeScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TamanhoFonteOpcao.entries.forEach { opcao ->
@@ -256,9 +258,9 @@ fun AcessibilidadeScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable {
-                                    tamanhoFonte = opcao
-                                }
+                                .selectable(selected = ativo, role = Role.RadioButton, onClick = { tamanhoFonte = opcao })
+                                .semantics { contentDescription = "Tamanho da fonte: ${opcao.descricao}" }
+                                .minimumInteractiveComponentSize()
                                 .background(
                                     if (ativo) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                     RoundedCornerShape(12.dp)
@@ -297,6 +299,7 @@ fun AcessibilidadeScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Switch(
                         checked = altoContraste,
+                        modifier = Modifier.semantics { contentDescription = "Alto contraste"; stateDescription = if (altoContraste) "Ativado" else "Desativado" },
                         onCheckedChange = {
                             altoContraste = it
                         },
@@ -326,6 +329,7 @@ fun AcessibilidadeScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Switch(
                         checked = modoEscuro,
+                        modifier = Modifier.semantics { contentDescription = "Modo escuro"; stateDescription = if (modoEscuro) "Ativado" else "Desativado" },
                         onCheckedChange = {
                             modoEscuro = it
                         },
@@ -342,32 +346,18 @@ fun AcessibilidadeScreen(
 
             CardConfiguration(titulo = "Perfil de Acessibilidade", iconeId = R.drawable.accessibility_new) {
                 Text(
-                    text = "Otimizações pré-configuradas para diferentes necessidades.",
+                    text = "Escolha seu perfil. Fonte, contraste e tema são ajustes independentes e serão preservados.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     PerfilAcessibilidade.entries.forEach { perfil ->
                         CardPerfilAcessibilidade(
                             perfil = perfil,
                             selecionado = perfil == perfilSelecionado,
                             onClick = {
                                 perfilSelecionado = perfil
-                                when (perfil) {
-                                    PerfilAcessibilidade.FOCO_VISUAL -> {
-                                        tamanhoFonte = TamanhoFonteOpcao.EXTRA_GRANDE
-                                        altoContraste = true
-                                    }
-                                    PerfilAcessibilidade.FOCO_AUDITIVO -> {
-                                        tamanhoFonte = TamanhoFonteOpcao.MEDIO
-                                        altoContraste = true
-                                    }
-                                    PerfilAcessibilidade.FOCO_MOTOR -> {
-                                        tamanhoFonte = TamanhoFonteOpcao.GRANDE
-                                        altoContraste = false
-                                    }
-                                }
                             }
                         )
                     }
@@ -384,8 +374,6 @@ fun AcessibilidadeScreen(
                             modoEscuro = modoEscuro
                         )
                     )
-                    val ehCego = perfilSelecionado == PerfilAcessibilidade.FOCO_VISUAL
-                    AcessibilidadeFeedbackUtils.executarVibracaoSucesso(context, ePerfilCegoOuVisual = ehCego)
                 },
                 enabled = usuarioCarregado && operacaoStatus !is OperacaoStatus.Carregando,
                 shape = RoundedCornerShape(percent = 50),
@@ -397,7 +385,7 @@ fun AcessibilidadeScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.save),
@@ -424,7 +412,8 @@ private fun CardPerfilAcessibilidade(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .selectable(selected = selecionado, role = Role.RadioButton, onClick = onClick)
+            .minimumInteractiveComponentSize()
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
             .border(
                 width = if (selecionado) 2.dp else 1.dp,
@@ -441,7 +430,12 @@ private fun CardPerfilAcessibilidade(
                 .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
         ) {
             Icon(
-                painter = painterResource(id = perfil.iconeId),
+                painter = painterResource(id = when (perfil) {
+                    PerfilAcessibilidade.VISUAL -> R.drawable.visibility
+                    PerfilAcessibilidade.AUDITION -> R.drawable.hearing
+                    PerfilAcessibilidade.MOTORA -> R.drawable.touch_app
+                    else -> R.drawable.accessibility_new
+                }),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
@@ -450,13 +444,19 @@ private fun CardPerfilAcessibilidade(
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = perfil.titulo,
+                text = perfil.label,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = perfil.descricao,
+                text = when (perfil) {
+                    PerfilAcessibilidade.PADRAO -> "Ajustes individuais para seu uso diário."
+                    PerfilAcessibilidade.ELDER -> "Leitura facilitada; ajuste a fonte e o contraste como preferir."
+                    PerfilAcessibilidade.VISUAL -> "Leitura acessível e orientação para ativar o TalkBack no Android."
+                    PerfilAcessibilidade.AUDITION -> "Informações e confirmações em texto. Transcrição indisponível."
+                    PerfilAcessibilidade.MOTORA -> "Áreas de toque ampliadas nos controles."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

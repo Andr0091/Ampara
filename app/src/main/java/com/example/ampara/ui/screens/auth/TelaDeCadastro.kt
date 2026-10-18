@@ -2,18 +2,24 @@ package com.example.ampara.ui.screens.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -36,6 +42,7 @@ import com.example.ampara.ui.components.TopBackButtonBar
 import com.example.ampara.ui.theme.textFieldColors
 @Composable
 fun RegisterScreen(
+    salvando: Boolean = false,
     onBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onCriarConta: (nome: String, sobrenome: String, email: String, senha: String, onErro: (String) -> Unit) -> Unit = { _, _, _, _, _ -> }
@@ -82,6 +89,7 @@ fun RegisterScreen(
                     mensagemErro = null
                 },
                 label = { Text("Nome") },
+                enabled = !salvando,
                 singleLine = true,
                 colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
@@ -96,6 +104,7 @@ fun RegisterScreen(
                     mensagemErro = null
                 },
                 label = { Text("Sobrenome") },
+                enabled = !salvando,
                 singleLine = true,
                 colors = textFieldColors(),
                 modifier = Modifier.fillMaxWidth()
@@ -110,6 +119,7 @@ fun RegisterScreen(
                     mensagemErro = null
                 },
                 label = { Text("E-mail") },
+                enabled = !salvando,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 colors = textFieldColors(),
@@ -125,6 +135,7 @@ fun RegisterScreen(
                     mensagemErro = null
                 },
                 label = { Text("Senha") },
+                enabled = !salvando,
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = textFieldColors(),
@@ -140,6 +151,7 @@ fun RegisterScreen(
                     mensagemErro = null
                 },
                 label = { Text("Confirmar senha") },
+                enabled = !salvando,
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = textFieldColors(),
@@ -161,11 +173,12 @@ fun RegisterScreen(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().toggleable(value = aceitouTermos, enabled = !salvando, role = Role.Checkbox, onValueChange = { aceitouTermos = it }).minimumInteractiveComponentSize()
             ) {
                 Checkbox(
+                    enabled = !salvando,
                     checked = aceitouTermos,
-                    onCheckedChange = { aceitouTermos = it },
+                    onCheckedChange = null,
                     colors = CheckboxDefaults.colors(
                         checkedColor = MaterialTheme.colorScheme.primary,
                         uncheckedColor = MaterialTheme.colorScheme.outline,
@@ -182,15 +195,15 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(22.dp))
 
             Button(
-                onClick = {
-                    val domainRegex = Regex("^[a-zA-Z0-9._%+-]+@(gmail\\.com|outlook\\.com|hotmail\\.com)$")
-                    val emailLimpo = email.trim().lowercase()
+                onClick = cadastro@{
+                    if (salvando) return@cadastro
+                    val emailLimpo = com.example.ampara.seguranca.CredenciaisLocais.normalizarEmail(email)
                     if (nome.isBlank()) {
                         mensagemErro = "Informe o seu nome."
-                    } else if (!domainRegex.matches(emailLimpo)) {
-                        mensagemErro = "Informe um e-mail válido (@gmail.com, @outlook.com ou @hotmail.com)."
-                    } else if (senha.length < 4) {
-                        mensagemErro = "A senha deve ter pelo menos 4 caracteres."
+                    } else if (!com.example.ampara.seguranca.CredenciaisLocais.emailValido(emailLimpo)) {
+                        mensagemErro = "Informe um e-mail válido."
+                    } else if (senha.isBlank() || senha.length !in 12..1024) {
+                        mensagemErro = "Use uma senha de 12 a 1024 caracteres."
                     } else if (senha != confirmarSenha) {
                         mensagemErro = "As senhas não coincidem."
                     } else {
@@ -200,17 +213,18 @@ fun RegisterScreen(
                         }
                     }
                 },
-                enabled = aceitouTermos && nome.isNotBlank(),
+                enabled = !salvando && aceitouTermos && nome.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
+                if (salvando) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 Text(
-                    text = "Criar conta",
+                    text = if (salvando) "Salvando..." else "Criar conta",
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -233,7 +247,7 @@ fun RegisterScreen(
                 text = "Entrar",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onNavigateToLogin)
+                modifier = Modifier.clickable(role = Role.Button, onClick = onNavigateToLogin).minimumInteractiveComponentSize()
             )
         }
     }

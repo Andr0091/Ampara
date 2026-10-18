@@ -139,6 +139,12 @@ fun ConfiguracoesVozScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            Text(
+                "Saudação e leitura em voz alta ainda não estão disponíveis. As preferências de voz são guardadas para uso futuro. O controle de volume ajusta a mídia do Android.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
             if (mensagemSucesso != null || mensagemErro != null) {
                 Box(
                     modifier = Modifier
@@ -161,7 +167,7 @@ fun ConfiguracoesVozScreen(
             CardConfiguracao(titulo = "Interação Básica") {
                 LinhaComSwitch(
                     titulo = "Saudação automática",
-                    descricao = "Ara dirá \"Olá\" ao abrir o aplicativo.",
+                    descricao = "Preferência futura de saudação (recurso indisponível).",
                     enabled = !salvando,
                     marcado = saudacaoAutomatica,
                     onMarcadoChange = {
@@ -173,7 +179,7 @@ fun ConfiguracoesVozScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
                 LinhaComSwitch(
                     titulo = "Respostas em voz",
-                    descricao = "Ara falará as respostas em voz alta.",
+                    descricao = "Preferência futura de leitura em voz alta (indisponível).",
                     enabled = !salvando,
                     marcado = respostasEmVoz,
                     onMarcadoChange = {
@@ -184,7 +190,7 @@ fun ConfiguracoesVozScreen(
                 )
             }
 
-            CardConfiguracao(titulo = "Ajustes de Áudio e Amplificação") {
+            CardConfiguracao(titulo = "Volume da mídia e preferências de fala") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -224,7 +230,7 @@ fun ConfiguracoesVozScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Text(text = "Velocidade da fala", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(text = "Velocidade preferida (voz indisponível)", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = "Lento", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -250,7 +256,7 @@ fun ConfiguracoesVozScreen(
 
             CardConfiguracao {
                 Text(
-                    text = "O que ler em voz alta automaticamente?",
+                    text = "Preferências futuras de leitura em voz alta",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
