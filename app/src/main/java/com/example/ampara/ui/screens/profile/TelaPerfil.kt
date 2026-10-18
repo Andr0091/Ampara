@@ -56,35 +56,11 @@ fun ProfileScreen(
     onTerms: () -> Unit,
     onSignOut: () -> Unit,
     onNavigate: (MainDestination) -> Unit,
-    onOnlineIdentity: () -> Unit = {}
+    avisos: @Composable () -> Unit = {}
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = if (isApoiador) "Perfil do Apoiador" else "Ampara",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.arrow_back),
-                                contentDescription = "Voltar",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
-            }
-        },
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(title = "Ajustes", onBack = onBack) },
         bottomBar = {
             BottomNavBar(
                 currentDestination = MainDestination.SETTINGS,
@@ -111,14 +87,6 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
             ProfileItem(
-                title = "Identidade online",
-                description = "Conectar ou verificar o vínculo sem alterar seus dados locais",
-                iconId = R.drawable.lock,
-                onClick = onOnlineIdentity
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            ProfileItem(
                 title = "Dados Pessoais",
                 description = "Consulte e atualize seus próprios dados",
                 iconId = R.drawable.person,
@@ -136,13 +104,14 @@ fun ProfileScreen(
                     R.drawable.privacy_tip, onTerms)
                 if (isApoiador) Text("Dados Pessoais e preferências pertencem somente à sua conta local.")
             }
+            if (!isApoiador) avisos()
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = onSignOut,
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.error
                 ),
                 modifier = Modifier
@@ -191,8 +160,8 @@ private fun ProfileItem(
             .fillMaxWidth()
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
-            .padding(14.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -210,7 +179,7 @@ private fun ProfileItem(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(

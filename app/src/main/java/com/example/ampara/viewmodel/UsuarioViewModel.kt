@@ -15,6 +15,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import javax.inject.Inject
 
+data class EstadoDadosPessoais(val usuarioId: String? = null, val operacao: OperacaoStatus = OperacaoStatus.Idle)
+
 @HiltViewModel
 class UsuarioViewModel @Inject constructor(
     private val usuarioRepository: UsuarioRepository,
@@ -28,6 +30,9 @@ class UsuarioViewModel @Inject constructor(
 
     private var carregamentoUsuario: Job? = null
     private var gravacaoIdentidadeEmAndamento = false
+    private var gravacaoPreferenciasEmAndamento = false
+    private val _dadosPessoaisGravacao = MutableStateFlow(EstadoDadosPessoais())
+    val dadosPessoaisGravacao = _dadosPessoaisGravacao.asStateFlow()
 
     fun limparUsuarioEmMemoria() {
         carregamentoUsuario?.cancel()
@@ -37,6 +42,7 @@ class UsuarioViewModel @Inject constructor(
     }
 
     fun carregarUsuario(usuarioId: String) {
+        if ((gravacaoIdentidadeEmAndamento || gravacaoPreferenciasEmAndamento) && _usuarioState.value?.id == usuarioId) return
         carregamentoUsuario?.cancel()
         if (_usuarioState.value?.id != usuarioId) _usuarioState.value = null
         carregamentoUsuario = viewModelScope.launch {
@@ -167,45 +173,32 @@ class UsuarioViewModel @Inject constructor(
 
 
 
-    fun atualizarUsuario(
-        usuario: UsuarioEntity,
-        onConcluido: ((Boolean, String?) -> Unit)? = null
-    ) {
+    fun atualizarUsuario(usuario: UsuarioEntity, onConcluido: ((Boolean, String?) -> Unit)? = null) {
+        if (gravacaoPreferenciasEmAndamento) {
+            onConcluido?.invoke(false, "Já existe um salvamento em andamento. Aguarde.")
+            return
+        }
+        gravacaoPreferenciasEmAndamento = true
+        val contextoEsperado = _usuarioState.value?.id
+        _operacaoState.value = OperacaoStatus.Carregando
         viewModelScope.launch {
-            _operacaoState.value = OperacaoStatus.Carregando
-
-            try {
-                val linhasAtualizadas = usuarioRepository.atualizarUsuarioLocal(usuario)
-
-                if (linhasAtualizadas == 0) {
-                    val mensagem = "Usuário não encontrado para atualização."
-                    _operacaoState.value = OperacaoStatus.Erro(mensagem)
-                    onConcluido?.invoke(false, mensagem)
-                    return@launch
-                }
-
-                val verificado = usuarioRepository.buscarUsuario(usuario.id)
-
-                if (verificado != null && verificado.id == usuario.id &&
-                    verificado.tamanhoFonte == usuario.tamanhoFonte && verificado.altoContraste == usuario.altoContraste &&
-                    verificado.modoEscuro == usuario.modoEscuro &&
-                    verificado.perfilAcessibilidade == usuario.perfilAcessibilidade) {
+            val resultado = try {
+                check(usuarioRepository.atualizarUsuarioLocal(usuario) == 1)
+                val verificado = checkNotNull(usuarioRepository.buscarUsuario(usuario.id))
+                check(verificado.id == usuario.id && verificado.tamanhoFonte == usuario.tamanhoFonte &&
+                    verificado.altoContraste == usuario.altoContraste && verificado.modoEscuro == usuario.modoEscuro &&
+                    verificado.perfilAcessibilidade == usuario.perfilAcessibilidade)
+                if (_usuarioState.value?.id == contextoEsperado) {
                     _usuarioState.value = verificado
-                    _operacaoState.value =
-                        OperacaoStatus.Sucesso("Configurações salvas com sucesso.")
-
-                    onConcluido?.invoke(true, null)
-                } else {
-                    val mensagem = "Os dados atualizados não foram confirmados no banco."
-                    _operacaoState.value = OperacaoStatus.Erro(mensagem)
-                    onConcluido?.invoke(false, mensagem)
-                }
-
-            } catch (e: Exception) {
-                val mensagem = "Não foi possível confirmar a operação. Tente novamente."
-                _operacaoState.value = OperacaoStatus.Erro(mensagem)
-                onConcluido?.invoke(false, mensagem)
-            }
+                    OperacaoStatus.Sucesso("Configurações salvas com sucesso.")
+                } else OperacaoStatus.Erro("A conta mudou durante a gravação.")
+            } catch (e: CancellationException) { throw e
+            } catch (_: Exception) { OperacaoStatus.Erro("Não foi possível confirmar a operação. Tente novamente.")
+            } finally { gravacaoPreferenciasEmAndamento = false }
+            // Só publicar na interface que iniciou a operação; nunca substituir a conta carregada depois.
+            if (_usuarioState.value?.id == usuario.id || _usuarioState.value?.id == contextoEsperado)
+                _operacaoState.value = resultado
+            onConcluido?.invoke(resultado is OperacaoStatus.Sucesso, (resultado as? OperacaoStatus.Erro)?.mensagem)
         }
     }
 
@@ -223,17 +216,23 @@ class UsuarioViewModel @Inject constructor(
             return
         }
         gravacaoIdentidadeEmAndamento = true
+        _dadosPessoaisGravacao.value = EstadoDadosPessoais(id, OperacaoStatus.Carregando)
         viewModelScope.launch {
             try {
                 check(sessaoAtual() == id) { "A sessão mudou." }
                 val confirmado = usuarioRepository.atualizarDadosPessoais(id, nome, sobrenome, telefone)
                 if (sessaoAtual() == id && _usuarioState.value?.id == id) {
                     _usuarioState.value = confirmado
+                    _dadosPessoaisGravacao.value = EstadoDadosPessoais(id, OperacaoStatus.Sucesso("Dados pessoais salvos."))
                     onResultado(true, null)
-                } else onResultado(false, "A sessão mudou durante o salvamento.")
+                } else {
+                    _dadosPessoaisGravacao.value = EstadoDadosPessoais(id, OperacaoStatus.Erro("A sessão mudou durante o salvamento."))
+                    onResultado(false, "A sessão mudou durante o salvamento.")
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
+                _dadosPessoaisGravacao.value = EstadoDadosPessoais(id, OperacaoStatus.Erro("Não foi possível confirmar a gravação. Seus campos foram mantidos; tente novamente."))
                 onResultado(false, "Não foi possível confirmar a gravação. Seus campos foram mantidos; tente novamente.")
             } finally {
                 gravacaoIdentidadeEmAndamento = false

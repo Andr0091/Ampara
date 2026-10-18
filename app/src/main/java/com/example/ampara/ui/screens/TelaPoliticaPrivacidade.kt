@@ -45,51 +45,17 @@ fun PrivacyPolicyScreen(
     onProfile: () -> Unit,
     onAcceptTerms: () -> Unit,
     salvando: Boolean = false,
-    erro: String? = null
+    erro: String? = null,
+    somenteLeitura: Boolean = false
 ) {
     val context = LocalContext.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = "Ampara",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack, enabled = !salvando) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.arrow_back),
-                                contentDescription = "Voltar",
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = onProfile, enabled = !salvando) {
-                            Icon(
-                                modifier = Modifier.size(34.dp),
-                                painter = painterResource(id = R.drawable.account_circle),
-                                contentDescription = "Perfil",
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        scrolledContainerColor = Color.Unspecified,
-                        navigationIconContentColor = Color.Unspecified,
-                        titleContentColor = Color.Unspecified,
-                        actionIconContentColor = Color.Unspecified
-                    )
-                )
-            }
-        }
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(
+            title = "Termos de Uso", onBack = onBack, backEnabled = !salvando,
+            onProfile = if (somenteLeitura) null else onProfile) }
+
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -203,7 +169,7 @@ fun PrivacyPolicyScreen(
                 horizontalArrangement = Arrangement.End
             ) {
                 Button(
-                    onClick = onAcceptTerms,
+                    onClick = if (somenteLeitura) onBack else onAcceptTerms,
                     enabled = !salvando,
                     shape = RoundedCornerShape(percent = 50),
                     colors = ButtonDefaults.buttonColors(
@@ -212,7 +178,7 @@ fun PrivacyPolicyScreen(
                     ),
                     modifier = Modifier.height(56.dp)
                 ) {
-                    Text(text = "Aceitar Termos", style = MaterialTheme.typography.labelLarge)
+                    Text(text = if (somenteLeitura) "Voltar ao cadastro" else "Aceitar Termos", style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         painter = painterResource(id = R.drawable.check_circle),

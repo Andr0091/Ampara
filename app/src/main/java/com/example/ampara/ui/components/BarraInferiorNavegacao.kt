@@ -25,7 +25,7 @@ import com.example.ampara.R
 import com.example.ampara.ui.theme.FontScale
 import com.example.ampara.ui.theme.amparaTypography
 
-enum class MainDestination { HOME, PLANNER, ARA, SETTINGS }
+enum class MainDestination { HOME, PLANNER, ARA, SETTINGS, HISTORY }
 
 @Composable
 fun BottomNavBar(
@@ -36,15 +36,12 @@ fun BottomNavBar(
     // A grade só é usada quando a fonte interna do Ampara está em EXTRA_GRANDE.
     val tamanhoExtraGrande = amparaTypography(FontScale.EXTRA_GRANDE).labelMedium.fontSize
     val usarGrade = MaterialTheme.typography.labelMedium.fontSize >= tamanhoExtraGrande
-    // No tamanho MEDIO ou GRANDE, "Configurações" precisa de duas linhas no celular.
-    val fonteMediaOuGrande = MaterialTheme.typography.labelMedium.fontSize >=
-            amparaTypography(FontScale.MEDIO).labelMedium.fontSize
 
     if (isApoiador) {
         NavigationBar(modifier = Modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
             ItemNav("Início", R.drawable.home, MainDestination.HOME, currentDestination, onNavigate)
             ItemNav("Rede de Apoio", R.drawable.group, MainDestination.ARA, currentDestination, onNavigate, quebrarLabel = true)
-            ItemNav("Configurações", R.drawable.settings, MainDestination.SETTINGS, currentDestination, onNavigate, quebrarLabel = true)
+            ItemNav("Ajustes", R.drawable.settings, MainDestination.SETTINGS, currentDestination, onNavigate)
         }
         return
     }
@@ -61,18 +58,18 @@ fun BottomNavBar(
                     ItemNav("Agenda", R.drawable.calendar_month, MainDestination.PLANNER, currentDestination, onNavigate)
                 }
                 Row(modifier = Modifier.fillMaxWidth().height(72.dp)) {
-                    ItemNav("Ara", R.drawable.mic, MainDestination.ARA, currentDestination, onNavigate)
-                    ItemNav("Configurações", R.drawable.settings, MainDestination.SETTINGS, currentDestination, onNavigate)
+                    ItemNav("Histórico", R.drawable.history, MainDestination.HISTORY, currentDestination, onNavigate)
+                    ItemNav("Ajustes", R.drawable.settings, MainDestination.SETTINGS, currentDestination, onNavigate)
                 }
             }
         } else {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            NavigationBar(modifier = Modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
                 ItemNav("Início", R.drawable.home, MainDestination.HOME, currentDestination, onNavigate)
                 ItemNav("Agenda", R.drawable.calendar_month, MainDestination.PLANNER, currentDestination, onNavigate)
-                ItemNav("Ara", R.drawable.mic, MainDestination.ARA, currentDestination, onNavigate)
+                ItemNav("Histórico", R.drawable.history, MainDestination.HISTORY, currentDestination, onNavigate)
                 ItemNav(
-                    "Configurações", R.drawable.settings, MainDestination.SETTINGS,
-                    currentDestination, onNavigate, quebrarLabel = fonteMediaOuGrande
+                    "Ajustes", R.drawable.settings, MainDestination.SETTINGS,
+                    currentDestination, onNavigate, quebrarLabel = false
                 )
             }
         }
@@ -116,9 +113,9 @@ private fun RowScope.ItemNav(
         },
         alwaysShowLabel = true,
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
             selectedTextColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -25,17 +25,20 @@ fun SupportNetworkScreen(
     // Somente descrições de ações. Não presume ausência de vínculos.
     var acao by remember { mutableStateOf<AcaoRedeApoio?>(null) }
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Rede de Apoio") },
-            navigationIcon = { IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.arrow_back), "Voltar")
-            } }, actions = { IconButton(onClick = onProfile) {
-                Icon(painterResource(R.drawable.account_circle), "Perfil / Configurações")
-            } }) },
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(title="Rede de Apoio",
+            onBack=onBack,onProfile=onProfile,profileDescription="Perfil / Configurações") },
         bottomBar = { BottomNavBar(MainDestination.ARA, onNavigate, isApoiador) }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { Text(ContencaoRedeApoio.mensagem, style = MaterialTheme.typography.titleMedium) }
+            item { Surface(shape=MaterialTheme.shapes.large,color=MaterialTheme.colorScheme.primaryContainer,
+                contentColor=MaterialTheme.colorScheme.onPrimaryContainer) {
+                Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Icon(painterResource(R.drawable.group),null,Modifier.size(32.dp))
+                    Text("Conexões com cuidado",style=MaterialTheme.typography.titleMedium)
+                    Text(ContencaoRedeApoio.mensagem, style = MaterialTheme.typography.bodyMedium)
+                }
+            } }
             item { Text("Ser cuidador não concede acesso aos dados de outra pessoa. A consulta está bloqueada; isso não significa que não existam vínculos.") }
             items(AcaoRedeApoio.entries) { item ->
                 OutlinedButton(onClick = { acao = item }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {

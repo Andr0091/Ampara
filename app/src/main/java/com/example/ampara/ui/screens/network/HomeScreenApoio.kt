@@ -48,31 +48,7 @@ fun HomeScreenApoio(
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = "Ampara — Cuidador",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    actions = {
-                        IconButton(onClick = onAbrirConfiguracoes) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.account_circle),
-                                contentDescription = "Perfil / Configurações",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
-            }
-        },
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(title = "Ampara — Cuidador", onProfile = onAbrirConfiguracoes, profileDescription = "Perfil / Configurações") },
         bottomBar = {
             BottomNavBar(
                 currentDestination = MainDestination.HOME,
@@ -107,7 +83,7 @@ fun HomeScreenApoio(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -190,7 +166,7 @@ private fun CardOpcaoApoio(
             .fillMaxWidth()
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

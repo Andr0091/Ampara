@@ -2,10 +2,10 @@ package com.example.ampara.model.enums
 
 enum class PerfilAcessibilidade(val perfil: String, val label: String) {
     PADRAO("padrao", "Perfil padrão"),
-    ELDER("idoso", "Idoso / Leitura facilitada"),
+    ELDER("idoso", "Idoso"),
     AUDITION("deficiencia_auditiva", "Deficiência auditiva"),
-    VISUAL("deficiencia_visual", "Deficiência visual / Leitura acessível"),
-    MOTORA("deficiencia_motora", "Deficiência motora / Toque ampliado");
+    VISUAL("deficiencia_visual", "Deficiência visual"),
+    MOTORA("deficiencia_motora", "Deficiência motora");
 
     companion object {
         fun deStringBanco(valor: String?): PerfilAcessibilidade {

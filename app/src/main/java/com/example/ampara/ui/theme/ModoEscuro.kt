@@ -1,14 +1,14 @@
 package com.example.ampara.ui.theme
 import androidx.compose.ui.graphics.Color
 
-val primaryDark = Color(31, 111, 168)
+val primaryDark = Color(151, 204, 233)
 val primaryContainerDark = Color(26, 54, 74)
-val onPrimaryDark = Color(255, 255, 255)
+val onPrimaryDark = Color(12, 48, 69)
 val linkDark = Color(124, 182, 224)
-val backgroundDark = Color(18, 18, 18)
-val surfaceDark = Color(30, 30, 30)
+val backgroundDark = Color(17, 26, 33)
+val surfaceDark = Color(26, 38, 47)
 val borderDark = Color(100, 117, 133)
-val dividerDark = Color(100, 117, 133)
+val dividerDark = Color(57, 76, 88)
 val textPrimaryDark = Color(236, 236, 236)
 val textSecondaryDark = Color(173, 173, 173)
 val successDark = Color(79, 174, 133)

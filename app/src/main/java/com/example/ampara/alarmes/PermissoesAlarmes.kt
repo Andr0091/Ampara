@@ -16,7 +16,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
-fun PermissoesAlarmes(alarmes: AlarmesLocais) {
+fun PermissoesAlarmes(alarmes: AlarmesLocais, mostrarCanal: Boolean = true) {
     val ctx = LocalContext.current
     var atualizacao by remember { mutableIntStateOf(0) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -53,7 +53,7 @@ fun PermissoesAlarmes(alarmes: AlarmesLocais) {
             }
         }) { Text("Autorizar horário exato") }
     }
-    TextButton(onClick = {
+    if (mostrarCanal) TextButton(onClick = {
         ctx.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).putExtra(Settings.EXTRA_CHANNEL_ID, AlarmesLocais.CANAL))
     }) { Text("Som e vibração dos lembretes") }

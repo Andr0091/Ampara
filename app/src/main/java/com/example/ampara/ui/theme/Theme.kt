@@ -1,6 +1,8 @@
 package com.example.ampara.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.darkColorScheme
@@ -8,6 +10,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
@@ -132,6 +138,23 @@ fun AmparaTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = coresAmpara(darkTheme, altoContraste)
+    val view = LocalView.current
+    DisposableEffect(view, colorScheme.background) {
+        val activity = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()
+        val controller = activity?.let { androidx.core.view.WindowCompat.getInsetsController(it.window, view) }
+        val statusAnterior = controller?.isAppearanceLightStatusBars
+        val navegacaoAnterior = controller?.isAppearanceLightNavigationBars
+        val fundoAnterior = activity?.window?.decorView?.background
+        activity?.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colorScheme.background.toArgb()))
+        controller?.isAppearanceLightStatusBars = colorScheme.background.luminance() > .5f
+        controller?.isAppearanceLightNavigationBars = colorScheme.background.luminance() > .5f
+        onDispose {
+            activity?.window?.setBackgroundDrawable(fundoAnterior)
+            statusAnterior?.let { controller?.isAppearanceLightStatusBars = it }
+            navegacaoAnterior?.let { controller?.isAppearanceLightNavigationBars = it }
+        }
+    }
     val toque = tamanhoMinimoToque(perfil)
     val configuracaoSistema = LocalViewConfiguration.current
     val configuracaoToque = remember(configuracaoSistema, toque) {
@@ -149,6 +172,8 @@ fun AmparaTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = amparaTypography(fontScale),
+        shapes = Shapes(extraSmall=RoundedCornerShape(8.dp), small=RoundedCornerShape(12.dp),
+            medium=RoundedCornerShape(16.dp), large=RoundedCornerShape(20.dp), extraLarge=RoundedCornerShape(28.dp)),
         content = content
     )
     }

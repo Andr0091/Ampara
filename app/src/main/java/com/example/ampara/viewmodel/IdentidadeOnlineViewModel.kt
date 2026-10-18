@@ -21,13 +21,23 @@ data class EstadoIdentidadeOnlineUi(
 @HiltViewModel
 class IdentidadeOnlineViewModel @Inject constructor(
     private val repository: IdentidadeOnlineRepository,
-    private val sessao: SessaoManager
+    private val sessao: SessaoManager,
+    private val sincronizacao: com.example.ampara.sincronizacao.SincronizacaoIdentidade
 ) : ViewModel() {
     private val _estado = MutableStateFlow(EstadoIdentidadeOnlineUi())
     val estado = _estado.asStateFlow()
     private var verificacao: Job? = null
     private var conexao: Job? = null
 
+    init {
+        viewModelScope.launch {
+            sincronizacao.motor.estados.collect { pedidos ->
+                val id = sessao.usuarioIdAtual
+                val pedido = pedidos[id] ?: return@collect
+                _estado.value = EstadoIdentidadeOnlineUi(id, pedido.estado == "ENVIANDO", pedido.mensagem, pedido.estado == "CONCLUIDO")
+            }
+        }
+    }
     fun verificar(idLocal: String?) {
         if (conexao?.isActive == true && _estado.value.idLocal == idLocal) return
         verificacao?.cancel()
@@ -38,6 +48,12 @@ class IdentidadeOnlineViewModel @Inject constructor(
             return
         }
         verificacao = viewModelScope.launch {
+            val pedido = sincronizacao.motor.estados.value[idLocal]
+            if (pedido != null && pedido.estado != "CONCLUIDO") {
+                _estado.value = EstadoIdentidadeOnlineUi(idLocal, pedido.estado == "ENVIANDO", pedido.mensagem, pedido.estado == "CONCLUIDO")
+                runCatching { sincronizacao.agendar(idLocal) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                return@launch
+            }
             val resultado = repository.verificar(idLocal)
             if (sessao.usuarioIdAtual == idLocal)
                 _estado.value = EstadoIdentidadeOnlineUi(idLocal, mensagem = resultado.mensagem, confirmado = resultado.confirmado)
@@ -46,9 +62,9 @@ class IdentidadeOnlineViewModel @Inject constructor(
 
     fun registrarSomenteLocal(idLocal: String) {
         viewModelScope.launch {
-            val registrado = repository.registrarSomenteLocal(idLocal)
+            val registrado = sincronizacao.motor.suspender(idLocal)
             if (sessao.usuarioIdAtual == idLocal) _estado.value = EstadoIdentidadeOnlineUi(idLocal,
-                mensagem = if (registrado) "Conta salva somente neste aparelho." else
+                mensagem = if (registrado) "Uso local selecionado. Solicitação online suspensa; identidade anterior preservada." else
                     "Conta local salva. Não foi possível registrar a decisão online; nenhum dado foi enviado.")
         }
     }
@@ -58,9 +74,14 @@ class IdentidadeOnlineViewModel @Inject constructor(
         verificacao?.cancel()
         _estado.value = EstadoIdentidadeOnlineUi(idLocal, carregando = true, mensagem = "Conta local salva. Verificando conexão online...")
         conexao = viewModelScope.launch {
-            val resultado = repository.conectar(idLocal, autorizado, papel)
-            if (sessao.usuarioIdAtual == idLocal)
-                _estado.value = EstadoIdentidadeOnlineUi(idLocal, mensagem = resultado.mensagem, confirmado = resultado.confirmado)
+            try {
+                if (!autorizado) return@launch
+                sincronizacao.autorizar(idLocal, papel)
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) {
+                if (sessao.usuarioIdAtual == idLocal) _estado.value = EstadoIdentidadeOnlineUi(idLocal,
+                    mensagem = "Não foi possível confirmar o agendamento. Seus dados locais continuam salvos; a solicitação, se já gravada, será retomada ao abrir sua conta.")
+            }
         }
     }
 }

@@ -12,6 +12,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
+import com.example.ampara.ui.screens.auth.onboarding.TelefoneBrasilVisual
 import androidx.compose.ui.unit.dp
 import com.example.ampara.data.local.entity.UsuarioEntity
 import com.example.ampara.data.repository.UsuarioRepository
@@ -22,14 +26,23 @@ import com.example.ampara.ui.theme.textFieldColors
 fun DadosPessoaisScreen(
     usuario: UsuarioEntity,
     onBack: () -> Unit,
-    onSalvar: (String, String, String?, (Boolean, String?) -> Unit) -> Unit
+    onSalvar: (String, String, String?, (Boolean, String?) -> Unit) -> Unit,
+    operacaoGravacao: com.example.ampara.viewmodel.OperacaoStatus = com.example.ampara.viewmodel.OperacaoStatus.Idle
 ) {
     var nome by rememberSaveable(usuario.id) { mutableStateOf(usuario.nome) }
     var sobrenome by rememberSaveable(usuario.id) { mutableStateOf(usuario.sobrenome) }
     var telefone by rememberSaveable(usuario.id) { mutableStateOf(usuario.telefone.orEmpty()) }
     var mensagem by rememberSaveable(usuario.id) { mutableStateOf<String?>(null) }
     var erro by rememberSaveable(usuario.id) { mutableStateOf(false) }
-    var salvando by remember { mutableStateOf(false) }
+    var salvandoInterno by remember { mutableStateOf(false) }
+    val salvando = salvandoInterno || operacaoGravacao is com.example.ampara.viewmodel.OperacaoStatus.Carregando
+    LaunchedEffect(operacaoGravacao) {
+        when (operacaoGravacao) {
+            is com.example.ampara.viewmodel.OperacaoStatus.Sucesso -> { mensagem = operacaoGravacao.mensagem; erro = false; salvandoInterno = false }
+            is com.example.ampara.viewmodel.OperacaoStatus.Erro -> { mensagem = operacaoGravacao.mensagem; erro = true; salvandoInterno = false }
+            else -> Unit
+        }
+    }
     androidx.activity.compose.BackHandler(enabled = salvando) {}
     val foco = LocalFocusManager.current
     val telefoneEditavel = usuario.senha.isNullOrBlank()
@@ -40,7 +53,7 @@ fun DadosPessoaisScreen(
 
     Scaffold(
         modifier = Modifier.imePadding(),
-        topBar = { Column(Modifier.statusBarsPadding()) { TopBackButtonBar { if (!salvando) onBack() } } },
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(title = "Dados Pessoais", backEnabled = !salvando, onBack = { if (!salvando) onBack() }) },
         bottomBar = {
             Surface(tonalElevation = 3.dp) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
@@ -56,10 +69,10 @@ fun DadosPessoaisScreen(
                         onClick = {
                             if (!salvando) {
                                 foco.clearFocus()
-                                salvando = true
+                                salvandoInterno = true
                                 mensagem = null
                                 onSalvar(nome, sobrenome, telefone.trim().takeIf { it.isNotEmpty() }) { sucesso, falha ->
-                                    salvando = false
+                                    salvandoInterno = false
                                     erro = !sucesso
                                     mensagem = if (sucesso) "Dados pessoais salvos." else falha ?: "Não foi possível salvar. Tente novamente."
                                 }
@@ -77,15 +90,13 @@ fun DadosPessoaisScreen(
                 .verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Dados Pessoais", style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() })
-            Text("Informações pessoais", style = MaterialTheme.typography.titleSmall,
+            Text("Mantenha seus dados de contato atualizados.", style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.semantics { heading() })
             OutlinedTextField(
                 value = nome, onValueChange = { nome = it; limparMensagem() },
                 label = { Text("Nome") }, singleLine = true, enabled = !salvando,
                 isError = nome.isBlank(),
-                supportingText = { if (nome.isBlank()) Text("Informe o nome.") },
+                supportingText = if (nome.isBlank()) ({ Text("Informe o nome.") }) else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
             )
@@ -98,6 +109,10 @@ fun DadosPessoaisScreen(
             OutlinedTextField(
                 value = telefone, onValueChange = { telefone = it; limparMensagem() },
                 label = { Text("Telefone") }, singleLine = true, readOnly = !telefoneEditavel,
+                visualTransformation = VisualTransformation { texto ->
+                    if(texto.text.all { it in '0'..'9' } && texto.length <= 11) TelefoneBrasilVisual.filter(texto)
+                    else TransformedText(texto,OffsetMapping.Identity)
+                },
                 enabled = !salvando, isError = !telefoneValido,
                 supportingText = {
                     Text(when {
@@ -111,16 +126,13 @@ fun DadosPessoaisScreen(
             )
             Text("Informações da conta", style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.semantics { heading() })
-            if (usuario.email.isNullOrBlank()) {
-                Text("E-mail não informado.")
-            } else {
-                OutlinedTextField(
-                    value = usuario.email, onValueChange = {}, readOnly = true,
-                    label = { Text("E-mail cadastrado") },
-                    supportingText = { Text("Alteração exige verificação de identidade.") },
-                    colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
-                )
-            }
+            OutlinedTextField(
+                value = usuario.email.orEmpty(), onValueChange = {}, readOnly = true,
+                label = { Text("E-mail cadastrado") },
+                placeholder = { Text("E-mail não informado") },
+                supportingText = { Text(if (usuario.email.isNullOrBlank()) "E-mail não informado. Alteração exige verificação de identidade." else "Alteração exige verificação de identidade.") },
+                colors = textFieldColors(), modifier = Modifier.fillMaxWidth()
+            )
             usuario.dataNascimento?.takeIf { it.isNotBlank() }?.let {
                 Text("Informações complementares", style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() })

@@ -36,15 +36,7 @@ fun SplashScreen(
         }
     }
 ) {
-    var currentProgress by remember { mutableFloatStateOf(0f) }
-
-    LaunchedEffect(Unit) {
-        for (i in 1..100) {
-            currentProgress = i.toFloat() / 100
-            delay(15.milliseconds) // 1.5s
-        }
-        onSplashFinished()
-    }
+    LaunchedEffect(Unit) { onSplashFinished() }
 
     Column(
         modifier = Modifier
@@ -57,25 +49,24 @@ fun SplashScreen(
         Text(
             style = MaterialTheme.typography.displayLarge,
             text = "Ampara",
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         LinearProgressIndicator(
-            progress = { currentProgress },
             modifier = Modifier
-                .fillMaxWidth(0.5f)
-                .height(12.dp),
+                .fillMaxWidth(0.7f)
+                .height(6.dp),
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
             strokeCap = StrokeCap.Round
         )
 
-        Spacer(modifier = Modifier.height(5.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleMedium,
             text = "Carregando...",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

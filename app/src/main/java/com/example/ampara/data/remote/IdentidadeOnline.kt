@@ -26,6 +26,7 @@ data class RegistroIdentidadeOnline(
     val decisoes: Map<String, String> = emptyMap(),
     val papeis: Map<String, String> = emptyMap(),
     val legadoVerificado: Boolean = false,
+    val pedidos: Map<String, PedidoIdentidade> = emptyMap(),
     val sessao: UserSession? = null
 )
 
@@ -45,10 +46,23 @@ interface ServicoIdentidadeOnline {
     suspend fun inserirPerfil(perfil: CriacaoPerfilRemoto)
 }
 
+@Serializable
+data class PedidoIdentidade(
+    val papel: String,
+    val nomeAutorizado: String,
+    val revisao: String,
+    val estado: String = "PENDENTE",
+    val tentativas: Int = 0,
+    val mensagem: String = "Alterações pendentes: vínculo mínimo de identidade."
+)
+
+enum class CodigoIdentidade { LOCAL, CONFIRMADO, SEM_REDE, RETENTAR, AUTENTICACAO, BLOQUEADO, CONTA_ALTERADA }
+
 data class ResultadoIdentidadeOnline(
     val mensagem: String,
     val confirmado: Boolean = false,
-    val remotoId: String? = null
+    val remotoId: String? = null,
+    val codigo: CodigoIdentidade = CodigoIdentidade.LOCAL
 )
 
 const val AVISO_IDENTIDADE_TEMPORARIA =

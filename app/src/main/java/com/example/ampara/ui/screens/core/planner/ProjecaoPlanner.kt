@@ -16,7 +16,6 @@ fun itemHistorico(o: Ocorrencia, agora: LocalDateTime) = HistoryItem(o.id,
     o.nome ?: "Nome original não registrado", buildString {
         append("Programado: ")
         append(o.prevista?.let(::textoData) ?: "data completa não registrada (${o.previstaOriginal})")
-        append(if (o.registrada) "\nRegistro persistido" else "\nOcorrência calculada da programação")
         append("\nConfirmação: ")
         append(o.confirmadaEm?.let { Ocorrencias.dataHora(it)?.let(::textoData) ?: "formato legado: $it" } ?: "não registrada")
         o.observacoes?.let { append("\n$it") }

@@ -61,50 +61,17 @@ fun HistoryScreen(
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = "Ampara",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.arrow_back),
-                                contentDescription = "Voltar",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = onPerfil) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.account_circle),
-                                contentDescription = "Perfil",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
-            }
-        },
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(title = "Histórico", onBack = onBack, onProfile = onPerfil) },
         bottomBar = {
             BottomNavBar(
-                currentDestination = MainDestination.PLANNER,
+                currentDestination = MainDestination.HISTORY,
                 onNavigate = onNavigate
             )
         }
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
             Text(
-                text = "Histórico de Atividades",
+                text = "Histórico de lembretes",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -134,7 +101,7 @@ private fun CardHistorico(item: HistoryItem) {
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -156,10 +123,7 @@ private fun CardHistorico(item: HistoryItem) {
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = item.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-            Text("Lembrete: ${item.lembreteId}\nOcorrência: ${item.id}", style = MaterialTheme.typography.labelSmall)
-            Text(text = item.dateText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         when (item.status) {
             StatusLembrete.CONCLUIDO -> BadgeStatus("Concluído", MaterialTheme.colorScheme.tertiary, R.drawable.check_circle)
             StatusLembrete.ATRASADO -> BadgeStatus("Atrasado", MaterialTheme.colorScheme.secondary, R.drawable.schedule)
@@ -167,6 +131,10 @@ private fun CardHistorico(item: HistoryItem) {
             StatusLembrete.PENDENTE -> Text("Pendente")
             null -> Text(item.estadoOriginal ?: "Estado não registrado")
         }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = item.dateText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
     }
 }
 

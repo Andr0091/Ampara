@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -117,31 +118,7 @@ fun CreateReminderScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = if (inicial == null) "Criar Lembrete" else "Editar Lembrete",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.arrow_back),
-                                contentDescription = "Voltar",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
-            }
-        }
+        topBar = { com.example.ampara.ui.components.MainTopAppBar(backEnabled = !salvando, title = if (inicial == null) "Criar Lembrete" else "Editar Lembrete", onBack = { if (!salvando) onBack() }) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -155,7 +132,7 @@ fun CreateReminderScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
@@ -236,12 +213,13 @@ fun CreateReminderScreen(
                             enabled = !salvando,
                             value = time,
                             onValueChange = { input ->
-                                time = normalizarHorarioInput(input)
-                                timeErrorMessage = if (time.isNotBlank() && !validarHorario(time)) {
-                                    "Horário inválido (use HH:mm de 00:00 a 23:59)"
-                                } else null
+                                // Não inserir ':' no terceiro dígito: isso deslocava a edição seguinte.
+                                time = input.filter { it in '0'..'9' || it == ':' }.take(5)
+                                timeErrorMessage = null
                             },
                             placeholder = { Text("HH:mm") },
+                            supportingText = { Text("Digite 0930 ou 09:30, ou use o relógio.") },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             trailingIcon = {
                                 IconButton(enabled = !salvando, onClick = { timePickerDialog.show() }) {
                                     Icon(
@@ -253,7 +231,7 @@ fun CreateReminderScreen(
                             },
                             singleLine = true,
                             colors = textFieldColors(),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().testTag("lembrete-horario")
                         )
                         if (timeErrorMessage != null) {
                             Spacer(modifier = Modifier.height(4.dp))
@@ -304,13 +282,12 @@ fun CreateReminderScreen(
                         }
                     }
                 }
+                OutlinedTextField(value = observacoes, onValueChange = { observacoes = it },
+                    label={Text("Observações")},minLines=3,
+                    enabled = !salvando, modifier = Modifier.fillMaxWidth(), colors = textFieldColors())
             }
 
             if (inicial != null) Text("A edição altera a programação futura. Ocorrências vencidas ou já registradas conservam seus dados.")
-            LabeledField("Observações / descrição (opcional)") {
-                OutlinedTextField(value = observacoes, onValueChange = { observacoes = it },
-                    enabled = !salvando, modifier = Modifier.fillMaxWidth(), colors = textFieldColors())
-            }
             if (timeErrorMessage != null) Text(timeErrorMessage!!, color = MaterialTheme.colorScheme.error)
             if (erro != null) Text(erro, color = MaterialTheme.colorScheme.error)
             Spacer(modifier = Modifier.height(24.dp))
@@ -351,25 +328,6 @@ fun CreateReminderScreen(
             }
         }
     }
-}
-
-private fun normalizarHorarioInput(raw: String): String {
-    val digits = raw.filter { it.isDigit() }
-    return when {
-        raw.contains(":") -> raw
-        digits.length == 4 -> "${digits.substring(0, 2)}:${digits.substring(2, 4)}"
-        digits.length == 3 -> "0${digits.substring(0, 1)}:${digits.substring(1, 3)}"
-        else -> raw
-    }
-}
-
-private fun validarHorario(horario: String): Boolean {
-    if (!horario.contains(":")) return false
-    val partes = horario.split(":")
-    if (partes.size != 2) return false
-    val hora = partes[0].toIntOrNull() ?: return false
-    val minuto = partes[1].toIntOrNull() ?: return false
-    return hora in 0..23 && minuto in 0..59
 }
 
 private fun formatarDataInput(raw: String): String {

@@ -77,38 +77,38 @@ fun PlannerScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             MainTopAppBar(
+                title = "Agenda",
                 onBack = onBack,
                 onProfile = onPerfil
             )
         },
         bottomBar = {
-            BottomNavBar(
-                currentDestination = MainDestination.PLANNER,
-                onNavigate = onNavigate
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCriarLembrete,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.add),
-                    contentDescription = "Criar lembrete"
-                )
+            Column {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End) {
+                    FloatingActionButton(onClick = onCriarLembrete, modifier = Modifier.padding(vertical = 8.dp),
+                        containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                        Icon(painterResource(R.drawable.add), "Criar lembrete")
+                    }
+                }
+                BottomNavBar(currentDestination = MainDestination.PLANNER, onNavigate = onNavigate)
             }
         }
+
     ) { paddingValues ->
         Column(Modifier.padding(paddingValues)) {
         permissoes()
         if (dateText != null) {
-            Text(dateText, modifier = Modifier.align(Alignment.CenterHorizontally))
-            Row(Modifier.fillMaxWidth()) {
-                TextButton(onClick = onAnterior, modifier = Modifier.weight(1f)) { Text("Dia anterior") }
-                TextButton(onClick = onProximo, modifier = Modifier.weight(1f)) { Text("Próximo dia") }
+            androidx.compose.material3.Surface(modifier=Modifier.padding(horizontal=20.dp,vertical=12.dp),
+                shape=MaterialTheme.shapes.large,color=MaterialTheme.colorScheme.surface,
+                border=androidx.compose.foundation.BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp),verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onAnterior, modifier = Modifier.weight(1f)) { Text("Dia anterior", textAlign = TextAlign.Center) }
+                Text(dateText, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
+                    style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary)
+                TextButton(onClick = onProximo, modifier = Modifier.weight(1f)) { Text("Próximo dia", textAlign = TextAlign.Center) }
             }
-            TextButton(onClick = onHistorico) { Text("Histórico de ocorrências") }
+            }
+            TextButton(onClick = onHistorico) { Text("Histórico de lembretes") }
         }
         orientacao?.let { Text(it, Modifier.padding(12.dp)) }
         if (mensagem != null) Text(mensagem, modifier = Modifier.padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite })
@@ -123,7 +123,7 @@ fun PlannerScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 20.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (pendentes.isNotEmpty()) {
@@ -196,7 +196,7 @@ private fun CardItemAgenda(
             )
             .border(
                 width = if (ehConcluido) 1.5.dp else 1.dp,
-                color = if (ehConcluido) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline,
+                color = if (ehConcluido) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(14.dp)
             )
             .padding(14.dp),
@@ -219,7 +219,6 @@ private fun CardItemAgenda(
                 color = if (ehConcluido) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
             )
             if (item.status == StatusLembrete.ATRASADO) Text("Atrasado", color = MaterialTheme.colorScheme.secondary)
-            Text("ID: ${item.lembreteId}", style = MaterialTheme.typography.labelSmall)
             val subtext = if (!item.dosagem.isNullOrBlank()) "${item.time} - ${item.dosagem}" else item.time
             Text(text = subtext, style = MaterialTheme.typography.bodyMedium, color = if (ehConcluido) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -266,7 +265,7 @@ private fun EstadoVazioAgenda(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Nenhuma ocorrência neste dia",
+            text = "Nenhum lembrete neste dia",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center

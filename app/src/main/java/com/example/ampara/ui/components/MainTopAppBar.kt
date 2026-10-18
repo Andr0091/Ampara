@@ -21,19 +21,22 @@ import com.example.ampara.ui.theme.AmparaTheme
 fun MainTopAppBar(
     onProfile: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
+    title: String = "Ampara",
+    profileDescription: String = "Perfil",
+    backEnabled: Boolean = true,
 ) {
     Column {
         CenterAlignedTopAppBar(
             title = {
                 Text(
-                    text = "Ampara",
+                    text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
             },
             navigationIcon = {
                 if (onBack != null) {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, enabled = backEnabled) {
                         Icon(
                             painter = painterResource(id = R.drawable.arrow_back),
                             contentDescription = "Voltar",
@@ -46,7 +49,7 @@ fun MainTopAppBar(
                     IconButton(onClick = onProfile) {
                         Icon(
                             painter = painterResource(id = R.drawable.account_circle),
-                            contentDescription = "Perfil",
+                            contentDescription = profileDescription,
                         )
                     }
                 }
@@ -58,7 +61,7 @@ fun MainTopAppBar(
                 actionIconContentColor = MaterialTheme.colorScheme.primary,
             ),
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
     }
 }
 

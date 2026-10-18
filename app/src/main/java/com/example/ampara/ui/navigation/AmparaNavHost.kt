@@ -131,6 +131,7 @@ internal fun rotaPrincipal(cuidador: Boolean, destino: MainDestination): String 
     MainDestination.PLANNER -> if (cuidador) AmparaRotas.REDE_APOIO else AmparaRotas.AGENDA
     MainDestination.ARA -> if (cuidador) AmparaRotas.REDE_APOIO else AmparaRotas.CHAT_ARA
     MainDestination.SETTINGS -> AmparaRotas.PERFIL
+    MainDestination.HISTORY -> if (cuidador) AmparaRotas.REDE_APOIO else AmparaRotas.HISTORICO
 }
 
 /** Trocas de abas descartam subtelas, mantendo somente a Home da sessão. */
@@ -501,9 +502,9 @@ fun AmparaNavHost(
                             modoAssistidoAtivo = !apoiador,
                             telefone = dados.telefone.ifBlank { existente.telefone },
                             email = existente.email,
-                            perfilAcessibilidade = dados.perfil.perfil,
-                            tamanhoFonte = dados.tamanhoFonte,
-                            altoContraste = dados.altoContraste,
+                            perfilAcessibilidade = if(apoiador) existente.perfilAcessibilidade else dados.perfil.perfil,
+                            tamanhoFonte = if(apoiador) existente.tamanhoFonte else dados.tamanhoFonte,
+                            altoContraste = if(apoiador) existente.altoContraste else dados.altoContraste,
                             onBoardingConcluido = true,
                             atualizadoEm = agora
                         )
@@ -516,6 +517,10 @@ fun AmparaNavHost(
                         sessaoManager.usuarioIdAtual = sessaoEsperada ?: novoUsuarioId
                         sessaoManager.modoApoiadorAtivo = apoiador
                         val idLocal = sessaoEsperada ?: novoUsuarioId
+                        // Cadastro anterior pode conservar o mesmo ID: recarregar as preferências
+                        // confirmadas, sem depender de uma emissão diferente de sessão.
+                        contaNavegacao.carregarUsuario(idLocal)
+                        onFonteSalva()
                         destinoApoiador = apoiador
                         if (dados.criarIdentidadeOnline) {
                             identidadeLocalConfirmada = idLocal
@@ -557,15 +562,19 @@ fun AmparaNavHost(
                 .filter { it.prevista?.toLocalDate() == plannerAgora.toLocalDate() &&
                     plannerEstado.lembretes.any { l -> l.id == it.lembreteId && l.ativo } &&
                     it.estado(plannerAgora) in setOf("PENDENTE", "ATRASADO") }
+            val ultima = Ocorrencias.listar(plannerEstado.lembretes, plannerEstado.checkins, plannerAgora.toLocalDate())
+                .filter { it.registrada && it.status in setOf("CONCLUIDO", "PERDIDO", "ATRASADO") }
+                .filter { Ocorrencias.dataHora(it.confirmadaEm) != null || it.prevista != null }
+                .maxByOrNull { Ocorrencias.dataHora(it.confirmadaEm) ?: it.prevista ?: java.time.LocalDateTime.MIN }
             var confirmarId by remember(usuarioAtualId) { mutableStateOf<String?>(null) }
             HomeScreen(
+                ultimaAtividade = ultima?.let { "${it.nome ?: "Lembrete"} · ${when (it.estado(plannerAgora)) { "CONCLUIDO" -> "Realizada"; "PERDIDO" -> "Perdida"; else -> "Atrasada" }} · ${it.prevista?.let(::textoData) ?: it.previstaOriginal}" },
                 userName = usuario?.takeIf { it.id == usuarioAtualId }?.nome ?: "Usuário",
                 pendingReminders = ocorrencias.map { o -> ReminderSummary(o.id, o.nome ?: "Nome não registrado",
                     o.prevista?.let(::textoData) ?: o.previstaOriginal,
                     if (o.tipo == "MEDICAMENTO") TipoLembrete.MEDICAMENTO else TipoLembrete.COMPROMISSO) },
                 onOpenAgenda = { navController.navegarParaDestinoPrincipal(AmparaRotas.AGENDA) },
                 onOpenHistory = { navController.navigate(AmparaRotas.HISTORICO) },
-                onOpenAra = { navController.navegarParaDestinoPrincipal(AmparaRotas.CHAT_ARA) },
                 onOpenProfile = { navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onConfirmReminder = { confirmarId = it.id }, onNavigate = ::navegarPrincipal)
             ocorrencias.firstOrNull { it.id == confirmarId }?.let { o ->
@@ -603,6 +612,7 @@ fun AmparaNavHost(
         }
 
         destinoLocal(AmparaRotas.AGENDA, apenasAssistido = true) {
+            androidx.compose.runtime.DisposableEffect(usuarioAtualId) { onDispose { planner.limparMensagem(); avisosFeedback.currentSnackbarData?.dismiss() } }
             val dia = LocalDate.parse(plannerDia)
             var excluirId by remember(usuarioAtualId) { mutableStateOf<String?>(null) }
             val ocorrencias = Ocorrencias.listar(plannerEstado.lembretes, plannerEstado.checkins, maxOf(dia, plannerAgora.toLocalDate()))
@@ -623,7 +633,7 @@ fun AmparaNavHost(
             PlannerScreen(
                 orientacao = if (PerfilLocal.deStringBanco(conta?.perfilAcessibilidade) == PerfilLocal.ELDER) "Toque no nome para editar. Confirmar registra só esta ocorrência." else null,
                 onAmpliar = if (PerfilLocal.deStringBanco(conta?.perfilAcessibilidade) == PerfilLocal.VISUAL) ({ item -> leitura = ocorrencias.firstOrNull { it.id == item.id } }) else null,
-                permissoes = { alarmesLocais?.let { PermissoesAlarmes(it) } }, items = itens, dateText = dia.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")),
+                permissoes = { alarmesLocais?.let { PermissoesAlarmes(it, mostrarCanal = false) } }, items = itens, dateText = dia.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")),
                 onAnterior = { plannerDia = dia.minusDays(1).toString() }, onProximo = { plannerDia = dia.plusDays(1).toString() },
                 onHistorico = { navController.navigate(AmparaRotas.HISTORICO) },
                 mensagem = plannerEstado.erro ?: plannerMensagem, ocupado = plannerOcupado,
@@ -728,28 +738,14 @@ fun AmparaNavHost(
             val usuarioViewModel: UsuarioViewModel = hiltViewModel()
             val usuarioBruto by usuarioViewModel.usuarioState.collectAsState()
             val usuario = usuarioBruto?.takeIf { it.id == usuarioAtualId && it.excluidoEm == null }
-            var mostrarIdentidadeOnline by remember(usuarioAtualId) { mutableStateOf(false) }
-            val estadoOnline by identidadeOnlineViewModel.estado.collectAsState()
-
             LaunchedEffect(usuarioAtualId) {
                 if (usuarioAtualId.isNotBlank()) {
                     usuarioViewModel.carregarUsuario(usuarioAtualId)
                 }
             }
 
-            if (mostrarIdentidadeOnline) {
-                DialogoIdentidadeOnline(
-                    estado = estadoOnline,
-                    exigirAutorizacao = true,
-                    onTentar = { papel -> identidadeOnlineViewModel.conectar(usuarioAtualId, autorizado = true, papel = papel) },
-                    onContinuar = { mostrarIdentidadeOnline = false }
-                )
-            }
             ProfileScreen(
-                onOnlineIdentity = {
-                    identidadeOnlineViewModel.verificar(usuarioAtualId)
-                    mostrarIdentidadeOnline = true
-                },
+                avisos = { alarmesLocais?.let { PermissoesAlarmes(it) } },
                 name = usuario?.nome ?: "Usuário Ampara",
                 email = usuario?.email ?: "Sem e-mail cadastrado",
                 isApoiador = cuidador,
@@ -783,6 +779,7 @@ fun AmparaNavHost(
             val usuarioBruto by usuarioViewModel.usuarioState.collectAsState()
             val usuario = usuarioBruto?.takeIf { it.id == usuarioAtualId && it.excluidoEm == null }
             val operacao by usuarioViewModel.operacaoState.collectAsState()
+            val gravacaoDados by usuarioViewModel.dadosPessoaisGravacao.collectAsState()
 
             LaunchedEffect(usuarioAtualId) {
                 if (usuarioAtualId.isNotBlank()) {
@@ -800,6 +797,7 @@ fun AmparaNavHost(
             } else androidx.compose.runtime.key(usuarioAtualId) {
                 DadosPessoaisScreen(
                     usuario = checkNotNull(usuario),
+                    operacaoGravacao = gravacaoDados.takeIf { it.usuarioId == usuarioAtualId }?.operacao ?: OperacaoStatus.Idle,
                     onBack = { navController.popBackStack() },
                     onSalvar = { nome, sobrenome, telefone, resultado ->
                         usuarioViewModel.salvarDadosPessoais(
@@ -873,7 +871,7 @@ fun AmparaNavHost(
                     navController.popBackStack()
                 },
 
-                onSalvar = { novasConfigs ->
+                onSalvar = { novasConfigs, onConcluido ->
                     usuario?.let { usuarioAtual ->
                         val atualizado = usuarioAtual.copy(
                             tamanhoFonte = novasConfigs.tamanhoFonte.name,
@@ -883,18 +881,13 @@ fun AmparaNavHost(
                                 ?: usuarioAtual.perfilAcessibilidade
                         )
 
-                        usuarioViewModel.atualizarUsuario(atualizado) { sucesso, erro ->
-                            informarResultado(usuarioAtualId, sucesso, if (sucesso) "Configurações salvas e conferidas." else erro ?: "Não foi possível salvar.",
-                                perfil = PerfilLocal.deStringBanco(if (sucesso) atualizado.perfilAcessibilidade else usuarioAtual.perfilAcessibilidade))
+                        usuarioViewModel.atualizarUsuario(atualizado) { sucesso, _ ->
+                            onConcluido(sucesso)
                             if (sucesso && sessaoManager.usuarioIdAtual == usuarioAtualId) {
                                 contaNavegacao.carregarUsuario(usuarioAtualId)
                                 onFonteSalva()
 
-                                if (personalizacaoInicial) {
-                                    personalizacaoInicial = false
-                                    usuarioViewModel.limparStatus()
-                                    navController.popBackStack()
-                                }
+                                personalizacaoInicial = false
                             }
 
                         }
@@ -1007,12 +1000,22 @@ fun AmparaNavHost(
             )
         }
 
-        destinoLocal(AmparaRotas.TERMOS_PRIVACIDADE) {
+        destinoLocal(AmparaRotas.TERMOS_PRIVACIDADE) { entrada ->
             val consentimentoViewModel: ConsentimentoViewModel = hiltViewModel()
 
-            var salvandoTermos by remember { mutableStateOf(false) }
-            var erroTermos by remember { mutableStateOf<String?>(null) }
-            val consentimentoId by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
+            val gravacao by consentimentoViewModel.gravacao.collectAsState()
+            val salvandoTermos = gravacao.operacao is OperacaoStatus.Carregando
+            val erroTermos = if (gravacao.usuarioId == usuarioAtualId) (gravacao.operacao as? OperacaoStatus.Erro)?.mensagem else null
+            val consentimentoId by rememberSaveable(usuarioAtualId) { mutableStateOf(UUID.randomUUID().toString()) }
+            LaunchedEffect(consentimentoId, usuarioAtualId) { consentimentoViewModel.recuperarAceite(consentimentoId, usuarioAtualId) }
+            LaunchedEffect(gravacao, usuarioAtualId) {
+                if (gravacao.id == consentimentoId && gravacao.usuarioId == usuarioAtualId &&
+                    sessaoManager.usuarioIdAtual == usuarioAtualId && gravacao.operacao is OperacaoStatus.Sucesso &&
+                    navController.currentBackStackEntry?.id == entrada.id) {
+                    consentimentoViewModel.consumir(consentimentoId)
+                    navController.popBackStack()
+                }
+            }
             androidx.activity.compose.BackHandler(enabled = salvandoTermos) {}
             PrivacyPolicyScreen(
                 salvando = salvandoTermos,
@@ -1021,9 +1024,6 @@ fun AmparaNavHost(
                 onProfile = { if (!salvandoTermos) navController.navegarParaDestinoPrincipal(AmparaRotas.PERFIL) },
                 onAcceptTerms = aceitar@{
                     if (salvandoTermos) return@aceitar
-                    salvandoTermos = true
-                    erroTermos = null
-                    val dono = usuarioAtualId
                     val agora = Instant.now().toString()
                     val consentimento = ConsentimentoEntity(
                         id = consentimentoId,
@@ -1035,13 +1035,7 @@ fun AmparaNavHost(
                         revogadoEm = null,
                         criadoEm = agora
                     )
-                    consentimentoViewModel.salvarConsentimento(consentimento) { sucesso, _ ->
-                        salvandoTermos = false
-                        if (sessaoManager.usuarioIdAtual == dono) {
-                            if (sucesso) navController.popBackStack()
-                            else erroTermos = "Não foi possível salvar o aceite. Tente novamente."
-                        }
-                    }
+                    consentimentoViewModel.salvarConsentimento(consentimento)
                 }
             )
         }
