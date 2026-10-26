@@ -54,6 +54,15 @@ class SincronizacaoIdentidade @Inject constructor(
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
         WorkManager.getInstance(context).enqueueUniqueWork("identidade-minima-$id", ExistingWorkPolicy.APPEND_OR_REPLACE, requisicao).result.get(10, TimeUnit.SECONDS)
     }
+    /** Confirma somente o commit local; nenhuma chamada de rede participa da navegação. */
+    suspend fun registrarCadastro(id: String, papel: String, autorizado: Boolean) = withContext(Dispatchers.IO) {
+        if (autorizado) {
+            motor.autorizar(id, papel)
+            check(motor.estados.value[id]?.estado != "BLOQUEADO")
+        } else motor.manterDecisaoCadastro(id)
+        // O pedido cifrado já é durável. A inicialização também recupera eventual falha de enqueue.
+        scope.launch { runCatching { agendar(id) }.onFailure { if (it is CancellationException) throw it } }
+    }
     suspend fun autorizar(id: String, papel: String) {
         motor.autorizar(id, papel) // commit atômico primeiro; não afirmar sucesso se falhar.
         agendar(id)

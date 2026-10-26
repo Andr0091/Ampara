@@ -72,7 +72,6 @@ import com.example.ampara.viewmodel.ConversaAraViewModel
 import com.example.ampara.viewmodel.LembreteViewModel
 import com.example.ampara.viewmodel.UsuarioViewModel
 import com.example.ampara.viewmodel.IdentidadeOnlineViewModel
-import com.example.ampara.ui.components.DialogoIdentidadeOnline
 import com.example.ampara.viewmodel.PlannerViewModel
 import com.example.ampara.viewmodel.EstadoPlanner
 import com.example.ampara.model.Ocorrencias
@@ -346,9 +345,12 @@ fun AmparaNavHost(
             val cadastroCriadoEm by rememberSaveable { mutableStateOf(Instant.now().toString()) }
             var cadastroEmAndamento by remember { mutableStateOf(false) }
             androidx.activity.compose.BackHandler(enabled = cadastroEmAndamento) {}
+            var salvarOnline by rememberSaveable { mutableStateOf(false) }
+            var avisoOnline by rememberSaveable { mutableStateOf<String?>(null) }
             var mostrarPersonalizacao by rememberSaveable { mutableStateOf(false) }
 
             RegisterScreen(
+                salvarOnline = salvarOnline, onSalvarOnlineChange = { salvarOnline = it },
                 salvando = cadastroEmAndamento,
                 onBack = { if (!cadastroEmAndamento) navController.popBackStack() },
                 onNavigateToLogin = { if (!cadastroEmAndamento) navController.voltarAoLogin() },
@@ -397,7 +399,12 @@ fun AmparaNavHost(
                                 } else if (sucessoConsentimento) {
                                     sessaoManager.usuarioIdAtual = usuario.id
                                     sessaoManager.modoApoiadorAtivo = false
-                                    mostrarPersonalizacao = true
+                                    cadastroEmAndamento = true
+                                    identidadeOnlineViewModel.finalizarCadastro(usuario.id, salvarOnline, "assistido") { aviso ->
+                                        cadastroEmAndamento = false
+                                        avisoOnline = aviso
+                                        mostrarPersonalizacao = true
+                                    }
                                 } else {
                                     onErro(erroConsentimento ?: "Falha ao gravar consentimento no banco.")
                                 }
@@ -416,7 +423,7 @@ fun AmparaNavHost(
                     title = { Text("Personalize sua experiência") },
                     text = {
                         Text(
-                            "Deseja ajustar o tamanho da fonte, o contraste e a acessibilidade agora? " +
+                            (avisoOnline?.let { "$it\n\n" } ?: "") + "Deseja ajustar o tamanho da fonte, o contraste e a acessibilidade agora? " +
                                     "Você também pode fazer isso mais tarde nas Configurações."
                         )
                     },
@@ -457,16 +464,6 @@ fun AmparaNavHost(
             val criadoEm by rememberSaveable { mutableStateOf(Instant.now().toString()) }
             var onboardingEmAndamento by remember { mutableStateOf(false) }
             androidx.activity.compose.BackHandler(enabled = onboardingEmAndamento) {}
-            var identidadeLocalConfirmada by remember { mutableStateOf<String?>(null) }
-            var destinoApoiador by remember { mutableStateOf(false) }
-            val estadoOnline by identidadeOnlineViewModel.estado.collectAsState()
-
-            fun continuarLocal() {
-                identidadeLocalConfirmada = null
-                navController.iniciarFluxoDaSessao(
-                    if (destinoApoiador) AmparaRotas.HOME_APOIO else AmparaRotas.HOME)
-            }
-
             fun concluir(dados: OnboardingDados, apoiador: Boolean, onErro: (String) -> Unit) {
                 if (onboardingEmAndamento) return
                 onboardingEmAndamento = true
@@ -521,14 +518,12 @@ fun AmparaNavHost(
                         // confirmadas, sem depender de uma emissão diferente de sessão.
                         contaNavegacao.carregarUsuario(idLocal)
                         onFonteSalva()
-                        destinoApoiador = apoiador
-                        if (dados.criarIdentidadeOnline) {
-                            identidadeLocalConfirmada = idLocal
-                            identidadeOnlineViewModel.conectar(idLocal, autorizado = true,
-                                papel = if (apoiador) "cuidador" else "assistido")
-                        } else {
-                            identidadeOnlineViewModel.registrarSomenteLocal(idLocal)
-                            continuarLocal()
+                        onboardingEmAndamento = true
+                        identidadeOnlineViewModel.finalizarCadastro(idLocal, dados.criarIdentidadeOnline,
+                            if (apoiador) "cuidador" else "assistido") { aviso ->
+                            onboardingEmAndamento = false
+                            if (aviso != null) android.widget.Toast.makeText(navController.context, aviso, android.widget.Toast.LENGTH_LONG).show()
+                            navController.iniciarFluxoDaSessao(if (apoiador) AmparaRotas.HOME_APOIO else AmparaRotas.HOME)
                         }
                     } else {
                         onErro(erro ?: "Falha ao concluir onboarding no banco.")
@@ -542,15 +537,6 @@ fun AmparaNavHost(
                 onConcluirUsuarioPrincipal = { dados, onErro -> concluir(dados, false, onErro) },
                 onConcluirApoiador = { dados, onErro -> concluir(dados, true, onErro) }
             )
-            identidadeLocalConfirmada?.let { id ->
-                DialogoIdentidadeOnline(
-                    estado = estadoOnline,
-                    exigirAutorizacao = false,
-                    onTentar = { identidadeOnlineViewModel.conectar(id, autorizado = true,
-                        papel = if (destinoApoiador) "cuidador" else "assistido") },
-                    onContinuar = { continuarLocal() }
-                )
-            }
         }
 
         destinoLocal(AmparaRotas.HOME, apenasAssistido = true) {

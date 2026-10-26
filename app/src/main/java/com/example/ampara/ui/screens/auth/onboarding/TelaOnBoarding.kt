@@ -85,6 +85,7 @@ fun OnboardingScreen(
     var mesmoUsuario by rememberSaveable { mutableStateOf(true) }
     var escolherOutraPessoa by rememberSaveable { mutableStateOf(false) }
     var outraPessoa by rememberSaveable { mutableStateOf<String?>(null) }
+    var salvarOnline by rememberSaveable { mutableStateOf(false) }
     var erro by rememberSaveable { mutableStateOf<String?>(null) }
     val recomendacao = perfil?.let { ConfiguracoesAcessibilidade().recomendada(it) }
         ?: ConfiguracoesAcessibilidade(tamanhoFonte=TamanhoFonteOpcao.EXTRA_GRANDE,altoContraste=true)
@@ -106,8 +107,7 @@ fun OnboardingScreen(
         val dados=OnboardingDados(perfil=perfilFinal,nome=nome.trim(),telefone=telefone.text,
             email=email.ifBlank { null },
             tamanhoFonte=configFinal.tamanhoFonte.name,altoContraste=configFinal.altoContraste,
-            eParaMesmoUsuario=mesmoUsuario,ehApoiador=!mesmoUsuario && outraPessoa=="REDE_APOIO")
-        // Sem escolha online nesta interface: o default false não autoriza criação remota.
+            criarIdentidadeOnline=salvarOnline, eParaMesmoUsuario=mesmoUsuario,ehApoiador=!mesmoUsuario && outraPessoa=="REDE_APOIO")
         if(dados.ehApoiador) onConcluirApoiador(dados){erro=it}
         else onConcluirUsuarioPrincipal(dados){erro=it}
     }
@@ -178,6 +178,13 @@ fun OnboardingScreen(
                 OpcaoOnboarding("Sim, sou eu que vou usar",mesmoUsuario,!salvando){mesmoUsuario=true;outraPessoa=null}
                 OpcaoOnboarding("Não, estou configurando para outra pessoa",!mesmoUsuario,!salvando){mesmoUsuario=false}
             }
+        }
+        if(step==5) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                Checkbox(checked=salvarOnline,enabled=!salvando,onCheckedChange={salvarOnline=it})
+                Text("Salvar também meu perfil básico online.",Modifier.weight(1f))
+            }
+            Text("Envia nome, papel e identificadores. Identidade temporária, sem recuperação por e-mail ou senha.",style=MaterialTheme.typography.bodySmall)
         }
         if(erro!=null && (step!=4 || ajuda)) Text(erro!!,color=MaterialTheme.colorScheme.error)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {

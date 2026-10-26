@@ -60,6 +60,20 @@ class IdentidadeOnlineViewModel @Inject constructor(
         }
     }
 
+    fun finalizarCadastro(idLocal: String, autorizado: Boolean, papel: String, concluido: (String?) -> Unit) {
+        viewModelScope.launch {
+            val erro = try {
+                sincronizacao.registrarCadastro(idLocal, papel, autorizado)
+                null
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) {
+                sincronizacao.motor.estados.value[idLocal]?.takeIf { it.estado == "BLOQUEADO" }?.mensagem
+                    ?: "Conta salva neste aparelho. Não foi possível confirmar o pedido online; nenhuma nova identidade foi criada por esta solicitação."
+            }
+            if (sessao.usuarioIdAtual == idLocal) concluido(erro)
+        }
+    }
+
     fun registrarSomenteLocal(idLocal: String) {
         viewModelScope.launch {
             val registrado = sincronizacao.motor.suspender(idLocal)

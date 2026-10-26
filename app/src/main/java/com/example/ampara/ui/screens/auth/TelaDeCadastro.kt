@@ -55,6 +55,8 @@ import com.example.ampara.ui.theme.textFieldColors
 @Composable
 fun RegisterScreen(
     salvando: Boolean = false,
+    salvarOnline: Boolean = false,
+    onSalvarOnlineChange: (Boolean) -> Unit = {},
     onBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onCriarConta: (nome: String, sobrenome: String, email: String, senha: String, onErro: (String) -> Unit) -> Unit = { _, _, _, _, _ -> }
@@ -242,6 +244,13 @@ fun RegisterScreen(
                     TextButton(enabled = !salvando, onClick = { lendoTermos = true }) { Text("Termos de Uso e Política de Privacidade") }
                 }
             }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = salvarOnline, enabled = !salvando, onCheckedChange = onSalvarOnlineChange)
+                Text("Salvar também meu perfil básico online.", modifier = Modifier.weight(1f))
+            }
+            Text("Envia nome, papel e identificadores. Identidade temporária, sem recuperação por e-mail ou senha.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Spacer(modifier = Modifier.height(22.dp))
 
