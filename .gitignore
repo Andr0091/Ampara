@@ -1,25 +1,69 @@
+# Android / Gradle
+.gradle/
+.kotlin/
+**/build/
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+.externalNativeBuild/
+.cxx/
+captures/
+# Configuração privada e credenciais
 local.properties
-__pycache__/
-venv/
 .env
-# descomente se os arquivos passarem de 50MB (IA)
-# *.tflite
-# *.h5
-# *.pt
-# *.onnx
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+google-services.json
+service-account*.json
+credentials*.json
+secrets*.properties
+*.secrets.*
+.netrc
+.npmrc
+.pypirc
+# Dados, registros e artefatos
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-*
+*.sqlite3-*
+*.dump
+*.sql.gz
+*.backup
+*.bak
+*.tmp
+*~
+*.log
+*.hprof
+*.apk
+*.aab
+*.apks
+*.zip
+*.mp4
+*.webm
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
 .ipynb_checkpoints/
 .artifacts/
+# Ferramentas e material interno
+.agents/
+.codex/
+.aws/
+/exports/
+/docs/evidencias*/
+/docs/outros/
+/videos/

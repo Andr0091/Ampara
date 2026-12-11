@@ -1,0 +1,173 @@
+{
+  "gerado_em": "2026-10-18T14:14:06.435475-03:00",
+  "ambiente": "Ampara_Integrada35 API35 (emulator-5564)",
+  "apk_debug_sha256": "94210a208d01d8a601406723f9eaf2fcbbe6cd73fa5453f9a12e67fe1a3d2bc9",
+  "apk_testes_sha256": "31f4cea1d71624a86e3d2a36c729c6020ad46e20d3582cb272cbac11a5443e73",
+  "testes": {
+    "jvm_aprovados": 86,
+    "android_casos_distintos_aprovados": 12,
+    "fluxos_reexecutados_na_versao_final": 4
+  },
+  "capturas": [
+    {
+      "arquivo": "01-splash.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "04b59ce79e5bb1bf96ba2bdb225faa5665c8153c1acacaf412c6b4498f105d9e"
+    },
+    {
+      "arquivo": "02-onboarding-1-inicial.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "5854b503232740027917962bd6a90e6062be938ed2e6e96099c6bf0aabd97a9d"
+    },
+    {
+      "arquivo": "03-onboarding-1-padrao.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "5b97ea6377ccf08b2ba12e8d89c23bbf4e9ef6479e65ed1367bccf002b437a37"
+    },
+    {
+      "arquivo": "04-onboarding-4.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "43d5dd3212b5d68c4c700215bd3482229713c43bb5b26619a920e31c3ce6ac78"
+    },
+    {
+      "arquivo": "05-onboarding-5.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "51f4e447996d818de96148dd77010a8f4a4ee40ba471fc4c48cdc4cda52696a5"
+    },
+    {
+      "arquivo": "06-cadastro.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "780fe0d98bf46c7ada730042826cfabb59ab645c4ec52b971482d3f83f81273e"
+    },
+    {
+      "arquivo": "07-termos.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "0f98995690b5a73db675542c342cb7fe69e43026199caeae87168013be7cbc20"
+    },
+    {
+      "arquivo": "08-home-assistido.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "42eff1af17ecd25c399824f75a9a1f1dfdeaba4ea2417c43f0269c6778f6511a"
+    },
+    {
+      "arquivo": "09-agenda.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "e11d7fe26a8611002665c51fdabb11852bb6f8c9fc181375fccafead7d2506c8"
+    },
+    {
+      "arquivo": "10-criar-lembrete.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "7dba193d402cb244eb7d445ec620945e3e41d601af1e2eebe8ea78dfca91a060"
+    },
+    {
+      "arquivo": "11-historico-concluido.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "613b030e0a34946466a77af26ca3045ac811f45d563ccc44e00db4cc58bbfab6"
+    },
+    {
+      "arquivo": "12-ajustes.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "de49059c596859a0d57225120dcc641ee7785ea2de8860e68fcc0fe9e664aeb8"
+    },
+    {
+      "arquivo": "13-dados-pessoais.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "d165e78d199c2b437cb83c5f233c85c7999691796b4ebb2a8e74a39b04361c0a"
+    },
+    {
+      "arquivo": "14-acessibilidade-perfis.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "f08381fc2caf616f53f52a75cebbf7a8b5dafa034150e73df47a9a3d34ba22dc"
+    },
+    {
+      "arquivo": "15-home-cuidador.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "d4bb534a7e99371be50fa3b418535a08ae3dda8c141ae4162a3ed43c6c5efd2d"
+    },
+    {
+      "arquivo": "16-rede-apoio.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "ff0098480c3aaf5cedafbaea7d7d3196951d58a0b0165f335d366dc7d2c01860"
+    },
+    {
+      "arquivo": "17-historico-atrasados.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "7f53d6a90b1c73836478655770a49796798ec9b29e6bc74a1107a0dadfd196f8"
+    },
+    {
+      "arquivo": "18-acessibilidade-alto-contraste.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "a36ccccd213b8bba09c81f9d3e311e540356033c82796a42daee68d43361be92"
+    },
+    {
+      "arquivo": "19-acessibilidade-motor.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "f03c2ca33fbff3eda657161a95d13c5c1a3a8ccfac830821f26bfb3d5f632d4b"
+    },
+    {
+      "arquivo": "20-home-vazia.png",
+      "dimensoes": [
+        1080,
+        1920
+      ],
+      "sha256": "44d5188d99eeac8ffff9e468ef7e9af941fdf5e5ea958ffaa2ffb7f76982e5e0"
+    }
+  ]
+}

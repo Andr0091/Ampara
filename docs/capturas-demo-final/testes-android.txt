@@ -1,0 +1,14 @@
+
+com.example.ampara.OnboardingAcessibilidadeTest:..
+com.example.ampara.CuidadorFluxoTest:...
+com.example.ampara.RedesignFormularioTest:.
+com.example.ampara.SegundaPassagemUiTest:...
+com.example.ampara.PlannerUiTest:.
+com.example.ampara.AcessibilidadeUiTest:.
+com.example.ampara.DemoPublicaTest:.
+
+Time: 73.406
+
+OK (12 tests)
+
+

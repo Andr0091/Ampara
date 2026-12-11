@@ -1,123 +1,157 @@
 # Ampara
 
-**A voice-first, offline-capable personal assistant built for elderly users and people with disabilities.**
+Aplicativo Android para organizar lembretes de medicamentos e compromissos, com foco na autonomia de pessoas idosas e pessoas com deficiência.
 
-![Platform](https://img.shields.io/badge/platform-Android-brightgreen)
-![Language](https://img.shields.io/badge/language-Kotlin-blueviolet)
-![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
-![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)
-![Status](https://img.shields.io/badge/status-in%20development-yellow)
+Desenvolvido como **projeto final do curso de Desenvolvimento de Sistemas**, o Ampara reúne organização de rotina, armazenamento local e ajustes de acessibilidade em uma interface construída com Kotlin e Jetpack Compose.
 
-> 📌 **This is a showcase repository.** It exists so people can read and evaluate the Ampara codebase. The complete, production project lives in a private repository. See [License & Commercial Use](#license--commercial-use) below if you're interested in implementing Ampara for your organization.
+**Status:** em desenvolvimento. As funcionalidades disponíveis e os limites da versão atual estão descritos abaixo.
 
----
+## Sobre o projeto
 
-## About Ampara
+A proposta é facilitar tarefas do dia a dia: cadastrar uma rotina, consultar o que está previsto, registrar a realização de uma tarefa e adaptar a apresentação do aplicativo às necessidades de cada pessoa.
 
-Ampara is a mobile assistant designed to promote digital inclusion and everyday autonomy for elderly people and people with disabilities (physical, visual, or cognitive). It helps with the two things that are hardest to keep track of alone: **medication and appointment routines**, and **understanding how to use the app itself** — through a built-in AI voice assistant, Ara.
+O funcionamento principal é local: os dados são armazenados no aparelho com Room. A integração online é opcional e não é necessária para experimentar o cadastro local, a agenda e as configurações.
 
-### Why this matters
+## Funcionalidades
 
-Brazil's elderly population is growing steadily, and according to the 2022 IBGE Census, the country has approximately 14.4 million people with disabilities — about 7.3% of the population aged two and older, with a significant share related to visual and hearing limitations. Ampara was designed directly from real difficulties observed in the founder's own family and social circle: forgetting medication times, losing track of appointments, and struggling with interfaces that were never built with accessibility in mind.
+- Cadastro e login locais, com persistência de sessão.
+- Onboarding em cinco etapas para configurar o perfil inicial.
+- Criação e edição de lembretes de medicamentos e compromissos.
+- Agenda, confirmação de tarefas e histórico de ocorrências.
+- Alarmes e notificações locais, conforme as permissões do Android.
+- Perfil e edição de dados pessoais.
+- Ajustes de tamanho de fonte, contraste, tema e feedback.
+- Leitura das perguntas do onboarding com o serviço de voz do Android.
+- Fluxos de uso pelo próprio usuário ou de configuração para outra pessoa.
 
-Ampara treats accessibility as the foundation of the product, not an add-on: every screen is designed around WCAG guidelines and Brazil's Lei Brasileira de Inclusão (Lei nº 13.146/2015), and Kotlin/Jetpack Compose was chosen specifically because it supports native TalkBack screen-reader behavior — something a cross-platform framework couldn't guarantee.
+## Tecnologias
 
----
+| Área | Tecnologias |
+| --- | --- |
+| Linguagem | Kotlin |
+| Interface | Jetpack Compose e Material 3 |
+| Navegação | Navigation Compose |
+| Estado e tarefas assíncronas | ViewModel, Coroutines e Flow |
+| Persistência local | Room |
+| Injeção de dependências | Hilt |
+| Alarmes e trabalho em segundo plano | AlarmManager e WorkManager |
+| Integração online opcional | Supabase Auth e PostgREST |
+| Testes | JUnit e ferramentas de teste Android |
+| Build | Gradle Kotlin DSL e KSP |
 
-## Key Features
+As versões das dependências ficam em [gradle/libs.versions.toml](gradle/libs.versions.toml) e [app/build.gradle.kts](app/build.gradle.kts).
 
-- **Ara — AI Voice Assistant**: Understands natural language to create reminders (extracting name, time, and dosage automatically) and answers questions about the user's routine and the app itself.
-- **Routine & Medication Reminders**: Scheduled sound/visual reminders for medication and appointments, with a simple "I took it" confirmation flow that prevents accidental double-dosing.
-- **Voice-Driven Navigation**: Core actions — scheduling, confirming, and asking questions — can be done entirely by voice.
-- **Adaptive Accessibility Profiles**: Font size, contrast, and layout complexity automatically adapt to the user's chosen profile (Elderly / Low Vision, Hearing Impaired), and can be adjusted by the user or remotely by a linked caregiver.
-- **Smart Daily Briefing**: A context-aware summary greets the user based on time of day and what's actually still pending — and automatically defers to TalkBack when it's active, instead of talking over it.
-- **Routine History**: A clear log of completed, late, and missed tasks.
-- **Support Network**: Trusted contacts can be linked to receive alerts or view the user's agenda, without ever taking control away from the primary user. A high-privilege "Primary Caregiver" role requires secure in-person pairing (QR/numeric code) specifically to prevent remote social-engineering scams.
-- **Straightforward Authentication**: Account creation and login built with future local biometric support in mind.
+## Como funciona
 
----
+As telas exibem o estado dos ViewModels e encaminham as ações para os repositórios. A persistência local usa DAOs e entidades Room; os alarmes e a sincronização têm componentes próprios.
 
-## Accessibility Commitment
-
-Accessibility isn't a checklist item in Ampara — it drives architectural decisions:
-
-- WCAG-verified color palette for both light and dark modes
-- Atkinson Hyperlegible Next typeface, chosen for legibility
-- A `FontScale` multiplier tied to the user's accessibility profile, applied consistently across every screen
-- Native Android TalkBack support (a core reason Kotlin was chosen over cross-platform frameworks)
-- Large touch targets and low-cognitive-load layouts, aligned with Brazil's Lei nº 10.098/2000 and Lei nº 13.146/2015
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Mobile app | Kotlin + Jetpack Compose |
-| Local storage | Room (offline-first) |
-| Backend / database |  (PostgreSQL, Auth, Row-Level Security) |
-| AI / NLP layer | Python API |
-| Planned | iOS version in Swift |
-
-## Architecture
-
-Ampara is **offline-first for its core routine features** and **online for AI**:
-
-```
-UI (Jetpack Compose)
-      ↓
-ViewModel
-      ↓
-Repository  ──────────────►  Room (local SQLite) — reminders, check-ins, always available
-      │
-      └────────────────────► Supabase (Auth, sync, support network, RLS-protected data)
-                                     ↑
-                            Python API (Ara — NLP, entity extraction, conversation)
+```mermaid
+flowchart TD
+    UI["Telas em Jetpack Compose"] --> VM["ViewModels"]
+    VM --> R["Repositórios"]
+    R --> DB["Room: dados locais"]
+    R --> S["Serviço de identidade online"]
+    S -. "Configuração própria e autorização do usuário" .-> SB["Supabase opcional"]
 ```
 
-- Reminder scheduling and check-ins run entirely offline using Android's `AlarmManager`/`WorkManager`, so medication alerts never depend on connectivity.
-- Ara's natural-language understanding requires an internet connection, since it's served by the Python API layer — the app clearly signals this state to the user (e.g. "Ara is thinking...") rather than appearing frozen.
-- The UI never talks to Room or Supabase directly — everything passes through a Repository layer, which keeps the door open for future sync strategies without touching the UI code.
+O cadastro confirma a gravação local antes de concluir a navegação. Quando há configuração de servidor e autorização explícita, o trabalho de identidade online pode ser processado em segundo plano. Essa integração não representa sincronização completa da agenda ou da rede de apoio.
 
-## Data Privacy & Security
+## Estrutura do projeto
 
-- Explicit, on-screen LGPD consent is required before any audio is ever captured.
-- All rows in Supabase are protected with Row-Level Security — users can only ever read their own data, and caregivers only get read access to what they've been explicitly granted.
-- Traffic between the app, the Python API, and Supabase runs exclusively over HTTPS/WSS.
-- Users have a built-in path to logical/physical account deletion ("right to be forgotten").
+```text
+app/
+├── src/main/
+│   ├── java/com/example/ampara/
+│   │   ├── alarmes/          # Agendamento, permissões e recebimento de alarmes
+│   │   ├── data/
+│   │   │   ├── local/        # Banco Room, sessão, DAOs e entidades
+│   │   │   ├── remote/       # Serviço e armazenamento da identidade online
+│   │   │   └── repository/   # Operações de acesso aos dados
+│   │   ├── di/               # Módulos de injeção de dependências
+│   │   ├── model/            # Modelos, enumerações e regras de domínio
+│   │   ├── seguranca/        # Tratamento de credenciais locais
+│   │   ├── sincronizacao/    # Fila e processamento da identidade online
+│   │   ├── ui/
+│   │   │   ├── components/   # Componentes compartilhados
+│   │   │   ├── navigation/   # Rotas e integração entre telas
+│   │   │   ├── screens/      # Cadastro, rotina, perfil e rede de apoio
+│   │   │   └── theme/        # Cores, tipografia e acessibilidade
+│   │   └── viewmodel/        # Estado e ações das telas
+│   └── res/                  # Ícones, imagens, textos e recursos Android
+└── src/test/                 # Testes locais de regras e comportamentos
 
----
+gradle/                       # Wrapper e catálogo de dependências
+```
 
-## Project Status
+## Executar localmente
 
-Ampara is under active development. Of 19 planned screens across authentication, onboarding, core features, support network, and profile/settings, the following are implemented:
+### Requisitos
 
-- ✅ Login, Sign Up, Password Recovery
-- ✅ Onboarding (3-step flow)
-- ✅ Home
-- ✅ Chat with Ara
-- ✅ Terms of Use
-- ✅ Pairing Code (support network)
+- Android Studio compatível com as versões de Gradle e Android Gradle Plugin do projeto.
+- JDK 21 para o Gradle.
+- Android SDK 36.
+- Emulador ou aparelho com Android 8.0 (API 26) ou superior.
 
-Remaining screens (reminders management, support network management, profile/settings, and more) are in progress.
+### Android Studio
 
-## Roadmap
+1. Baixe ou clone o repositório e abra a pasta que contém `settings.gradle.kts`.
+2. Instale os componentes de SDK solicitados e aguarde a sincronização do Gradle.
+3. Selecione um aparelho ou emulador e execute o módulo `app`.
+4. No aplicativo, siga o cadastro ou onboarding local.
 
-- [ ] Complete remaining visual screens
-- [ ] ViewModel / backend integration layer
-- [ ] iOS version (Swift)
+O Android Studio configura o caminho do SDK em `local.properties`. A primeira compilação precisa de acesso à internet para obter as dependências.
 
----
+### Terminal
 
-## License & Commercial Use
+Com o SDK configurado no ambiente ou em `local.properties`:
 
-This repository is released under the **[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)**. In short: you're welcome to read, run, and study this code for **noncommercial purposes**. Commercial use, resale, or deployment of this code (or a product substantially based on it) is not permitted under this license.
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+```
 
-**Interested in implementing Ampara for your company or organization?** This showcase reflects only part of the full project. Reach out and let's talk about a commercial license:
+No Windows, use `gradlew.bat`. O APK de depuração é gerado em `app/build/outputs/apk/debug/`.
 
-- 📧 [your.email@example.com]
-- 💼 [LinkedIn / portfolio link]
+Para receber lembretes, conceda as permissões de notificações e de alarmes quando solicitadas. A leitura em voz depende do serviço de síntese de voz instalado no aparelho.
 
----
+## Configuração online
 
-*Ampara is developed by [Your Name], with a foundation in academic and social research on digital accessibility for elderly people and people with disabilities in Brazil.*
+O uso local funciona sem configurar um servidor. A identidade online opcional lê os campos `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` do arquivo `local.properties`, ignorado pelo Git. Um modelo sem credenciais está disponível em [local.properties.example](local.properties.example).
+
+A configuração exige URL HTTPS, chave de cliente publicável (`sb_publishable_`) e um servidor com Auth e políticas compatíveis com [ServicoSupabaseIdentidade.kt](app/src/main/java/com/example/ampara/data/remote/ServicoSupabaseIdentidade.kt). A identidade é solicitada somente com autorização explícita do usuário.
+
+A implementação online atual se limita à identidade mínima. Pareamento, compartilhamento com cuidadores e sincronização completa da rotina continuam indisponíveis.
+
+## Repositório principal e distribuição pública
+
+Este é o projeto principal. Configurações locais de desenvolvimento e acesso ao servidor permanecem fora do versionamento. Para disponibilizar uma cópia pública, use a distribuição preparada separadamente, com configuração de servidor vazia e identificador de aplicativo próprio.
+
+O `.gitignore` exclui caches, configurações de máquina, credenciais, bancos locais, builds e material interno. Regras de exclusão não removem arquivos já presentes no histórico Git.
+
+## Estado atual e próximos passos
+
+| Recurso | Situação |
+| --- | --- |
+| Cadastro, sessão e dados locais | Implementados |
+| Agenda, lembretes e histórico local | Implementados |
+| Configurações de perfil e acessibilidade | Implementadas |
+| Identidade online mínima | Opcional; depende de configuração e autorização |
+| Pareamento e compartilhamento remoto com cuidadores | Indisponíveis na versão atual |
+| Recuperação de senha local | Ainda não disponível |
+| Ara | Tela e histórico local; respostas atuais predefinidas, sem serviço de conversação integrado |
+
+O projeto continua em evolução. A presença de uma tela ou de um modelo de dados não significa que o respectivo serviço remoto esteja disponível. Validações de acessibilidade em dispositivos físicos continuam fazendo parte do trabalho.
+
+## Equipe e contexto acadêmico
+
+- **Curso:** Desenvolvimento de Sistemas.
+- **Trabalho:** projeto final de curso.
+- **Integrantes:** a preencher.
+- **Instituição:** a preencher.
+- **Orientação:** a preencher.
+- **Ano de apresentação:** a preencher.
+- **Contato:** a preencher.
+
+## Licença
+
+Consulte os termos da **PolyForm Noncommercial License 1.0.0** em [LICENSE.MD](LICENSE.MD).
